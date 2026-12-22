@@ -1,7 +1,7 @@
 {
   "kind": "REAL LLM RUN",
   "model": "qwen3.8-27b",
-  "base_url": "http://10.32.2.11:35000/v1",
+  "base_url": "http://<redacted-internal-host>/v1",
   "env": {
     "os": "Windows-10-10.0.19045-SP0",
     "python": "3.13.7",
