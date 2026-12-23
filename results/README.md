@@ -3,7 +3,9 @@
 | Dataset | Scope and limitations |
 |---|---|
 | [verified](verified/) | Primary simulator measurements published at `276114c` on macOS, Python 3.12.16 and SQLite 3.55.0. The simulator used real process crashes and a local client with a separate publication database. Earlier HTTP studies used a different transport. |
-| `postfix/` | Separate regression evidence after the runtime changes. Use its own run metadata and sample counts. The primary tables exclude these observations. |
+| [ci-57499ee](ci-57499ee/) | Published English PR snapshot, 95 Linux tests and two unattended demos. Later commits require their own CI. |
+| [local_checks](local_checks/) | 51 offline tests, 24 additional tests, a failing Make target and Bash preflight on an unpacked snapshot. |
+| [postfix](postfix/) | Separate regression evidence after the runtime changes. Use its own run metadata and sample counts. The primary tables exclude these observations. |
 | [smoke](smoke/) | Independent short run with seed 11, excluded from the distribution estimates. |
 | [tables/current](tables/current/) | 15 runs across five arrival traces shared by three policies. Each `SUCCEEDED` job contributes one wait. |
 | [tables/current_approval](tables/current_approval/) | Separate DRR experiment with five traces and a 0.5 probability of requiring approval. |
@@ -27,3 +29,5 @@ In `groups.csv` and `by_seed.csv`, `_v` means virtual seconds. `N_wait` counts s
 `timeseries.csv` records queue length, age and occupancy for each group. `threshold_cases.csv` flags snapshots with a substantial queue and free slots, or counts near a limit. Check slot usage separately against open attempts. A call can still be closing after its job terminates, so queue lengths and open attempts can sum to a different count from the unfinished admissions.
 
 See the [report](../REPORT.md) for commands and metric definitions. Open the [interactive charts](../charts/part3.html) in a local browser to select a dataset and seed. GitHub displays the HTML source.
+
+The old `verified/defence_check.txt` describes a previous slide deck. See [the presentation checks](../defence/README.md) for the current files.

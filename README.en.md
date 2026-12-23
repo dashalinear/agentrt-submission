@@ -139,7 +139,7 @@ To make a new potentially billable request, configure a private `.env` from [.en
 
 ## Oral defence
 
-The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open the offline presentation file `AgentRT_Defense.html` in a browser after downloading the file. The interactive load charts are a separate analysis tool.
+The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open [the offline HTML presentation](AgentRT_Defense.html) in a browser after downloading the file. Use **N** for notes, **F** for full screen and **B** for the appendix. A [dark PDF](AgentRT_Defense_HTML.pdf) and [build instructions](defence/README.md) are included. The interactive load charts are a separate analysis tool.
 
 [Slides](presentation.pptx) · [Slide PDF](presentation.pdf) · [Notes](speaker_notes.md) · [Evidence map](slide_source_map.md) · [Build guide](defence/README.md) · [A4 summary](one_page_cheatsheet.pdf) · [Six answers](docs/answers.md) · [Acceptance audit](ACCEPTANCE_AUDIT.md)
 

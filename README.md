@@ -38,7 +38,7 @@ python -m pytest -v -p no:cacheprovider
 
 For a live presentation, run `bash demo.sh` or `.\demo.ps1` and press Enter between stages. The [demo guide](demo_script.md) lists individual commands, expected results and backup screenshots. The [driver](demo/run.py) starts CLI processes, kills its own worker, checks which steps survived and tests duplicate events, late events, a lost acknowledgement (ACK) and overload. It uses dedicated [demo configurations](configs) and working directories under `results/work`.
 
-Run `python scripts/test_offline.py` without third-party packages. The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16. The earlier Linux pytest step and Windows demo passed in [CI for `276114c`](results/ci-276114c/README.md). Check the updated test suite separately after publication. The [workflow](.github/workflows/ci.yml) defines Linux checks for pytest, HTTP recovery, E1–E7, a seed 11 load smoke test, Bash and the report build. A separate Windows job runs PowerShell. Check the commit SHA in GitHub Actions and look for the Linux artifact `ci-results`.
+Run `python scripts/test_offline.py` without third-party packages. The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16. The earlier Linux pytest step and Windows demo passed in [CI for `57499ee`](results/ci-57499ee/README.md). Check the updated test suite separately after publication. The [workflow](.github/workflows/ci.yml) defines Linux checks for pytest, HTTP recovery, E1–E7, a seed 11 load smoke test, Bash and the report build. A separate Windows job runs PowerShell. Check the commit SHA in GitHub Actions and look for the Linux artifact `ci-results`.
 
 Five additional [regressions](tests/test_submission.py) exercise admission with a single reservation, eight concurrent connections, the Makefile exit status and negative checks on the metric tables. Run `python -m unittest discover -s tests -p test_submission.py -v`. The [separate log](results/verified/submission_checks.txt) records these checks. The parallel connection test exercises SQLite directly. The concurrent HTTP test in [test_idempotency.py](tests/test_idempotency.py) runs under pytest.
 
@@ -180,7 +180,7 @@ To make a new potentially billable request, configure a private `.env` using [.e
 
 ## Oral defence
 
-The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open the offline presentation file `AgentRT_Defense.html` in a browser after downloading the file. The interactive load charts are a separate analysis tool.
+The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open [the offline HTML presentation](AgentRT_Defense.html) in a browser after downloading the file. Use **N** for notes, **F** for full screen and **B** for the appendix. A [dark PDF](AgentRT_Defense_HTML.pdf) and [build instructions](defence/README.md) are included. The interactive load charts are a separate analysis tool.
 
 [Slides](presentation.pptx) · [Slide PDF](presentation.pdf) · [Speaker notes](speaker_notes.md) · [Evidence map](slide_source_map.md) · [Build guide](defence/README.md)
 

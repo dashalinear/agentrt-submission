@@ -17,7 +17,7 @@ REPORT.md,57,Baseline / ?,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,57,Baseline / POST,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,57,Baseline / Records,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,57,Baseline / Duplicates,0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/baseline,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/baseline,OK
 REPORT.md,36,S1 • Between steps / N,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,36,S1 • Between steps / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
 REPORT.md,36,"S1 • Between steps / p50, s",3.041,3.041,results/verified/recovery_runs.csv,OK
@@ -34,7 +34,7 @@ REPORT.md,58,S1 • Between steps / ?,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,58,S1 • Between steps / POST,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,58,S1 • Between steps / Records,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,58,S1 • Between steps / Duplicates,0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s1_kill_between_steps,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s1_kill_between_steps,OK
 REPORT.md,37,"S2a • LLM, new name / N",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,37,"S2a • LLM, new name / Outcome",SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
 REPORT.md,37,"S2a • LLM, new name / p50, s",5.131,5.131,results/verified/recovery_runs.csv,OK
@@ -51,7 +51,7 @@ REPORT.md,59,"S2a • LLM, new name / ?",10,10,results/verified/recovery_runs.cs
 REPORT.md,59,"S2a • LLM, new name / POST",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,59,"S2a • LLM, new name / Records",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,59,"S2a • LLM, new name / Duplicates",0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2a_kill_during_llm_lease,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2a_kill_during_llm_lease,OK
 REPORT.md,38,"S2b • LLM, same name / N",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,38,"S2b • LLM, same name / Outcome",SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
 REPORT.md,38,"S2b • LLM, same name / p50, s",5.156,5.1565,results/verified/recovery_runs.csv,OK
@@ -68,7 +68,7 @@ REPORT.md,60,"S2b • LLM, same name / ?",10,10,results/verified/recovery_runs.c
 REPORT.md,60,"S2b • LLM, same name / POST",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,60,"S2b • LLM, same name / Records",10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,60,"S2b • LLM, same name / Duplicates",0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2b_kill_during_llm_restart,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2b_kill_during_llm_restart,OK
 REPORT.md,39,S3a • After publish / N,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,39,S3a • After publish / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
 REPORT.md,39,"S3a • After publish / p50, s",4.772,4.7725,results/verified/recovery_runs.csv,OK
@@ -85,7 +85,7 @@ REPORT.md,61,S3a • After publish / ?,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,61,S3a • After publish / POST,20,20,results/verified/recovery_runs.csv,OK
 REPORT.md,61,S3a • After publish / Records,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,61,S3a • After publish / Duplicates,0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3a_crash_after_publish,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3a_crash_after_publish,OK
 REPORT.md,40,S3b • Lost ACK / N,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,40,S3b • Lost ACK / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
 REPORT.md,40,"S3b • Lost ACK / p50, s",3.289,3.289,results/verified/recovery_runs.csv,OK
@@ -102,7 +102,7 @@ REPORT.md,62,S3b • Lost ACK / ?,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,62,S3b • Lost ACK / POST,20,20,results/verified/recovery_runs.csv,OK
 REPORT.md,62,S3b • Lost ACK / Records,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,62,S3b • Lost ACK / Duplicates,0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3b_ack_lost_network,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3b_ack_lost_network,OK
 REPORT.md,41,S4 • Retry limit / N,10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,41,S4 • Retry limit / Outcome,FAILED,FAILED,results/verified/recovery_runs.csv,OK
 REPORT.md,41,"S4 • Retry limit / p50, s",7.335,7.3345,results/verified/recovery_runs.csv,OK
@@ -119,7 +119,7 @@ REPORT.md,63,S4 • Retry limit / ?,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,63,S4 • Retry limit / POST,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,63,S4 • Retry limit / Records,0,0,results/verified/recovery_runs.csv,OK
 REPORT.md,63,S4 • Retry limit / Duplicates,0,0,results/verified/recovery_runs.csv,OK
-README.md,139,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s4_transient_repeated,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s4_transient_repeated,OK
 REPORT.md,77,S4 recorded [1],40,40,results/verified/recovery_runs.csv,OK
 REPORT.md,77,S4 recorded [2],10,10,results/verified/recovery_runs.csv,OK
 REPORT.md,77,S4 recorded [3],0.398,0.398,results/verified/recovery_runs.csv,OK
@@ -745,12 +745,12 @@ REPORT.md,243,Of the heavy short jobs [5],72,72,"results/verified/load_{jobs,rej
 REPORT.md,243,Of the heavy short jobs [6],1,1,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,243,Of the heavy short jobs [7],154,154,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,243,Of the heavy short jobs [8],426,426,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,DRR completed (\d+) jobs,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,compared with (\d+) under FIFO,2108,2108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,(\d+) expired under DRR,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,expired under DRR and (\d+) under FIFO,532,532,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,(\d+\.\d+) jobs per virtual second under ISO,0.785,0.785130568,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-README.md,149,(\d+\.\d+) under DRR,0.882,0.881548751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,DRR completed (\d+) jobs,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,compared with (\d+) under FIFO,2108,2108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+) expired under DRR,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,expired under DRR and (\d+) under FIFO,532,532,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+\.\d+) jobs per virtual second under ISO,0.785,0.785130568,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+\.\d+) under DRR,0.882,0.881548751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,256,DRR with approval / Offered,2994,2994,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,256,DRR with approval / Admitted,2724,2724,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,256,DRR with approval / Success,2073,2073,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
@@ -787,7 +787,7 @@ README.md,39,local link,demo_script.md,demo_script.md,working tree,OK
 README.md,39,local link,demo/run.py,demo/run.py,working tree,OK
 README.md,39,local link,configs,configs,working tree,OK
 README.md,41,local link,results/verified/offline_tests.txt,results/verified/offline_tests.txt,working tree,OK
-README.md,41,local link,results/ci-276114c/README.md,results/ci-276114c/README.md,working tree,OK
+README.md,41,local link,results/ci-57499ee/README.md,results/ci-57499ee/README.md,working tree,OK
 README.md,41,local link,.github/workflows/ci.yml,.github/workflows/ci.yml,working tree,OK
 README.md,43,local link,tests/test_submission.py,tests/test_submission.py,working tree,OK
 README.md,43,local link,results/verified/submission_checks.txt,results/verified/submission_checks.txt,working tree,OK
@@ -801,55 +801,68 @@ README.md,51,local link,src/agentrt/publisher.py,src/agentrt/publisher.py,workin
 README.md,51,local link,docs/architecture.md,docs/architecture.md,working tree,OK
 README.md,60,local link,docs/architecture.md#delivery-failures-and-compensation,docs/architecture.md#delivery-failures-and-compensation,working tree,OK
 README.md,62,local link,src/agentrt/config.py,src/agentrt/config.py,working tree,OK
-README.md,86,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
-README.md,110,local link,tests/test_races.py,tests/test_races.py,working tree,OK
-README.md,110,local link,tests/test_cancel.py,tests/test_cancel.py,working tree,OK
-README.md,114,local link,docker-compose.yml,docker-compose.yml,working tree,OK
-README.md,121,local link,k8s/agentrt.yaml,k8s/agentrt.yaml,working tree,OK
-README.md,137,local link,results/verified,results/verified,working tree,OK
-README.md,139,local link,experiments/exp_recovery.py,experiments/exp_recovery.py,working tree,OK
-README.md,139,local link,results/verified/recovery_meta.json,results/verified/recovery_meta.json,working tree,OK
-README.md,139,local link,results/verified/recovery_runs.csv,results/verified/recovery_runs.csv,working tree,OK
-README.md,139,local link,results/verified/recovery_calls.jsonl,results/verified/recovery_calls.jsonl,working tree,OK
-README.md,140,local link,experiments/exp_events.py,experiments/exp_events.py,working tree,OK
-README.md,140,local link,results/verified/events_summary.json,results/verified/events_summary.json,working tree,OK
-README.md,140,local link,results/verified/events_transitions.jsonl,results/verified/events_transitions.jsonl,working tree,OK
-README.md,141,local link,experiments/exp_load.py,experiments/exp_load.py,working tree,OK
-README.md,141,local link,results/verified/load_meta.json,results/verified/load_meta.json,working tree,OK
-README.md,141,local link,results/verified/load_jobs.csv,results/verified/load_jobs.csv,working tree,OK
-README.md,141,local link,results/verified/load_step_runs.csv,results/verified/load_step_runs.csv,working tree,OK
-README.md,141,local link,results/verified/load_rejections.csv,results/verified/load_rejections.csv,working tree,OK
-README.md,141,local link,results/verified/load_timeseries.csv,results/verified/load_timeseries.csv,working tree,OK
-README.md,143,local link,configs/demo_overload.json,configs/demo_overload.json,working tree,OK
-README.md,145,local link,src/agentrt/scheduler.py,src/agentrt/scheduler.py,working tree,OK
-README.md,147,local link,results/tables/current/groups.csv,results/tables/current/groups.csv,working tree,OK
-README.md,148,local link,results/tables/current/by_seed.csv,results/tables/current/by_seed.csv,working tree,OK
-README.md,148,local link,results/tables/current/ecdf.csv,results/tables/current/ecdf.csv,working tree,OK
-README.md,148,local link,results/tables/current/matched.csv,results/tables/current/matched.csv,working tree,OK
-README.md,148,local link,results/tables/current/timeseries.csv,results/tables/current/timeseries.csv,working tree,OK
-README.md,149,local link,results/tables/current/policies.csv,results/tables/current/policies.csv,working tree,OK
-README.md,159,local link,results/raw,results/raw,working tree,OK
-README.md,159,local link,results/raw_linux,results/raw_linux,working tree,OK
-README.md,159,local link,results/figures,results/figures,working tree,OK
-README.md,159,local link,results/pytest_output.txt,results/pytest_output.txt,working tree,OK
-README.md,159,local link,results/final_run_log.txt,results/final_run_log.txt,working tree,OK
-README.md,165,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
-README.md,165,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
-README.md,165,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
-README.md,167,local link,.env.example,.env.example,working tree,OK
-README.md,167,local link,experiments/real_llm_run.py,experiments/real_llm_run.py,working tree,OK
-README.md,171,local link,presentation.pptx,presentation.pptx,working tree,OK
-README.md,171,local link,presentation.pdf,presentation.pdf,working tree,OK
-README.md,171,local link,speaker_notes.md,speaker_notes.md,working tree,OK
-README.md,171,local link,slide_source_map.md,slide_source_map.md,working tree,OK
-README.md,171,local link,defence/README.md,defence/README.md,working tree,OK
-README.md,173,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
-README.md,173,local link,one_page_cheatsheet.md,one_page_cheatsheet.md,working tree,OK
-README.md,173,local link,docs/answers.md,docs/answers.md,working tree,OK
-README.md,173,local link,charts/part3.html,charts/part3.html,working tree,OK
-README.md,173,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
-README.md,173,local link,docs/audit/current_crosscheck.csv,docs/audit/current_crosscheck.csv,working tree,OK
-README.md,175,local link,results/README.md,results/README.md,working tree,OK
+README.md,68,local link,src/agentrt/agent.py,src/agentrt/agent.py,working tree,OK
+README.md,68,local link,src/agentrt/store.py,src/agentrt/store.py,working tree,OK
+README.md,88,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
+README.md,112,local link,tests/test_races.py,tests/test_races.py,working tree,OK
+README.md,112,local link,tests/test_cancel.py,tests/test_cancel.py,working tree,OK
+README.md,116,local link,docker-compose.yml,docker-compose.yml,working tree,OK
+README.md,123,local link,k8s/agentrt.yaml,k8s/agentrt.yaml,working tree,OK
+README.md,139,local link,results/verified,results/verified,working tree,OK
+README.md,141,local link,experiments/exp_recovery.py,experiments/exp_recovery.py,working tree,OK
+README.md,141,local link,results/verified/recovery_meta.json,results/verified/recovery_meta.json,working tree,OK
+README.md,141,local link,results/verified/recovery_runs.csv,results/verified/recovery_runs.csv,working tree,OK
+README.md,141,local link,results/verified/recovery_calls.jsonl,results/verified/recovery_calls.jsonl,working tree,OK
+README.md,142,local link,experiments/exp_events.py,experiments/exp_events.py,working tree,OK
+README.md,142,local link,results/verified/events_summary.json,results/verified/events_summary.json,working tree,OK
+README.md,142,local link,results/verified/events_transitions.jsonl,results/verified/events_transitions.jsonl,working tree,OK
+README.md,143,local link,experiments/exp_load.py,experiments/exp_load.py,working tree,OK
+README.md,143,local link,results/verified/load_meta.json,results/verified/load_meta.json,working tree,OK
+README.md,143,local link,results/verified/load_jobs.csv,results/verified/load_jobs.csv,working tree,OK
+README.md,143,local link,results/verified/load_step_runs.csv,results/verified/load_step_runs.csv,working tree,OK
+README.md,143,local link,results/verified/load_rejections.csv,results/verified/load_rejections.csv,working tree,OK
+README.md,143,local link,results/verified/load_timeseries.csv,results/verified/load_timeseries.csv,working tree,OK
+README.md,145,local link,configs/demo_overload.json,configs/demo_overload.json,working tree,OK
+README.md,147,local link,src/agentrt/scheduler.py,src/agentrt/scheduler.py,working tree,OK
+README.md,149,local link,results/tables/current/groups.csv,results/tables/current/groups.csv,working tree,OK
+README.md,150,local link,results/tables/current/by_seed.csv,results/tables/current/by_seed.csv,working tree,OK
+README.md,150,local link,results/tables/current/ecdf.csv,results/tables/current/ecdf.csv,working tree,OK
+README.md,150,local link,results/tables/current/matched.csv,results/tables/current/matched.csv,working tree,OK
+README.md,150,local link,results/tables/current/timeseries.csv,results/tables/current/timeseries.csv,working tree,OK
+README.md,151,local link,results/tables/current/policies.csv,results/tables/current/policies.csv,working tree,OK
+README.md,153,local link,REPORT.md,REPORT.md,working tree,OK
+README.md,153,local link,tests/test_report_scope.py,tests/test_report_scope.py,working tree,OK
+README.md,163,local link,results/raw,results/raw,working tree,OK
+README.md,163,local link,results/raw_linux,results/raw_linux,working tree,OK
+README.md,163,local link,results/figures,results/figures,working tree,OK
+README.md,163,local link,results/pytest_output.txt,results/pytest_output.txt,working tree,OK
+README.md,163,local link,results/final_run_log.txt,results/final_run_log.txt,working tree,OK
+README.md,169,local link,results/verified,results/verified,working tree,OK
+README.md,169,local link,results/README.md,results/README.md,working tree,OK
+README.md,171,local link,tests/test_defense_regressions.py,tests/test_defense_regressions.py,working tree,OK
+README.md,171,local link,tests/test_defense_demo.py,tests/test_defense_demo.py,working tree,OK
+README.md,175,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
+README.md,175,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
+README.md,175,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
+README.md,177,local link,tests/test_experiment_boundaries.py,tests/test_experiment_boundaries.py,working tree,OK
+README.md,179,local link,.env.example,.env.example,working tree,OK
+README.md,179,local link,experiments/real_llm_run.py,experiments/real_llm_run.py,working tree,OK
+README.md,183,local link,demo_script.md,demo_script.md,working tree,OK
+README.md,183,local link,AgentRT_Defense.html,AgentRT_Defense.html,working tree,OK
+README.md,183,local link,AgentRT_Defense_HTML.pdf,AgentRT_Defense_HTML.pdf,working tree,OK
+README.md,183,local link,defence/README.md,defence/README.md,working tree,OK
+README.md,185,local link,presentation.pptx,presentation.pptx,working tree,OK
+README.md,185,local link,presentation.pdf,presentation.pdf,working tree,OK
+README.md,185,local link,speaker_notes.md,speaker_notes.md,working tree,OK
+README.md,185,local link,slide_source_map.md,slide_source_map.md,working tree,OK
+README.md,185,local link,defence/README.md,defence/README.md,working tree,OK
+README.md,187,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
+README.md,187,local link,one_page_cheatsheet.md,one_page_cheatsheet.md,working tree,OK
+README.md,187,local link,docs/answers.md,docs/answers.md,working tree,OK
+README.md,187,local link,charts/part3.html,charts/part3.html,working tree,OK
+README.md,187,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
+README.md,187,local link,docs/audit/current_crosscheck.csv,docs/audit/current_crosscheck.csv,working tree,OK
+README.md,189,local link,results/README.md,results/README.md,working tree,OK
 README.en.md,3,local link,README.md,README.md,working tree,OK
 README.en.md,3,local link,REPORT.md,REPORT.md,working tree,OK
 README.en.md,3,local link,REPORT.pdf,REPORT.pdf,working tree,OK
@@ -892,25 +905,34 @@ README.en.md,122,local link,results/verified/offline_tests.txt,results/verified/
 README.en.md,122,local link,results/raw,results/raw,working tree,OK
 README.en.md,122,local link,results/raw_linux,results/raw_linux,working tree,OK
 README.en.md,122,local link,results/pytest_output.txt,results/pytest_output.txt,working tree,OK
-README.en.md,128,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
-README.en.md,128,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
-README.en.md,128,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
-README.en.md,130,local link,.env.example,.env.example,working tree,OK
-README.en.md,134,local link,presentation.pptx,presentation.pptx,working tree,OK
-README.en.md,134,local link,presentation.pdf,presentation.pdf,working tree,OK
-README.en.md,134,local link,speaker_notes.md,speaker_notes.md,working tree,OK
-README.en.md,134,local link,slide_source_map.md,slide_source_map.md,working tree,OK
-README.en.md,134,local link,defence/README.md,defence/README.md,working tree,OK
-README.en.md,134,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
-README.en.md,134,local link,docs/answers.md,docs/answers.md,working tree,OK
-README.en.md,134,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
-README.en.md,136,local link,charts/part3.html,charts/part3.html,working tree,OK
-README.en.md,136,local link,results/README.md,results/README.md,working tree,OK
-REPORT.md,23,commit 276114c passed (\d+) pytest tests,90,90,results/ci-276114c/linux-checks.txt,OK
+README.en.md,128,local link,results/verified,results/verified,working tree,OK
+README.en.md,128,local link,results/README.md,results/README.md,working tree,OK
+README.en.md,130,local link,tests/test_defense_regressions.py,tests/test_defense_regressions.py,working tree,OK
+README.en.md,130,local link,tests/test_defense_demo.py,tests/test_defense_demo.py,working tree,OK
+README.en.md,134,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
+README.en.md,134,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
+README.en.md,134,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
+README.en.md,136,local link,tests/test_experiment_boundaries.py,tests/test_experiment_boundaries.py,working tree,OK
+README.en.md,138,local link,.env.example,.env.example,working tree,OK
+README.en.md,142,local link,demo_script.md,demo_script.md,working tree,OK
+README.en.md,142,local link,AgentRT_Defense.html,AgentRT_Defense.html,working tree,OK
+README.en.md,142,local link,AgentRT_Defense_HTML.pdf,AgentRT_Defense_HTML.pdf,working tree,OK
+README.en.md,142,local link,defence/README.md,defence/README.md,working tree,OK
+README.en.md,144,local link,presentation.pptx,presentation.pptx,working tree,OK
+README.en.md,144,local link,presentation.pdf,presentation.pdf,working tree,OK
+README.en.md,144,local link,speaker_notes.md,speaker_notes.md,working tree,OK
+README.en.md,144,local link,slide_source_map.md,slide_source_map.md,working tree,OK
+README.en.md,144,local link,defence/README.md,defence/README.md,working tree,OK
+README.en.md,144,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
+README.en.md,144,local link,docs/answers.md,docs/answers.md,working tree,OK
+README.en.md,144,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
+README.en.md,146,local link,charts/part3.html,charts/part3.html,working tree,OK
+README.en.md,146,local link,results/README.md,results/README.md,working tree,OK
+REPORT.md,23,commit 57499ee passed (\d+) pytest tests,95,95,results/ci-57499ee/linux-checks.txt,OK
 REPORT.md,17,Offline tests \| (\d+),51,51,results/verified/offline_tests.txt,OK
 README.md,41,(\d+) checks on Python,51,51,results/verified/offline_tests.txt,OK
 README.md,11,Python (\d+\.\d+\.\d+)\],3.13.7,3.13.7,.python-version,OK
-README.md,137,macOS.*Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/recovery_meta.json,OK
+README.md,139,macOS.*Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/recovery_meta.json,OK
 README.md,41,checks on Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/offline_tests.txt,OK
 README.en.md,122,(\d+) checks on Python,51,51,results/verified/offline_tests.txt,OK
 README.en.md,9,Python (\d+\.\d+\.\d+)\],3.13.7,3.13.7,.python-version,OK
@@ -921,12 +943,12 @@ REPORT.md,266,qwen3.5:4b / Calls,9,9,results/real_llm/calls.jsonl + summary.json
 REPORT.md,266,qwen3.5:4b / draft,6,6,results/real_llm/calls.jsonl + summary.json,OK
 REPORT.md,266,qwen3.5:4b / decide,3,3,results/real_llm/calls.jsonl + summary.json,OK
 REPORT.md,266,qwen3.5:4b / Model choice,3,3,results/real_llm/calls.jsonl + summary.json,OK
-README.md,165,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
-README.en.md,128,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
+README.md,175,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
+README.en.md,134,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
 REPORT.md,267,qwen3.8-27b / Jobs,3,3,results/real_llm_server/calls.jsonl + summary.json,OK
 REPORT.md,267,qwen3.8-27b / Calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
 REPORT.md,267,qwen3.8-27b / draft,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
 REPORT.md,267,qwen3.8-27b / decide,0,0,results/real_llm_server/calls.jsonl + summary.json,OK
 REPORT.md,267,qwen3.8-27b / Model choice,No record,No record,results/real_llm_server/calls.jsonl + summary.json,OK
-README.md,165,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
-README.en.md,128,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
+README.md,175,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
+README.en.md,134,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK

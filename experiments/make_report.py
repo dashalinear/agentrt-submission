@@ -272,9 +272,9 @@ Of the heavy short jobs DRR admitted from burst arrivals, {pri[0]['expired']} of
 
 def prior_ci():
     """Only count passes on the exact GitHub revision recorded in this snapshot."""
-    folder = HERE / 'ci-276114c'
+    folder = HERE / 'ci-57499ee'
     run = js(folder/'actions.json')
-    assert run['head_sha']=='276114cda61ec57f5b95a5a264949732a3441857'
+    assert run['head_sha']=='57499ee895125b742147e95dcd8544b0f804bf00'
     assert run['conclusion']=='success'
     assert {job['runner'] for job in run['jobs'] if job['conclusion']=='success'} == {'linux', 'windows-demo'}
     lines = (folder/'linux-checks.txt').read_text(encoding='utf-8')
@@ -310,7 +310,7 @@ The agent collects documents, drafts a report, chooses the next action, waits fo
 
 The primary measurements at commit 276114c in `results/verified/` use simulators on {env['os']} with {env['cpu_count']} logical CPUs, {env['ram_gb']} GB RAM, Python {env['python']} and SQLite {env['sqlite']}. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed {prior_ci()} pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. Later revisions require their own CI. See `results/postfix/` for separate regression trials.
+Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 57499ee passed {prior_ci()} pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-57499ee/`. Later revisions require their own CI. See `results/postfix/` for separate regression trials.
 
 > `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks."""
 
@@ -418,7 +418,7 @@ The main and approval load experiments took {stats['total_recorded_real_seconds'
 `python -m experiments.make_report` validates `results/verified/` and rebuilds the tables, figures, interactive page, report and one-page guide. Run `python scripts/check_report.py` for an independent check. To compare a new run without replacing the saved data, use `python -m experiments.part3_audit --source results/work/recheck --output results/work/comparison`.
 
 {grid('Criterion/Weight/Evidence and limitations',[
-['Recovery',30,'S1–S4 and tests/test_ownership.py. HTTP ran on 276114c.'],
+['Recovery',30,'S1–S4 and tests/test_ownership.py. HTTP ran on 57499ee.'],
 ['Lifecycle',25,'E1–E7 and tests/test_relay.py. Remote cancellation remains unverified.'],
 ['Scheduling',25,'Paired traces and slot measurements on five seeds at accelerated speed.'],
 ['Analysis',20,f'Raw data, scripts and {n} offline checks. Check CI for the exact revision.']])}
@@ -468,7 +468,7 @@ Seeds 11–15, scale 0.1. Phases span 0–150, 150–240 and 240–480 s. Limits
 
 `python -m experiments.ci_check results/verified --reps 10 --race-reps 300 --with-load --approval`
 
-Local subset on Python 3.12.16 · {n} checks (`results/verified/offline_tests.txt`). CI for 276114c on Python 3.13.7 · {prior_ci()} pytest tests and both demos passed (`results/ci-276114c/`). Check new commits separately. Fallback in `demo_recorded_output.txt`.
+Local subset on Python 3.12.16 · {n} checks (`results/verified/offline_tests.txt`). CI for 57499ee on Python 3.13.7 · {prior_ci()} pytest tests and both demos passed (`results/ci-57499ee/`). Check new commits separately. Fallback in `demo_recorded_output.txt`.
 """
 
 
