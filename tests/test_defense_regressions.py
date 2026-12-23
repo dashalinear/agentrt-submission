@@ -206,3 +206,20 @@ class DefenseRegressions(unittest.IsolatedAsyncioTestCase):
                         {"max_queue_per_user": 2}, {"max_queue_size": True}, {"outbox_max_attempts": None}):
             with self.subTest(profile=profile), self.assertRaises(ValueError):
                 Config.from_dict(profile)
+
+    async def test_unexpected_heartbeat_failure_stops_worker_and_permits_recovery(self):
+        def fail_renewal(*args):
+            raise RuntimeError("injected renewal failure")
+
+        self.worker.cfg.heartbeat_interval_s = 0.01
+        self.worker.cfg.sim["short"]["fetch_documents"] = 10
+        self.store.heartbeat = fail_renewal
+        job, _ = self.store.create_job("A")
+        with self.assertRaisesRegex(RuntimeError, "step heartbeat failed") as raised:
+            await asyncio.wait_for(self.worker.run(), timeout=3)
+        self.assertIn("injected renewal failure", str(raised.exception.__cause__))
+        abandoned = self.store.get_job(job["job_id"])
+        self.assertEqual(abandoned["state"], "RUNNING")
+        self.store.now = lambda: abandoned["lease_expires_at"] + 0.001
+        self.assertEqual(self.store.reap_expired(), [job["job_id"]])
+        self.assertEqual(self.store.get_job(job["job_id"])["state"], "QUEUED")

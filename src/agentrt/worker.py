@@ -38,6 +38,7 @@ class Worker:
         self._wake: asyncio.Event | None = None
         self._stop: asyncio.Event | None = None
         self._stopping = False
+        self._heartbeat_error: BaseException | None = None
         self._paused_until = 0.0
         self.stats = {"claimed": 0, "completed": 0, "aborted": 0, "fenced": 0}
         self.ready_at: float | None = None
@@ -73,6 +74,8 @@ class Worker:
             done, _ = await asyncio.wait(loops, return_when=asyncio.FIRST_COMPLETED)
             for task in done:
                 task.result()
+            if self._heartbeat_error is not None:
+                raise RuntimeError("step heartbeat failed") from self._heartbeat_error
         finally:
             for t in loops:
                 t.cancel()
@@ -143,6 +146,13 @@ class Worker:
                 task.cancel()
 
     # ------------------------------------------------------------------ one step
+    def _heartbeat_done(self, task: asyncio.Task) -> None:
+        # A failed renewal loop cannot supervise the local attempt. Stop the
+        # worker visibly and leave its leases for normal expiry and recovery.
+        if not task.cancelled() and task.exception() is not None:
+            self._heartbeat_error = task.exception()
+            self.stop()
+
     async def _heartbeat(self, job: dict) -> None:
         interval = self.cfg.real(self.cfg.heartbeat_interval_s)
         while True:
@@ -160,6 +170,7 @@ class Worker:
         log(logger, logging.INFO, "step start", job_id=jid, step=step, attempt=attempt, worker=self.incarnation,
             tenant_id=job["tenant_id"])
         hb = asyncio.create_task(self._heartbeat(job))
+        hb.add_done_callback(self._heartbeat_done)
         try:
             if not self.store.is_owner(jid, job["lease_token"]):
                 raise LeaseLost("lost lease before step execution")
