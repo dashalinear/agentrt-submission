@@ -7,6 +7,7 @@
   python -m agentrt.cli status    --db state.db JOB_ID
   python -m agentrt.cli event     --db state.db JOB_ID --event-id E --type approval --approval-id A [--decision approve]
   python -m agentrt.cli cancel    --db state.db JOB_ID
+  python -m agentrt.cli dlq       --db state.db [--retry MESSAGE_ID]
 """
 from __future__ import annotations
 
@@ -78,6 +79,10 @@ def main(argv=None) -> int:
     cc.add_argument("--db", required=True)
     cc.add_argument("job_id")
 
+    dlq = sub.add_parser("dlq", help="inspect failed outbox deliveries or retry one by message_id")
+    dlq.add_argument("--db", required=True)
+    dlq.add_argument("--retry", metavar="MESSAGE_ID")
+
     args = p.parse_args(argv)
 
     if args.cmd == "worker":
@@ -113,21 +118,29 @@ def main(argv=None) -> int:
     if args.cmd == "create":
         from .store import Rejected
 
-        limits = {"deadline_s": args.deadline} if args.deadline else {}
+        limits = {"deadline_s": args.deadline} if args.deadline is not None else {}
         try:
             job, created = store.create_job(args.tenant, args.key, args.job_class, args.priority,
                                             {"require_approval": not args.no_approval}, limits)
+        except ValueError as ex:
+            print(json.dumps({"status": "INVALID", "reason": str(ex)}))
+            return 2
         except Rejected as ex:
             print(json.dumps({"status": "REJECTED", "reason": ex.reason}))
             return 2
         print(json.dumps({"job_id": job["job_id"], "state": job["state"], "created": created}))
+    elif args.cmd == "dlq":
+        if args.retry is None:
+            print(json.dumps(store.dead_letters(), indent=2))
+        else:
+            queued = store.retry_dead_letter(args.retry)
+            print(json.dumps({"message_id": args.retry, "requeued": queued}))
+            return 0 if queued else 1
     elif args.cmd == "status":
-        job = store.get_job(args.job_id)
+        job = store.status(args.job_id, history=False)
         if job is None:
             print(json.dumps({"error": "not found"}))
             return 1
-        job.pop("lease_token", None)
-        job["steps_done"] = list(store.step_results(args.job_id).keys())
         print(json.dumps(job, indent=2, default=str))
     elif args.cmd == "event":
         job = store.get_job(args.job_id)

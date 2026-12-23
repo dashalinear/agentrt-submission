@@ -1,0 +1,57 @@
+python -m unittest discover -s tests -p "test_defense*.py" -v
+test_late_approval_and_cancel_after_cancel_or_timeout (test_defense_demo.TestDefenseDemo.test_late_approval_and_cancel_after_cancel_or_timeout) ... ok
+test_worker_and_late_cancel_after_success (test_defense_demo.TestDefenseDemo.test_worker_and_late_cancel_after_success) ... ok
+test_cancel_after_receiver_commit_still_compensates (test_defense_regressions.DefenseRegressions.test_cancel_after_receiver_commit_still_compensates) ... late step result discarded (fenced)
+compensation: retract publication
+ok
+test_cancel_during_local_preparation_prevents_send (test_defense_regressions.DefenseRegressions.test_cancel_during_local_preparation_prevents_send) ... ok
+test_deadline_before_send_closes_attempt_without_timer (test_defense_regressions.DefenseRegressions.test_deadline_before_send_closes_attempt_without_timer) ... ok
+test_decision_accepts_only_one_label_and_preserves_simulation_key (test_defense_regressions.DefenseRegressions.test_decision_accepts_only_one_label_and_preserves_simulation_key) ... ok
+test_decision_preflight_includes_system_message_and_exact_limit (test_defense_regressions.DefenseRegressions.test_decision_preflight_includes_system_message_and_exact_limit) ... step permanent error
+ok
+test_invalid_controls_rejected_before_registration (test_defense_regressions.DefenseRegressions.test_invalid_controls_rejected_before_registration) ... ok
+test_invalid_profile_rejected_and_defaults_preserved (test_defense_regressions.DefenseRegressions.test_invalid_profile_rejected_and_defaults_preserved) ... ok
+test_missing_usage_is_estimated_but_reported_zero_is_preserved (test_defense_regressions.DefenseRegressions.test_missing_usage_is_estimated_but_reported_zero_is_preserved) ... ok
+test_new_weight_applies_to_future_quanta_on_restart (test_defense_regressions.DefenseRegressions.test_new_weight_applies_to_future_quanta_on_restart) ... ok
+test_provider_usage_overrun_never_advances_or_publishes (test_defense_regressions.DefenseRegressions.test_provider_usage_overrun_never_advances_or_publishes) ... provider usage exceeded token budget
+ok
+test_status_uses_one_read_snapshot_across_competing_write (test_defense_regressions.DefenseRegressions.test_status_uses_one_read_snapshot_across_competing_write) ... ok
+test_unexpected_heartbeat_failure_stops_worker_and_permits_recovery (test_defense_regressions.DefenseRegressions.test_unexpected_heartbeat_failure_stops_worker_and_permits_recovery) ... recovered job
+ok
+test_worker_step_timeout_is_retried_and_then_exhausted (test_defense_regressions.DefenseRegressions.test_worker_step_timeout_is_retried_and_then_exhausted) ... step transient error -> retry
+step transient error -> failed
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 6.458s
+
+OK
+python -m unittest discover -s tests -p "test_experiment_boundaries.py" -v
+test_incomplete_or_unexercised_fault_must_fail (test_experiment_boundaries.ExperimentBoundaries.test_incomplete_or_unexercised_fault_must_fail) ... ok
+test_only_explicit_prices_support_an_estimate (test_experiment_boundaries.ExperimentBoundaries.test_only_explicit_prices_support_an_estimate) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+python -m unittest discover -s tests -p "test_report_scope.py" -v
+test_arrival_phase_is_distinct_from_expiry (test_report_scope.TestReportScope.test_arrival_phase_is_distinct_from_expiry) ... ok
+test_observed_mix_instead_of_one_fixed_race (test_report_scope.TestReportScope.test_observed_mix_instead_of_one_fixed_race) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+python -m unittest discover -s tests -p "test_submission.py" -v
+test_evidence_checker_rejects_missing_age_and_truncated_run (test_submission.TestSubmission.test_evidence_checker_rejects_missing_age_and_truncated_run) ... ok
+test_evidence_checker_rejects_wrong_p95_and_population (test_submission.TestSubmission.test_evidence_checker_rejects_wrong_p95_and_population) ... ok
+test_one_admission_position_stays_reserved_during_approval (test_submission.TestSubmission.test_one_admission_position_stays_reserved_during_approval) ... job rejected
+job rejected
+ok
+test_parallel_request_connections_on_disk (test_submission.TestSubmission.test_parallel_request_connections_on_disk) ... ok
+test_test_target_propagates_exit_status (test_submission.TestSubmission.test_test_target_propagates_exit_status) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.652s
+
+OK

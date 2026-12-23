@@ -93,10 +93,10 @@ spec:
           command: [python, -m, agentrt.cli, serve, --db, /data/state.db, --host, 0.0.0.0, --port, "8000"]
           ports: [{containerPort: 8000}]
           readinessProbe:
-            httpGet: {path: /metrics, port: 8000}
+            httpGet: {path: /health, port: 8000}
             periodSeconds: 2
           livenessProbe:
-            httpGet: {path: /metrics, port: 8000}
+            httpGet: {path: /health, port: 8000}
             periodSeconds: 10
             failureThreshold: 3
           resources:
@@ -106,7 +106,7 @@ spec:
         - name: worker
           image: agentrt:local
           imagePullPolicy: Never
-          # fixed --name: a restarted worker takes over the lease of its own dead incarnation at once
+          # A label never bypasses lease expiry. Each process has its own identity.
           command: [sh, -c, 'exec python -m agentrt.cli worker --db /data/state.db --name w1
                     --publisher-url http://publisher:8765 --llm "$LLM"']
           env:

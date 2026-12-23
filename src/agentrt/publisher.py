@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS publications (
     idempotency_key TEXT PRIMARY KEY, publication_id TEXT NOT NULL, body_hash TEXT NOT NULL,
     body TEXT NOT NULL, created_at REAL NOT NULL, retracted_at REAL
 );
+CREATE TABLE IF NOT EXISTS retractions (
+    idempotency_key TEXT PRIMARY KEY, retracted_at REAL NOT NULL
+);
+INSERT OR IGNORE INTO retractions SELECT idempotency_key,retracted_at FROM publications
+    WHERE retracted_at IS NOT NULL;
 CREATE TABLE IF NOT EXISTS requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, idempotency_key TEXT,
     ts REAL NOT NULL, outcome TEXT NOT NULL
@@ -71,6 +76,11 @@ class FakePublisherService:
             c = self.conn
             c.execute("BEGIN IMMEDIATE")
             try:
+                if c.execute("SELECT 1 FROM retractions WHERE idempotency_key=?", (key,)).fetchone():
+                    c.execute("INSERT INTO requests(kind,idempotency_key,ts,outcome) VALUES('publish',?,?,?)",
+                              (key, time.time(), "retracted"))
+                    c.execute("COMMIT")
+                    return 410, {"error": "publication key retracted"}
                 row = c.execute("SELECT * FROM publications WHERE idempotency_key=?", (key,)).fetchone()
                 if row is not None:
                     if row["body_hash"] != bh:
@@ -102,12 +112,23 @@ class FakePublisherService:
         return status, rec
 
     def retract(self, key: str) -> bool:
+        """Forbid late POSTs even when a DELETE arrives before the first publish."""
         with self._lock:
-            cur = self.conn.execute("UPDATE publications SET retracted_at=? WHERE idempotency_key=? AND retracted_at IS NULL",
-                                    (time.time(), key))
-            self.conn.execute("INSERT INTO requests(kind,idempotency_key,ts,outcome) VALUES('retract',?,?,?)",
-                              (key, time.time(), "ok" if cur.rowcount else "noop"))
-            return cur.rowcount > 0
+            c = self.conn
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                now = time.time()
+                c.execute("INSERT OR IGNORE INTO retractions VALUES(?,?)", (key, now))
+                cur = c.execute("UPDATE publications SET retracted_at=? WHERE idempotency_key=? "
+                                "AND retracted_at IS NULL", (now, key))
+                changed = cur.rowcount > 0
+                c.execute("INSERT INTO requests(kind,idempotency_key,ts,outcome) VALUES('retract',?,?,?)",
+                          (key, now, "ok" if changed else "tombstone"))
+                c.execute("COMMIT")
+                return changed
+            except BaseException:
+                c.execute("ROLLBACK")
+                raise
 
     def notify(self, message_id: str, topic: str, payload: dict) -> bool:
         with self._lock:
@@ -187,7 +208,7 @@ class LocalPublisherClient:
 
     async def publish(self, key: str, body: dict) -> dict:
         status, rec = await asyncio.to_thread(self.svc.publish, key, body)
-        if status == 409:
+        if status >= 400:
             raise PermanentError(rec["error"])
         return rec
 

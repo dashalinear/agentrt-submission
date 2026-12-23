@@ -1,0 +1,11 @@
+Darwin arm64 Python 3.12.16 SQLite 3.55.0
+pip absent
+pytest absent
+httpx absent
+fastapi absent
+numpy absent
+matplotlib absent
+yaml absent
+pydantic absent
+reportlab absent
+uvicorn absent

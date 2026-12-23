@@ -37,7 +37,7 @@ def test_global_and_per_tenant_limits_never_exceeded(tmp_path, policy):
     assert max_overlap([(r[1], r[2]) for r in runs]) == 3
 
 
-def test_limits_hold_across_two_worker_processes_sharing_the_db(tmp_path):
+def test_limits_hold_across_two_async_workers_sharing_the_db(tmp_path):
     """Limits are enforced inside the claim transaction, so they hold for several workers."""
     db = str(tmp_path / "s.db")
     cfg = fast_cfg(global_concurrency=2, per_tenant_concurrency=1, worker_concurrency=2)

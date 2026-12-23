@@ -1,22 +1,35 @@
-# Optional (everything also runs without Docker). Verified end-to-end by scripts/demo_docker.ps1
-# (HTTP API, SIGKILL of the worker, duplicate event, containers recreated while WAITING_EVENT).
-# The reported experiments were NOT run under compose (see REPORT.md "Ограничения").
+# The empty default configuration delegates to Config() without overriding production defaults.
+# For the interactive HTTP variant set AGENTRT_CONFIG=demo_overload.json before compose up.
 services:
   publisher:
     build: .
     command: python -m agentrt.cli publisher --db /data/publisher.db --host 0.0.0.0 --port 8765
     volumes: [data:/data]
-    ports: ["8765:8765"]
+    ports: ["127.0.0.1:8765:8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   api:
     build: .
-    command: python -m agentrt.cli serve --db /data/state.db --host 0.0.0.0 --port 8000
-    volumes: [data:/data]
-    ports: ["8000:8000"]
+    command: python -m agentrt.cli serve --db /data/state.db --host 0.0.0.0 --port 8000 --config /config/${AGENTRT_CONFIG:-demo_standard.json}
+    volumes: [data:/data, "./configs:/config:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   worker:
     build: .
-    command: python -m agentrt.cli worker --db /data/state.db --name w1 --publisher-url http://publisher:8765 --llm ${LLM:-sim}
-    env_file: [{path: .env, required: false}]
-    volumes: [data:/data]
-    depends_on: [publisher, api]
+    command: python -m agentrt.cli worker --db /data/state.db --name w1 --publisher-url http://publisher:8765 --llm ${LLM:-sim} --config /config/${AGENTRT_CONFIG:-demo_standard.json}
+    env_file: [{path: "${AGENTRT_WORKER_ENV:-.env}", required: false}]
+    volumes: [data:/data, "./configs:/config:ro"]
+    depends_on:
+      publisher:
+        condition: service_healthy
+      api:
+        condition: service_healthy
 volumes:
   data: {}

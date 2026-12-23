@@ -21,6 +21,7 @@ sys.path.insert(0, SRC)
 
 
 RUN_ID = time.strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}"
+NEW_RAW = os.path.join(WORK, RUN_ID, "raw")
 
 
 def fresh_dir(*parts: str) -> str:
@@ -62,6 +63,7 @@ def start_publisher(db: str) -> tuple[subprocess.Popen, str]:
 
 
 def spawn_worker(db: str, cfg_path: str, name: str, *, ledger: str | None = None, publisher_url: str | None = None,
+                 publisher_db: str | None = None,
                  log_file: str | None = None, llm: str = "sim") -> subprocess.Popen:
     cmd = [sys.executable, "-m", "agentrt.cli", "worker", "--db", db, "--name", name, "--config", cfg_path,
            "--llm", llm]
@@ -69,6 +71,8 @@ def spawn_worker(db: str, cfg_path: str, name: str, *, ledger: str | None = None
         cmd += ["--ledger", ledger]
     if publisher_url:
         cmd += ["--publisher-url", publisher_url]
+    elif publisher_db:
+        cmd += ["--publisher-db", publisher_db]
     if log_file:
         cmd += ["--log-file", log_file]
     return subprocess.Popen(cmd, env=env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

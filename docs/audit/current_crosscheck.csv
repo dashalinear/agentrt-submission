@@ -1,0 +1,954 @@
+﻿document,line,metric,published,independent,source,status
+REPORT.md,13,Recovery / Sample,70,70,results/verified/recovery_runs.csv,OK
+REPORT.md,13,Recovery / Scope,Baseline and four failure types with a local receiver,Baseline and four failure types with a local receiver,results/verified/recovery_runs.csv,OK
+REPORT.md,35,Baseline / N,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,35,Baseline / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / p50, s",2.724,2.724,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / min–max, s [1]",2.720,2.72,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / min–max, s [2]",2.735,2.735,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / Δ p50, s",0.000,0.0,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / Ready, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,35,"Baseline / Spawn, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / LLM,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / Tool,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / LLM retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / Tool retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / ?,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / POST,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / Records,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,57,Baseline / Duplicates,0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/baseline,OK
+REPORT.md,36,S1 • Between steps / N,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,36,S1 • Between steps / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / p50, s",3.041,3.041,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / min–max, s [1]",3.019,3.019,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / min–max, s [2]",3.075,3.075,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / Δ p50, s",0.317,0.317,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / Ready, s",0.000,0.0,results/verified/recovery_runs.csv,OK
+REPORT.md,36,"S1 • Between steps / Spawn, s",0.102,0.1015,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / LLM,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / Tool,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / LLM retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / Tool retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / ?,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / POST,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / Records,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,58,S1 • Between steps / Duplicates,0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s1_kill_between_steps,OK
+REPORT.md,37,"S2a • LLM, new name / N",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / Outcome",SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / p50, s",5.131,5.131,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / min–max, s [1]",5.125,5.125,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / min–max, s [2]",5.168,5.168,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / Δ p50, s",2.407,2.407,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / Ready, s",2.007,2.007,results/verified/recovery_runs.csv,OK
+REPORT.md,37,"S2a • LLM, new name / Spawn, s",2.102,2.1015,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / LLM",30,30,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / Tool",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / LLM retries",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / Tool retries",0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / ?",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / POST",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / Records",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,59,"S2a • LLM, new name / Duplicates",0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2a_kill_during_llm_lease,OK
+REPORT.md,38,"S2b • LLM, same name / N",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / Outcome",SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / p50, s",5.156,5.1565,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / min–max, s [1]",4.989,4.989,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / min–max, s [2]",5.189,5.189,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / Δ p50, s",2.432,2.4325,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / Ready, s",2.006,2.006,results/verified/recovery_runs.csv,OK
+REPORT.md,38,"S2b • LLM, same name / Spawn, s",2.117,2.117,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / LLM",30,30,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / Tool",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / LLM retries",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / Tool retries",0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / ?",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / POST",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / Records",10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,60,"S2b • LLM, same name / Duplicates",0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s2b_kill_during_llm_restart,OK
+REPORT.md,39,S3a • After publish / N,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,39,S3a • After publish / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / p50, s",4.772,4.7725,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / min–max, s [1]",4.725,4.725,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / min–max, s [2]",4.787,4.787,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / Δ p50, s",2.048,2.0485,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / Ready, s",1.809,1.8095,results/verified/recovery_runs.csv,OK
+REPORT.md,39,"S3a • After publish / Spawn, s",1.919,1.9195,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / LLM,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / Tool,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / LLM retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / Tool retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / ?,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / POST,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / Records,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,61,S3a • After publish / Duplicates,0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3a_crash_after_publish,OK
+REPORT.md,40,S3b • Lost ACK / N,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,40,S3b • Lost ACK / Outcome,SUCCEEDED,SUCCEEDED,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / p50, s",3.289,3.289,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / min–max, s [1]",3.112,3.112,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / min–max, s [2]",3.334,3.334,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / Δ p50, s",0.565,0.565,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / Ready, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,40,"S3b • Lost ACK / Spawn, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / LLM,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / Tool,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / LLM retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / Tool retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / ?,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / POST,20,20,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / Records,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,62,S3b • Lost ACK / Duplicates,0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s3b_ack_lost_network,OK
+REPORT.md,41,S4 • Retry limit / N,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,41,S4 • Retry limit / Outcome,FAILED,FAILED,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / p50, s",7.335,7.3345,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / min–max, s [1]",6.476,6.476,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / min–max, s [2]",7.624,7.624,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / Δ p50, s",4.611,4.6105,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / Ready, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,41,"S4 • Retry limit / Spawn, s",–,–,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / LLM,40,40,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / Tool,10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / LLM retries,30,30,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / Tool retries,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / ?,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / POST,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / Records,0,0,results/verified/recovery_runs.csv,OK
+REPORT.md,63,S4 • Retry limit / Duplicates,0,0,results/verified/recovery_runs.csv,OK
+README.md,141,(\d+) repetitions,10,10,results/verified/recovery_runs.csv/s4_transient_repeated,OK
+REPORT.md,77,S4 recorded [1],40,40,results/verified/recovery_runs.csv,OK
+REPORT.md,77,S4 recorded [2],10,10,results/verified/recovery_runs.csv,OK
+REPORT.md,77,S4 recorded [3],0.398,0.398,results/verified/recovery_runs.csv,OK
+REPORT.md,77,S4 recorded [4],0.875,0.8755,results/verified/recovery_runs.csv,OK
+REPORT.md,77,S4 recorded [5],1.452,1.4525,results/verified/recovery_runs.csv,OK
+REPORT.md,73,The cost estimate [1],2994,2994,results/verified/recovery_runs.csv + experiments/exp_recovery.py,OK
+REPORT.md,73,The cost estimate [2],0.0013491,0.0013491,results/verified/recovery_runs.csv + experiments/exp_recovery.py,OK
+REPORT.md,73,The cost estimate [3],2994,2994,results/verified/recovery_runs.csv + experiments/exp_recovery.py,OK
+REPORT.md,73,The cost estimate [4],0.0013491,0.0013491,results/verified/recovery_runs.csv + experiments/exp_recovery.py,OK
+REPORT.md,73,The cost estimate [5],200,200,results/verified/recovery_runs.csv + experiments/exp_recovery.py,OK
+REPORT.md,87,E1 • On time / Observations,100,100,results/verified/events_e1_approval.csv,OK
+REPORT.md,87,E1 • On time / Outcome,100,100,results/verified/events_e1_approval.csv,OK
+REPORT.md,88,E2 • No response / Observations,40,40,results/verified/events_e2_timeout.csv,OK
+REPORT.md,88,E2 • No response / Outcome,40,40,results/verified/events_e2_timeout.csv,OK
+REPORT.md,89,E3 • Duplicates / Observations,250,250,results/verified/events_e3_duplicates.csv,OK
+REPORT.md,89,E3 • Duplicates / Outcome [1],50,50,results/verified/events_e3_duplicates.csv,OK
+REPORT.md,89,E3 • Duplicates / Outcome [2],200,200,results/verified/events_e3_duplicates.csv,OK
+REPORT.md,89,E3 • Duplicates / Outcome [3],50,50,results/verified/events_e3_duplicates.csv,OK
+REPORT.md,90,E4 • Late event / Observations,40,40,results/verified/events_e4_late.csv,OK
+REPORT.md,90,E4 • Late event / Outcome [1],40,40,results/verified/events_e4_late.csv,OK
+REPORT.md,90,E4 • Late event / Outcome [2],0,0,results/verified/events_e4_late.csv,OK
+REPORT.md,91,E5 • Race / Observations,300,300,results/verified/events_e5_races.csv,OK
+REPORT.md,91,E5 • Race / Outcome [1],189,189,results/verified/events_e5_races.csv,OK
+REPORT.md,91,E5 • Race / Outcome [2],59,59,results/verified/events_e5_races.csv,OK
+REPORT.md,91,E5 • Race / Outcome [3],52,52,results/verified/events_e5_races.csv,OK
+REPORT.md,92,E6 • Restart / Observations,15,15,results/verified/events_e6_restart_wait.csv,OK
+REPORT.md,92,E6 • Restart / Outcome,15,15,results/verified/events_e6_restart_wait.csv,OK
+REPORT.md,93,E7 • Stop / Observations,45,45,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,93,E7 • Stop / Outcome,Grouped by actual state at cancellation,Grouped by actual state at cancellation,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,99,E1 • Transition / p50,0.035,0.035047531,results/verified/events_e1_approval.csv,OK
+REPORT.md,99,E1 • Transition / p95 (N) [1],1.312,1.311600208,results/verified/events_e1_approval.csv,OK
+REPORT.md,99,E1 • Transition / p95 (N) [2],100,100,results/verified/events_e1_approval.csv,OK
+REPORT.md,99,E1 • Transition / min–max [1],0.015,0.015258789,results/verified/events_e1_approval.csv,OK
+REPORT.md,99,E1 • Transition / min–max [2],19.748,19.747972488,results/verified/events_e1_approval.csv,OK
+REPORT.md,100,E1 • Return after commit / p50,0.165,0.164628029,results/verified/events_e1_approval.csv,OK
+REPORT.md,100,E1 • Return after commit / p95 (N) [1],2.602,2.602303028,results/verified/events_e1_approval.csv,OK
+REPORT.md,100,E1 • Return after commit / p95 (N) [2],100,100,results/verified/events_e1_approval.csv,OK
+REPORT.md,100,E1 • Return after commit / min–max [1],0.085,0.085115433,results/verified/events_e1_approval.csv,OK
+REPORT.md,100,E1 • Return after commit / min–max [2],19.839,19.839048386,results/verified/events_e1_approval.csv,OK
+REPORT.md,101,E1 • Next step starts / p50,1.706,1.70648098,results/verified/events_e1_approval.csv,OK
+REPORT.md,101,E1 • Next step starts / p95 (N) [1],3.943,3.942608833,results/verified/events_e1_approval.csv,OK
+REPORT.md,101,E1 • Next step starts / p95 (N) [2],100,100,results/verified/events_e1_approval.csv,OK
+REPORT.md,101,E1 • Next step starts / min–max [1],0.261,0.260829926,results/verified/events_e1_approval.csv,OK
+REPORT.md,101,E1 • Next step starts / min–max [2],20.977,20.977020264,results/verified/events_e1_approval.csv,OK
+REPORT.md,102,E7 • Cancel from QUEUED / p50,0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,102,E7 • Cancel from QUEUED / p95 (N) [1],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,102,E7 • Cancel from QUEUED / p95 (N) [2],14,14,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,102,E7 • Cancel from QUEUED / min–max [1],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,102,E7 • Cancel from QUEUED / min–max [2],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,103,E7 • Cancel from RUNNING / p50,47.545,47.545,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,103,E7 • Cancel from RUNNING / p95 (N) [1],94.945,94.945,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,103,E7 • Cancel from RUNNING / p95 (N) [2],16,16,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,103,E7 • Cancel from RUNNING / min–max [1],14.330,14.33,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,103,E7 • Cancel from RUNNING / min–max [2],95.020,95.02,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,104,E7 • Cancel from WAITING_EVENT / p50,0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,104,E7 • Cancel from WAITING_EVENT / p95 (N) [1],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,104,E7 • Cancel from WAITING_EVENT / p95 (N) [2],15,15,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,104,E7 • Cancel from WAITING_EVENT / min–max [1],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,104,E7 • Cancel from WAITING_EVENT / min–max [2],0.000,0.0,results/verified/events_e7_cancel_stop.csv,OK
+REPORT.md,108,The receiver retracted (\d+) publications,20,20,results/verified/events_e5_races.csv,OK
+REPORT.md,110,We checked (\d+) transitions,7313,7313,results/verified/events_transitions.jsonl + src/agentrt/states.py,OK
+REPORT.md,110,(\d+) invalid transitions,0,0,results/verified/events_transitions.jsonl + src/agentrt/states.py,OK
+REPORT.md,110,(\d+) changes from terminal states,0,0,results/verified/events_transitions.jsonl + src/agentrt/states.py,OK
+REPORT.md,14,Lifecycle \| (\d+) races,300,300,results/verified/events_e5_races.csv,OK
+REPORT.md,215,FIFO / Offered,2994,2994,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,FIFO / Admitted,2640,2640,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,FIFO / Success,2108,2108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,FIFO / Rejected,354,354,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,FIFO / Expired,532,532,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,FIFO / Jobs per s,0.870,0.870394969,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,"FIFO / Max wait, s",111.06,111.0564,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,215,"FIFO / Age, s",120.24,120.2403,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / p50,0.46,0.4575,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / p95 (N) [1],53.92,53.91795,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / p95 (N) [2],730,730,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / Max,58.71,58.7063,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / 95% interval [1],53.39,53.38764,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / 95% interval [2],55.06,55.060165,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / Admitted p95 (N) [1],59.15,59.14586,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,122,FIFO • heavy short / Admitted p95 (N) [2],1185,1185,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 11 [1],53.48,53.47758,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 11 [2],129,129,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 12 [1],55.62,55.6222,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 12 [2],171,171,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 13 [1],50.22,50.21674,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 13 [2],133,133,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 14 [1],54.37,54.37064,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 14 [2],149,149,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 15 [1],53.43,53.4319,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,153,FIFO • heavy short / 15 [2],148,148,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / Success,730,730,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / Rejected,206,206,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / Expired,455,455,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,"FIFO • heavy short / Age, s",60.22,60.2188,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / Jobs per s,0.301,0.301417612,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / Q,89,89,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,FIFO • heavy short / A,5,5,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,"FIFO • heavy short / P2, %",20.13,20.127158331,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,184,"FIFO • heavy short / All, %",12.53,12.533710298,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / p50,64.25,64.245,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / p95 (N) [1],107.15,107.1493,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / p95 (N) [2],533,533,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / Max,111.06,111.0564,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / 95% interval [1],96.93,96.92604,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / 95% interval [2],109.04,109.0434,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / Admitted p95 (N) [1],107.15,107.1493,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,123,FIFO • heavy long / Admitted p95 (N) [2],533,533,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 11 [1],109.86,109.8578,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 11 [2],112,112,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 12 [1],89.86,89.860915,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 12 [2],108,108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 13 [1],103.47,103.46938,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 13 [2],115,115,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 14 [1],107.32,107.32344,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 14 [2],102,102,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 15 [1],92.43,92.4255,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,154,FIFO • heavy long / 15 [2],96,96,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / Success,533,533,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / Rejected,97,97,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,"FIFO • heavy long / Age, s",120.24,120.2403,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / Jobs per s,0.220,0.220076147,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / Q,55,55,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,FIFO • heavy long / A,6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,"FIFO • heavy long / P2, %",65.48,65.481363453,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,185,"FIFO • heavy long / All, %",53.48,53.484586713,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / p50,0.04,0.0404,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / p95 (N) [1],47.80,47.7989,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / p95 (N) [2],301,301,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / Max,58.31,58.3134,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / 95% interval [1],39.99,39.99358,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / 95% interval [2],49.75,49.75321,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / Admitted p95 (N) [1],59.09,59.09282,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,124,FIFO • light1 short / Admitted p95 (N) [2],339,339,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 11 [1],39.11,39.107805,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 11 [2],54,54,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 12 [1],20.49,20.48976,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 12 [2],50,50,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 13 [1],54.45,54.4485,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 13 [2],61,61,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 14 [1],41.06,41.0617,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 14 [2],61,61,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 15 [1],49.14,49.14156,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,155,FIFO • light1 short / 15 [2],75,75,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / Success,301,301,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / Rejected,23,23,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / Expired,38,38,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,"FIFO • light1 short / Age, s",60.03,60.0312,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / Jobs per s,0.124,0.124283153,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / Q,15,15,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,FIFO • light1 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,"FIFO • light1 short / P2, %",1.62,1.621821079,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,186,"FIFO • light1 short / All, %",3.73,3.727318554,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / p50,0.14,0.1426,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / p95 (N) [1],100.15,100.15278,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / p95 (N) [2],127,127,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / Max,110.95,110.9519,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / 95% interval [1],87.26,87.2594,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / 95% interval [2],103.44,103.442,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / Admitted p95 (N) [1],100.15,100.15278,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,125,FIFO • light1 long / Admitted p95 (N) [2],127,127,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 11 [1],106.15,106.15289,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 11 [2],23,23,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 12 [1],84.12,84.12431,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 12 [2],34,34,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 13 [1],101.85,101.85054,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 13 [2],17,17,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 14 [1],96.07,96.06933,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 14 [2],28,28,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 15 [1],87.75,87.75484,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,156,FIFO • light1 long / 15 [2],25,25,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / Success,127,127,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / Rejected,5,5,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,"FIFO • light1 long / Age, s",120.00,120.0045,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / Jobs per s,0.052,0.052438407,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / Q,9,9,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,FIFO • light1 long / A,4,4,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,"FIFO • light1 long / P2, %",4.30,4.297649728,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,187,"FIFO • light1 long / All, %",12.73,12.729991143,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / p50,0.04,0.0411,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / p95 (N) [1],49.37,49.3718,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / p95 (N) [2],277,277,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / Max,58.51,58.5142,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / 95% interval [1],44.06,44.0599,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / 95% interval [2],52.21,52.208595,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / Admitted p95 (N) [1],59.09,59.094175,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,126,FIFO • light2 short / Admitted p95 (N) [2],316,316,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 11 [1],47.86,47.85826,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 11 [2],60,60,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 12 [1],41.64,41.63566,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 12 [2],57,57,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 13 [1],50.31,50.3062,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 13 [2],68,68,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 14 [1],52.66,52.6615,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 14 [2],41,41,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 15 [1],47.04,47.0392,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,157,FIFO • light2 short / 15 [2],51,51,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / Success,277,277,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / Rejected,16,16,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / Expired,39,39,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,"FIFO • light2 short / Age, s",60.02,60.0244,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / Jobs per s,0.114,0.114373532,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / Q,14,14,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,FIFO • light2 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,"FIFO • light2 short / P2, %",1.30,1.304660847,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,188,"FIFO • light2 short / All, %",3.48,3.483633656,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / p50,1.03,1.03025,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / p95 (N) [1],101.07,101.06911,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / p95 (N) [2],140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / Max,108.61,108.6106,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / 95% interval [1],90.22,90.2161,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / 95% interval [2],105.79,105.78716,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / Admitted p95 (N) [1],101.07,101.06911,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,127,FIFO • light2 long / Admitted p95 (N) [2],140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 11 [1],106.81,106.81472,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 11 [2],23,23,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 12 [1],88.00,88.00342,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 12 [2],27,27,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 13 [1],91.77,91.770275,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 13 [2],24,24,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 14 [1],101.61,101.612975,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 14 [2],38,38,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 15 [1],90.45,90.44828,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,158,FIFO • light2 long / 15 [2],28,28,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / Success,140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / Rejected,7,7,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,"FIFO • light2 long / Age, s",117.63,117.6347,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / Jobs per s,0.058,0.057806117,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / Q,14,14,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,FIFO • light2 long / A,5,5,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,"FIFO • light2 long / P2, %",7.17,7.16734656,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,189,"FIFO • light2 long / All, %",14.04,14.040759636,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,"FIFO / heavy, %",85.61,85.608521785,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,"FIFO / light1, %",5.92,5.919470807,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,"FIFO / light2, %",8.47,8.472007408,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,"FIFO / P2 slots, %",98.94,98.939325926,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,"FIFO / Expired, %",5.14,5.143874597,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,223,FIFO / P2 jobs per s,0.789,0.788888889,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Offered,2994,2994,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Admitted,2766,2766,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Success,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Rejected,228,228,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Expired,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,DRR without approval / Jobs per s,0.882,0.881548751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,"DRR without approval / Max wait, s",152.58,152.5807,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,255,"DRR without approval / Age, s",161.71,161.7115,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Offered,2994,2994,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Admitted,2766,2766,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Success,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Rejected,228,228,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Expired,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,DRR / Jobs per s,0.882,0.881548751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,"DRR / Max wait, s",152.58,152.5807,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,216,"DRR / Age, s",161.71,161.7115,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / p50,0.06,0.0589,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / p95 (N) [1],53.53,53.53228,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / p95 (N) [2],629,629,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / Max,58.82,58.8246,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / 95% interval [1],48.76,48.76286,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / 95% interval [2],55.36,55.3645,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / Admitted p95 (N) [1],59.68,59.679425,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,128,DRR • heavy short / Admitted p95 (N) [2],1260,1260,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 11 [1],54.00,53.9999,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 11 [2],113,113,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 12 [1],54.31,54.314425,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 12 [2],146,146,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 13 [1],45.10,45.09695,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 13 [2],120,120,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 14 [1],38.53,38.52526,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 14 [2],120,120,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 15 [1],57.16,57.16,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,159,DRR • heavy short / 15 [2],130,130,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / Success,629,629,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / Rejected,131,131,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / Expired,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,"DRR • heavy short / Age, s",60.57,60.5729,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / Jobs per s,0.260,0.259716236,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / Q,105,105,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,DRR • heavy short / A,6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,"DRR • heavy short / P2, %",19.07,19.072467146,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,190,"DRR • heavy short / All, %",11.74,11.743482461,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / p50,88.31,88.30715,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / p95 (N) [1],145.66,145.661355,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / p95 (N) [2],572,572,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / Max,152.58,152.5807,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / 95% interval [1],134.01,134.01049,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / 95% interval [2],150.85,150.8493,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / Admitted p95 (N) [1],145.66,145.661355,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,129,DRR • heavy long / Admitted p95 (N) [2],572,572,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 11 [1],145.40,145.3989,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 11 [2],117,117,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 12 [1],119.23,119.226085,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 12 [2],114,114,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 13 [1],142.28,142.278905,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 13 [2],128,128,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 14 [1],151.34,151.33922,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 14 [2],109,109,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 15 [1],125.25,125.24736,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,160,DRR • heavy long / 15 [2],104,104,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / Success,572,572,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / Rejected,58,58,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,"DRR • heavy long / Age, s",161.71,161.7115,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / Jobs per s,0.236,0.236180743,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / Q,72,72,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,DRR • heavy long / A,6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,"DRR • heavy long / P2, %",57.74,57.743063212,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,191,"DRR • heavy long / All, %",55.12,55.119931723,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / p50,0.06,0.0554,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / p95 (N) [1],1.19,1.1896,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / p95 (N) [2],345,345,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / Max,4.12,4.118,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / 95% interval [1],1.06,1.05927,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / 95% interval [2],1.34,1.3418,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / Admitted p95 (N) [1],1.19,1.1896,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,130,DRR • light1 short / Admitted p95 (N) [2],345,345,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 11 [1],1.30,1.29911,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 11 [2],64,64,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 12 [1],0.92,0.92026,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 12 [2],57,57,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 13 [1],1.38,1.37937,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 13 [2],70,70,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 14 [1],1.09,1.08953,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 14 [2],70,70,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 15 [1],1.09,1.088695,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,161,DRR • light1 short / 15 [2],84,84,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / Success,345,345,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / Rejected,17,17,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,"DRR • light1 short / Age, s",5.08,5.0768,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / Jobs per s,0.142,0.142451672,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / Q,2,2,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,DRR • light1 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,"DRR • light1 short / P2, %",2.61,2.610331703,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,192,"DRR • light1 short / All, %",3.74,3.740128163,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / p50,0.40,0.399,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / p95 (N) [1],3.67,3.67282,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / p95 (N) [2],129,129,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / Max,4.77,4.7693,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / 95% interval [1],2.55,2.5521,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / 95% interval [2],3.98,3.978045,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / Admitted p95 (N) [1],3.67,3.67282,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,131,DRR • light1 long / Admitted p95 (N) [2],129,129,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 11 [1],3.88,3.88321,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 11 [2],23,23,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 12 [1],2.38,2.3752,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 12 [2],34,34,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 13 [1],2.85,2.84864,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 13 [2],17,17,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 14 [1],4.02,4.018165,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 14 [2],30,30,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 15 [1],3.58,3.57638,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,162,DRR • light1 long / 15 [2],25,25,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / Success,129,129,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / Rejected,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,"DRR • light1 long / Age, s",13.75,13.751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / Jobs per s,0.053,0.053264538,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / Q,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,DRR • light1 long / A,4,4,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,"DRR • light1 long / P2, %",7.28,7.284152644,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,193,"DRR • light1 long / All, %",12.41,12.413154471,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / p50,0.06,0.05995,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / p95 (N) [1],1.42,1.417525,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / p95 (N) [2],320,320,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / Max,4.29,4.2882,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / 95% interval [1],1.11,1.1088,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / 95% interval [2],1.51,1.51428,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / Admitted p95 (N) [1],1.42,1.417525,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,132,DRR • light2 short / Admitted p95 (N) [2],320,320,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 11 [1],1.92,1.92208,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 11 [2],73,73,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 12 [1],1.13,1.12683,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 12 [2],62,62,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 13 [1],1.10,1.10488,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 13 [2],75,75,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 14 [1],1.72,1.72485,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 14 [2],51,51,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 15 [1],1.12,1.12322,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,163,DRR • light2 short / 15 [2],59,59,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / Success,320,320,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / Rejected,12,12,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,"DRR • light2 short / Age, s",5.26,5.2637,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / Jobs per s,0.132,0.132129087,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / Q,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,DRR • light2 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,"DRR • light2 short / P2, %",2.03,2.029708043,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,194,"DRR • light2 short / All, %",3.49,3.491330685,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / p50,0.91,0.90555,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / p95 (N) [1],4.11,4.11199,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / p95 (N) [2],140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / Max,5.49,5.4917,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / 95% interval [1],2.34,2.3441,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / 95% interval [2],5.21,5.2141,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / Admitted p95 (N) [1],4.11,4.11199,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,133,DRR • light2 long / Admitted p95 (N) [2],140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 11 [1],5.28,5.276915,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 11 [2],24,24,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 12 [1],2.26,2.26353,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 12 [2],28,28,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 13 [1],1.72,1.72478,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 13 [2],22,22,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 14 [1],4.17,4.17184,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 14 [2],37,37,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 15 [1],3.17,3.17276,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,164,DRR • light2 long / 15 [2],29,29,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / Success,140,140,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / Rejected,7,7,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,"DRR • light2 long / Age, s",14.82,14.8153,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / Jobs per s,0.058,0.057806475,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / Q,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,DRR • light2 long / A,4,4,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,"DRR • light2 long / P2, %",11.26,11.260277252,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,195,"DRR • light2 long / All, %",13.49,13.491972498,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,"DRR / heavy, %",76.82,76.815530357,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,"DRR / light1, %",9.89,9.894484347,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,"DRR / light2, %",13.29,13.289985296,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,"DRR / P2 slots, %",98.85,98.849648148,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,"DRR / Expired, %",4.95,4.95004596,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,224,DRR / P2 jobs per s,0.904,0.904444444,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Offered,2994,2994,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Admitted,2489,2489,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Success,1902,1902,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Rejected,505,505,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Expired,587,587,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,ISO / Jobs per s,0.785,0.785130568,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,"ISO / Max wait, s",190.11,190.106,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,217,"ISO / Age, s",200.04,200.036,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / p50,0.24,0.2378,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / p95 (N) [1],45.36,45.36013,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / p95 (N) [2],463,463,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / Max,58.82,58.8157,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / 95% interval [1],37.51,37.5149,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / 95% interval [2],50.21,50.21114,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / Admitted p95 (N) [1],59.70,59.69558,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,134,ISO • heavy short / Admitted p95 (N) [2],1024,1024,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 11 [1],28.58,28.576875,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 11 [2],76,76,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 12 [1],35.36,35.3585,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 12 [2],101,101,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 13 [1],48.62,48.61746,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 13 [2],89,89,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 14 [1],47.51,47.5088,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 14 [2],101,101,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 15 [1],51.19,51.185225,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,165,ISO • heavy short / 15 [2],96,96,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / Success,463,463,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / Rejected,367,367,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / Expired,561,561,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,"ISO • heavy short / Age, s",60.14,60.1407,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / Jobs per s,0.191,0.191122741,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / Q,70,70,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,ISO • heavy short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,"ISO • heavy short / P2, %",15.13,15.126125388,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,196,"ISO • heavy short / All, %",9.32,9.319091615,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / p50,103.48,103.4763,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / p95 (N) [1],181.73,181.729425,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / p95 (N) [2],466,466,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / Max,190.11,190.106,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / 95% interval [1],161.93,161.927885,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / 95% interval [2],187.63,187.6332,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / Admitted p95 (N) [1],190.13,190.131155,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,135,ISO • heavy long / Admitted p95 (N) [2],492,492,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 11 [1],180.67,180.6701,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 11 [2],101,101,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 12 [1],157.38,157.37545,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 12 [2],98,98,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 13 [1],184.42,184.41625,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 13 [2],94,94,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 14 [1],188.59,188.59273,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 14 [2],87,87,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 15 [1],160.91,160.90805,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,166,ISO • heavy long / 15 [2],86,86,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / Success,466,466,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / Rejected,138,138,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / Expired,26,26,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,"ISO • heavy long / Age, s",200.04,200.036,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / Jobs per s,0.192,0.192361117,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / Q,62,62,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,ISO • heavy long / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,"ISO • heavy long / P2, %",49.07,49.066328664,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,197,"ISO • heavy long / All, %",52.49,52.490406118,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / p50,0.03,0.0335,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / p95 (N) [1],1.01,1.01226,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / p95 (N) [2],362,362,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / Max,4.29,4.29,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / 95% interval [1],0.50,0.496445,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / 95% interval [2],1.57,1.57279,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / Admitted p95 (N) [1],1.01,1.01226,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,136,ISO • light1 short / Admitted p95 (N) [2],362,362,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 11 [1],1.16,1.16105,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 11 [2],68,68,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 12 [1],1.77,1.773565,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 12 [2],60,60,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 13 [1],0.08,0.08473,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 13 [2],72,72,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 14 [1],1.26,1.264675,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 14 [2],76,76,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 15 [1],0.47,0.468875,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,167,ISO • light1 short / 15 [2],86,86,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / Success,362,362,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / Rejected,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,"ISO • light1 short / Age, s",5.24,5.2402,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / Jobs per s,0.149,0.149430739,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / Q,2,2,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,ISO • light1 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,"ISO • light1 short / P2, %",4.31,4.305247536,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,198,"ISO • light1 short / All, %",4.37,4.367619037,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / p50,0.08,0.07735,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / p95 (N) [1],1.80,1.800865,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / p95 (N) [2],132,132,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / Max,3.48,3.4833,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / 95% interval [1],1.46,1.46412,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / 95% interval [2],2.35,2.3537,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / Admitted p95 (N) [1],1.80,1.800865,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,137,ISO • light1 long / Admitted p95 (N) [2],132,132,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 11 [1],1.69,1.68829,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 11 [2],24,24,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 12 [1],1.59,1.59251,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 12 [2],35,35,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 13 [1],0.75,0.7495,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 13 [2],17,17,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 14 [1],1.84,1.83625,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 14 [2],31,31,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 15 [1],3.07,3.06738,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,168,ISO • light1 long / 15 [2],25,25,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / Success,132,132,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / Rejected,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,"ISO • light1 long / Age, s",12.66,12.6616,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / Jobs per s,0.054,0.054488557,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / Q,2,2,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,ISO • light1 long / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,"ISO • light1 long / P2, %",10.90,10.90213713,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,199,"ISO • light1 long / All, %",14.10,14.098191906,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / p50,0.03,0.0306,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / p95 (N) [1],0.79,0.79039,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / p95 (N) [2],332,332,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / Max,4.82,4.8241,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / 95% interval [1],0.64,0.6427,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / 95% interval [2],1.26,1.2635,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / Admitted p95 (N) [1],0.79,0.79039,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,138,ISO • light2 short / Admitted p95 (N) [2],332,332,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 11 [1],1.31,1.30998,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 11 [2],75,75,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 12 [1],1.04,1.03555,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 12 [2],66,66,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 13 [1],0.53,0.52894,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 13 [2],77,77,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 14 [1],1.30,1.300295,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 14 [2],54,54,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 15 [1],0.75,0.747695,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,169,ISO • light2 short / 15 [2],60,60,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / Success,332,332,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / Rejected,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,"ISO • light2 short / Age, s",5.77,5.7663,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / Jobs per s,0.137,0.137046976,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / Q,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,ISO • light2 short / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,"ISO • light2 short / P2, %",3.27,3.268578508,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,200,"ISO • light2 short / All, %",4.00,3.996758858,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / p50,0.06,0.0608,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / p95 (N) [1],2.45,2.45039,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / p95 (N) [2],147,147,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / Max,4.27,4.2665,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / 95% interval [1],1.03,1.02898,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / 95% interval [2],3.70,3.701805,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / Admitted p95 (N) [1],2.45,2.45039,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,139,ISO • light2 long / Admitted p95 (N) [2],147,147,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 11 [1],3.65,3.64838,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 11 [2],25,25,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 12 [1],0.86,0.86494,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 12 [2],29,29,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 13 [1],0.52,0.518355,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 13 [2],24,24,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 14 [1],3.41,3.405885,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 14 [2],38,38,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 15 [1],1.97,1.96715,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,170,ISO • light2 long / 15 [2],31,31,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / Success,147,147,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / Rejected,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / Expired,0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,"ISO • light2 long / Age, s",13.28,13.279,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / Jobs per s,0.061,0.060680438,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / Q,2,2,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,ISO • light2 long / A,3,3,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,"ISO • light2 long / P2, %",17.33,17.331582774,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,201,"ISO • light2 long / All, %",15.73,15.727932466,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,"ISO / heavy, %",64.19,64.192454052,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,"ISO / light1, %",15.21,15.207384666,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,"ISO / light2, %",20.60,20.600161282,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,"ISO / P2 slots, %",76.16,76.160474074,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,"ISO / Expired, %",6.48,6.47701926,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,225,ISO / P2 jobs per s,0.664,0.664444444,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,15,Scheduling / Sample,15,15,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,15,Scheduling / Scope [1],6145,6145,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,15,Scheduling / Scope [2],18,18,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,237,Both light tenants [1],111.06,111.0564,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,237,Both light tenants [2],152.58,152.5807,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,237,Both light tenants [3],27,27,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,237,Both light tenants [4],99,99,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [1],53.92,53.91795,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [2],730,730,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [3],53.53,53.53228,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [4],629,629,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [5],-5.25,-5.25405,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [6],1.49,1.48948,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [7],29.35,29.3519,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [8],585,585,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [9],53.62,53.62396,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,241,For heavy short jobs [10],585,585,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [1],574,574,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [2],702,702,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [3],0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [4],6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [5],72,72,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [6],1,1,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [7],154,154,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [8],426,426,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,DRR completed (\d+) jobs,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,compared with (\d+) under FIFO,2108,2108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+) expired under DRR,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,expired under DRR and (\d+) under FIFO,532,532,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+\.\d+) jobs per virtual second under ISO,0.785,0.785130568,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+README.md,151,(\d+\.\d+) under DRR,0.882,0.881548751,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Offered,2994,2994,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Admitted,2724,2724,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Success,2073,2073,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Rejected,270,270,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Expired,651,651,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,DRR with approval / Jobs per s,0.823,0.823400298,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,"DRR with approval / Max wait, s",151.13,151.1298,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,256,"DRR with approval / Age, s",175.67,175.6706,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [1],50,50,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [2],20,20,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [3],1158,1158,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [4],29,29,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [5],150,150,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,251,A separate DRR experiment [6],150,150,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,16,Approval \| (\d+) runs,5,5,"results/verified/loadappr_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,43,local link,charts/recovery.png,charts/recovery.png,working tree,OK
+REPORT.md,219,local link,charts/queue_and_active.png,charts/queue_and_active.png,working tree,OK
+REPORT.md,235,local link,charts/waits.png,charts/waits.png,working tree,OK
+README.md,3,local link,README.en.md,README.en.md,working tree,OK
+README.md,3,local link,REPORT.md,REPORT.md,working tree,OK
+README.md,3,local link,REPORT.pdf,REPORT.pdf,working tree,OK
+README.md,3,local link,docs/architecture.md,docs/architecture.md,working tree,OK
+README.md,3,local link,demo_script.md,demo_script.md,working tree,OK
+README.md,3,local link,qa_cheatsheet.md,qa_cheatsheet.md,working tree,OK
+README.md,3,local link,FIXES_AND_LIMITATIONS.md,FIXES_AND_LIMITATIONS.md,working tree,OK
+README.md,7,local link,results/tables/current/groups.csv,results/tables/current/groups.csv,working tree,OK
+README.md,7,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
+README.md,11,local link,.python-version,.python-version,working tree,OK
+README.md,11,local link,requirements.txt,requirements.txt,working tree,OK
+README.md,11,local link,requirements-report.txt,requirements-report.txt,working tree,OK
+README.md,11,local link,Dockerfile,Dockerfile,working tree,OK
+README.md,11,local link,.github/workflows/ci.yml,.github/workflows/ci.yml,working tree,OK
+README.md,39,local link,demo_script.md,demo_script.md,working tree,OK
+README.md,39,local link,demo/run.py,demo/run.py,working tree,OK
+README.md,39,local link,configs,configs,working tree,OK
+README.md,41,local link,results/verified/offline_tests.txt,results/verified/offline_tests.txt,working tree,OK
+README.md,41,local link,results/ci-57499ee/README.md,results/ci-57499ee/README.md,working tree,OK
+README.md,41,local link,.github/workflows/ci.yml,.github/workflows/ci.yml,working tree,OK
+README.md,43,local link,tests/test_submission.py,tests/test_submission.py,working tree,OK
+README.md,43,local link,results/verified/submission_checks.txt,results/verified/submission_checks.txt,working tree,OK
+README.md,43,local link,tests/test_idempotency.py,tests/test_idempotency.py,working tree,OK
+README.md,51,local link,src/agentrt/api.py,src/agentrt/api.py,working tree,OK
+README.md,51,local link,src/agentrt/cli.py,src/agentrt/cli.py,working tree,OK
+README.md,51,local link,src/agentrt/store.py,src/agentrt/store.py,working tree,OK
+README.md,51,local link,src/agentrt/worker.py,src/agentrt/worker.py,working tree,OK
+README.md,51,local link,src/agentrt/agent.py,src/agentrt/agent.py,working tree,OK
+README.md,51,local link,src/agentrt/publisher.py,src/agentrt/publisher.py,working tree,OK
+README.md,51,local link,docs/architecture.md,docs/architecture.md,working tree,OK
+README.md,60,local link,docs/architecture.md#delivery-failures-and-compensation,docs/architecture.md#delivery-failures-and-compensation,working tree,OK
+README.md,62,local link,src/agentrt/config.py,src/agentrt/config.py,working tree,OK
+README.md,68,local link,src/agentrt/agent.py,src/agentrt/agent.py,working tree,OK
+README.md,68,local link,src/agentrt/store.py,src/agentrt/store.py,working tree,OK
+README.md,88,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
+README.md,112,local link,tests/test_races.py,tests/test_races.py,working tree,OK
+README.md,112,local link,tests/test_cancel.py,tests/test_cancel.py,working tree,OK
+README.md,116,local link,docker-compose.yml,docker-compose.yml,working tree,OK
+README.md,123,local link,k8s/agentrt.yaml,k8s/agentrt.yaml,working tree,OK
+README.md,139,local link,results/verified,results/verified,working tree,OK
+README.md,141,local link,experiments/exp_recovery.py,experiments/exp_recovery.py,working tree,OK
+README.md,141,local link,results/verified/recovery_meta.json,results/verified/recovery_meta.json,working tree,OK
+README.md,141,local link,results/verified/recovery_runs.csv,results/verified/recovery_runs.csv,working tree,OK
+README.md,141,local link,results/verified/recovery_calls.jsonl,results/verified/recovery_calls.jsonl,working tree,OK
+README.md,142,local link,experiments/exp_events.py,experiments/exp_events.py,working tree,OK
+README.md,142,local link,results/verified/events_summary.json,results/verified/events_summary.json,working tree,OK
+README.md,142,local link,results/verified/events_transitions.jsonl,results/verified/events_transitions.jsonl,working tree,OK
+README.md,143,local link,experiments/exp_load.py,experiments/exp_load.py,working tree,OK
+README.md,143,local link,results/verified/load_meta.json,results/verified/load_meta.json,working tree,OK
+README.md,143,local link,results/verified/load_jobs.csv,results/verified/load_jobs.csv,working tree,OK
+README.md,143,local link,results/verified/load_step_runs.csv,results/verified/load_step_runs.csv,working tree,OK
+README.md,143,local link,results/verified/load_rejections.csv,results/verified/load_rejections.csv,working tree,OK
+README.md,143,local link,results/verified/load_timeseries.csv,results/verified/load_timeseries.csv,working tree,OK
+README.md,145,local link,configs/demo_overload.json,configs/demo_overload.json,working tree,OK
+README.md,147,local link,src/agentrt/scheduler.py,src/agentrt/scheduler.py,working tree,OK
+README.md,149,local link,results/tables/current/groups.csv,results/tables/current/groups.csv,working tree,OK
+README.md,150,local link,results/tables/current/by_seed.csv,results/tables/current/by_seed.csv,working tree,OK
+README.md,150,local link,results/tables/current/ecdf.csv,results/tables/current/ecdf.csv,working tree,OK
+README.md,150,local link,results/tables/current/matched.csv,results/tables/current/matched.csv,working tree,OK
+README.md,150,local link,results/tables/current/timeseries.csv,results/tables/current/timeseries.csv,working tree,OK
+README.md,151,local link,results/tables/current/policies.csv,results/tables/current/policies.csv,working tree,OK
+README.md,153,local link,REPORT.md,REPORT.md,working tree,OK
+README.md,153,local link,tests/test_report_scope.py,tests/test_report_scope.py,working tree,OK
+README.md,163,local link,results/raw,results/raw,working tree,OK
+README.md,163,local link,results/raw_linux,results/raw_linux,working tree,OK
+README.md,163,local link,results/figures,results/figures,working tree,OK
+README.md,163,local link,results/pytest_output.txt,results/pytest_output.txt,working tree,OK
+README.md,163,local link,results/final_run_log.txt,results/final_run_log.txt,working tree,OK
+README.md,169,local link,results/verified,results/verified,working tree,OK
+README.md,169,local link,results/README.md,results/README.md,working tree,OK
+README.md,171,local link,tests/test_defense_regressions.py,tests/test_defense_regressions.py,working tree,OK
+README.md,171,local link,tests/test_defense_demo.py,tests/test_defense_demo.py,working tree,OK
+README.md,175,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
+README.md,175,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
+README.md,175,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
+README.md,177,local link,tests/test_experiment_boundaries.py,tests/test_experiment_boundaries.py,working tree,OK
+README.md,179,local link,.env.example,.env.example,working tree,OK
+README.md,179,local link,experiments/real_llm_run.py,experiments/real_llm_run.py,working tree,OK
+README.md,183,local link,demo_script.md,demo_script.md,working tree,OK
+README.md,183,local link,AgentRT_Defense.html,AgentRT_Defense.html,working tree,OK
+README.md,183,local link,AgentRT_Defense_HTML.pdf,AgentRT_Defense_HTML.pdf,working tree,OK
+README.md,183,local link,defence/README.md,defence/README.md,working tree,OK
+README.md,185,local link,presentation.pptx,presentation.pptx,working tree,OK
+README.md,185,local link,presentation.pdf,presentation.pdf,working tree,OK
+README.md,185,local link,speaker_notes.md,speaker_notes.md,working tree,OK
+README.md,185,local link,slide_source_map.md,slide_source_map.md,working tree,OK
+README.md,185,local link,defence/README.md,defence/README.md,working tree,OK
+README.md,187,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
+README.md,187,local link,one_page_cheatsheet.md,one_page_cheatsheet.md,working tree,OK
+README.md,187,local link,docs/answers.md,docs/answers.md,working tree,OK
+README.md,187,local link,charts/part3.html,charts/part3.html,working tree,OK
+README.md,187,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
+README.md,187,local link,docs/audit/current_crosscheck.csv,docs/audit/current_crosscheck.csv,working tree,OK
+README.md,189,local link,results/README.md,results/README.md,working tree,OK
+README.en.md,3,local link,README.md,README.md,working tree,OK
+README.en.md,3,local link,REPORT.md,REPORT.md,working tree,OK
+README.en.md,3,local link,REPORT.pdf,REPORT.pdf,working tree,OK
+README.en.md,3,local link,docs/architecture.md,docs/architecture.md,working tree,OK
+README.en.md,3,local link,demo_script.md,demo_script.md,working tree,OK
+README.en.md,3,local link,FIXES_AND_LIMITATIONS.md,FIXES_AND_LIMITATIONS.md,working tree,OK
+README.en.md,9,local link,.python-version,.python-version,working tree,OK
+README.en.md,9,local link,Dockerfile,Dockerfile,working tree,OK
+README.en.md,9,local link,.github/workflows/ci.yml,.github/workflows/ci.yml,working tree,OK
+README.en.md,9,local link,requirements.txt,requirements.txt,working tree,OK
+README.en.md,9,local link,requirements-report.txt,requirements-report.txt,working tree,OK
+README.en.md,37,local link,demo/run.py,demo/run.py,working tree,OK
+README.en.md,37,local link,configs,configs,working tree,OK
+README.en.md,37,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
+README.en.md,39,local link,docker-compose.yml,docker-compose.yml,working tree,OK
+README.en.md,46,local link,k8s/agentrt.yaml,k8s/agentrt.yaml,working tree,OK
+README.en.md,52,local link,src/agentrt/store.py,src/agentrt/store.py,working tree,OK
+README.en.md,53,local link,src/agentrt/worker.py,src/agentrt/worker.py,working tree,OK
+README.en.md,53,local link,src/agentrt/states.py,src/agentrt/states.py,working tree,OK
+README.en.md,54,local link,src/agentrt/config.py,src/agentrt/config.py,working tree,OK
+README.en.md,56,local link,src/agentrt/publisher.py,src/agentrt/publisher.py,working tree,OK
+README.en.md,78,local link,demo_recorded_output.txt,demo_recorded_output.txt,working tree,OK
+README.en.md,80,local link,src/agentrt/api.py,src/agentrt/api.py,working tree,OK
+README.en.md,92,local link,tests/test_races.py,tests/test_races.py,working tree,OK
+README.en.md,92,local link,tests/test_ownership.py,tests/test_ownership.py,working tree,OK
+README.en.md,96,local link,results/verified,results/verified,working tree,OK
+README.en.md,96,local link,results/verified/recovery_meta.json,results/verified/recovery_meta.json,working tree,OK
+README.en.md,106,local link,results/verified/recovery_runs.csv,results/verified/recovery_runs.csv,working tree,OK
+README.en.md,106,local link,results/verified/recovery_calls.jsonl,results/verified/recovery_calls.jsonl,working tree,OK
+README.en.md,107,local link,results/verified/events_summary.json,results/verified/events_summary.json,working tree,OK
+README.en.md,108,local link,results/verified/load_meta.json,results/verified/load_meta.json,working tree,OK
+README.en.md,110,local link,src/agentrt/scheduler.py,src/agentrt/scheduler.py,working tree,OK
+README.en.md,112,local link,results/tables/current/groups.csv,results/tables/current/groups.csv,working tree,OK
+README.en.md,112,local link,results/tables/current/by_seed.csv,results/tables/current/by_seed.csv,working tree,OK
+README.en.md,112,local link,results/tables/current/ecdf.csv,results/tables/current/ecdf.csv,working tree,OK
+README.en.md,112,local link,results/tables/current/matched.csv,results/tables/current/matched.csv,working tree,OK
+README.en.md,112,local link,results/tables/current/timeseries.csv,results/tables/current/timeseries.csv,working tree,OK
+README.en.md,112,local link,results/tables/current/policies.csv,results/tables/current/policies.csv,working tree,OK
+README.en.md,122,local link,results/verified/offline_tests.txt,results/verified/offline_tests.txt,working tree,OK
+README.en.md,122,local link,results/raw,results/raw,working tree,OK
+README.en.md,122,local link,results/raw_linux,results/raw_linux,working tree,OK
+README.en.md,122,local link,results/pytest_output.txt,results/pytest_output.txt,working tree,OK
+README.en.md,128,local link,results/verified,results/verified,working tree,OK
+README.en.md,128,local link,results/README.md,results/README.md,working tree,OK
+README.en.md,130,local link,tests/test_defense_regressions.py,tests/test_defense_regressions.py,working tree,OK
+README.en.md,130,local link,tests/test_defense_demo.py,tests/test_defense_demo.py,working tree,OK
+README.en.md,134,local link,results/real_llm/summary.json,results/real_llm/summary.json,working tree,OK
+README.en.md,134,local link,results/real_llm_server/summary.json,results/real_llm_server/summary.json,working tree,OK
+README.en.md,134,local link,tests/test_decide.py,tests/test_decide.py,working tree,OK
+README.en.md,136,local link,tests/test_experiment_boundaries.py,tests/test_experiment_boundaries.py,working tree,OK
+README.en.md,138,local link,.env.example,.env.example,working tree,OK
+README.en.md,142,local link,demo_script.md,demo_script.md,working tree,OK
+README.en.md,142,local link,AgentRT_Defense.html,AgentRT_Defense.html,working tree,OK
+README.en.md,142,local link,AgentRT_Defense_HTML.pdf,AgentRT_Defense_HTML.pdf,working tree,OK
+README.en.md,142,local link,defence/README.md,defence/README.md,working tree,OK
+README.en.md,144,local link,presentation.pptx,presentation.pptx,working tree,OK
+README.en.md,144,local link,presentation.pdf,presentation.pdf,working tree,OK
+README.en.md,144,local link,speaker_notes.md,speaker_notes.md,working tree,OK
+README.en.md,144,local link,slide_source_map.md,slide_source_map.md,working tree,OK
+README.en.md,144,local link,defence/README.md,defence/README.md,working tree,OK
+README.en.md,144,local link,one_page_cheatsheet.pdf,one_page_cheatsheet.pdf,working tree,OK
+README.en.md,144,local link,docs/answers.md,docs/answers.md,working tree,OK
+README.en.md,144,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
+README.en.md,146,local link,charts/part3.html,charts/part3.html,working tree,OK
+README.en.md,146,local link,results/README.md,results/README.md,working tree,OK
+REPORT.md,23,commit 57499ee passed (\d+) pytest tests,95,95,results/ci-57499ee/linux-checks.txt,OK
+REPORT.md,17,Offline tests \| (\d+),51,51,results/verified/offline_tests.txt,OK
+README.md,41,(\d+) checks on Python,51,51,results/verified/offline_tests.txt,OK
+README.md,11,Python (\d+\.\d+\.\d+)\],3.13.7,3.13.7,.python-version,OK
+README.md,139,macOS.*Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/recovery_meta.json,OK
+README.md,41,checks on Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/offline_tests.txt,OK
+README.en.md,122,(\d+) checks on Python,51,51,results/verified/offline_tests.txt,OK
+README.en.md,9,Python (\d+\.\d+\.\d+)\],3.13.7,3.13.7,.python-version,OK
+README.en.md,96,macOS.*Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/recovery_meta.json,OK
+README.en.md,122,checks on Python (\d+\.\d+\.\d+),3.12.16,3.12.16,results/verified/offline_tests.txt,OK
+REPORT.md,266,qwen3.5:4b / Jobs,3,3,results/real_llm/calls.jsonl + summary.json,OK
+REPORT.md,266,qwen3.5:4b / Calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
+REPORT.md,266,qwen3.5:4b / draft,6,6,results/real_llm/calls.jsonl + summary.json,OK
+REPORT.md,266,qwen3.5:4b / decide,3,3,results/real_llm/calls.jsonl + summary.json,OK
+REPORT.md,266,qwen3.5:4b / Model choice,3,3,results/real_llm/calls.jsonl + summary.json,OK
+README.md,175,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
+README.en.md,134,(\d+) model calls,9,9,results/real_llm/calls.jsonl + summary.json,OK
+REPORT.md,267,qwen3.8-27b / Jobs,3,3,results/real_llm_server/calls.jsonl + summary.json,OK
+REPORT.md,267,qwen3.8-27b / Calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
+REPORT.md,267,qwen3.8-27b / draft,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
+REPORT.md,267,qwen3.8-27b / decide,0,0,results/real_llm_server/calls.jsonl + summary.json,OK
+REPORT.md,267,qwen3.8-27b / Model choice,No record,No record,results/real_llm_server/calls.jsonl + summary.json,OK
+README.md,175,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK
+README.en.md,134,(\d+) draft calls,6,6,results/real_llm_server/calls.jsonl + summary.json,OK

@@ -15,7 +15,7 @@ import uuid
 from collections import Counter
 
 from .config import DEFAULT_SIM, Config
-from .errors import BudgetExceeded, PermanentError
+from .errors import BudgetExceeded, LeaseLost, PermanentError
 from .llm import CallMeta, LLMClient, estimate_tokens
 from .store import StepCompletion, Store
 
@@ -76,7 +76,8 @@ class ReportAgent:
         if job["tokens_used"] + estimate_tokens(SYSTEM_PROMPT + prompt) + max_out > lim.max_tokens:
             raise BudgetExceeded(f"token budget exceeded: used={job['tokens_used']} max_tokens={lim.max_tokens}")
         res = await self.llm.complete(prompt, max_tokens=max_out, system=SYSTEM_PROMPT,
-                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], sim["draft"]))
+                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], sim["draft"],
+                                                    simulation_key=job["params"].get("simulation_key")))
         nxt = f"draft#{r}.{c + 1}" if c + 1 < int(sim["draft_chunks"]) else f"decide#{r}"
         return StepCompletion(result={"text": res.text, "prompt_tokens": res.prompt_tokens,
                                       "completion_tokens": res.completion_tokens, "model": res.model},
@@ -115,15 +116,17 @@ class ReportAgent:
             f"Draft excerpt: {excerpt}\n\n"
             "Actions: CALL_TOOL (fetch more documents), REQUEST_APPROVAL (send the draft to a human), "
             "FINISH (publish without approval).\nAnswer with exactly one word: CALL_TOOL, REQUEST_APPROVAL or FINISH.")
+        system = "Reply with one word only."
         max_out = 10
-        if job["tokens_used"] + estimate_tokens(prompt) + max_out > lim.max_tokens:
+        if job["tokens_used"] + estimate_tokens(system + prompt) + max_out > lim.max_tokens:
             raise BudgetExceeded(f"token budget exceeded: used={job['tokens_used']} max_tokens={lim.max_tokens}")
-        res = await self.llm.complete(prompt, max_tokens=max_out, system="Reply with one word only.",
-                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], self.sim(job)["decide"]))
-        raw = (res.text or "").upper()
-        found = [(raw.find(tok), act) for tok, act in (("CALL_TOOL", "call_tool"), ("REQUEST_APPROVAL", "request_approval"),
-                                                       ("FINISH", "finish")) if tok in raw]
-        choice = min(found)[1] if found else None
+        res = await self.llm.complete(prompt, max_tokens=max_out, system=system,
+                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"],
+                                                    self.sim(job)["decide"], simulation_key=p.get("simulation_key")))
+        # One complete label, optionally followed by a period. A substring
+        # inside a negation or a list of alternatives is not a decision.
+        label = (res.text or "").strip().lower().removesuffix(".")
+        choice = label if label in ("call_tool", "request_approval", "finish") else None
         return choice, {"llm_raw": (res.text or "")[:80], "tokens": res.total_tokens}
 
     async def step_decide(self, job, idx) -> StepCompletion:
@@ -180,12 +183,12 @@ class ReportAgent:
     async def step_publish(self, job, idx) -> StepCompletion:
         row = self.store.conn.execute("SELECT body FROM reports WHERE job_id=?", (job["job_id"],)).fetchone()
         body = json.loads(row[0])
-        # fence check right before the external side effect (narrows, does not close, the race window)
-        if not self.store.is_owner(job["job_id"], job["lease_token"]):
-            from .errors import LeaseLost
-            raise LeaseLost("lost lease before publish")
         await self._work(self.sim(job)["publish"])
         key = f"{job['job_id']}:publish"
+        # Check after local preparation, as close to I/O as possible. A concurrent
+        # cancellation during the send still requires receiver-side compensation.
+        if not self.store.is_owner(job["job_id"], job["lease_token"]):
+            raise LeaseLost("lease or deadline lost before publish")
         rec = await self.publisher.publish(key, body)
         f = self.cfg.faults
         if f.get("crash_after_publish_response"):

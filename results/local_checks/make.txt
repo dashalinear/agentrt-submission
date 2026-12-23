@@ -1,0 +1,4 @@
+make test PY=/usr/bin/false
+/usr/bin/false -m pytest -v
+make: *** [test] Error 1
+make exit=2

@@ -1,0 +1,504 @@
+{
+  "schema": 2,
+  "e1_n": 100,
+  "e5_n": 300,
+  "seed": 7,
+  "env": {
+    "os": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.12.16",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "sqlite": "3.55.0",
+    "ram_gb": 8.0,
+    "pydantic": "2.14.3",
+    "numpy": "2.3.5"
+  },
+  "time_scale": 1.0,
+  "gil_switch_interval_s": 0.0005,
+  "e1": {
+    "final": {
+      "SUCCEEDED": 100
+    },
+    "outcomes": {
+      "applied": 100
+    },
+    "latency": [
+      {
+        "metric": "event_to_transition_ms",
+        "n": 100,
+        "p50": 0.032,
+        "p95": 1.298,
+        "max": 3.573
+      },
+      {
+        "metric": "event_to_commit_return_ms",
+        "n": 100,
+        "p50": 0.16,
+        "p95": 1.421,
+        "max": 3.673
+      },
+      {
+        "metric": "client_roundtrip_ms",
+        "n": 100,
+        "p50": 0.189,
+        "p95": 1.494,
+        "max": 3.697
+      },
+      {
+        "metric": "event_to_next_step_start_ms",
+        "n": 100,
+        "p50": 1.764,
+        "p95": 4.238,
+        "max": 20.107
+      }
+    ],
+    "invariants": {
+      "transitions_checked": 1400,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0
+    }
+  },
+  "e2": {
+    "final": {
+      "TIMED_OUT": 40
+    },
+    "lateness": {
+      "metric": "timeout_lateness_ms",
+      "n": 40,
+      "p50": 1.849,
+      "p95": 4.867,
+      "max": 5.051
+    },
+    "step_runs_during_wait_total": 0,
+    "invariants": {
+      "transitions_checked": 400,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0
+    }
+  },
+  "e3": {
+    "events_sent": 250,
+    "applied": 50,
+    "logical_publications": 50,
+    "duplicates_detected": 200,
+    "jobs_with_more_than_one_transition": 0,
+    "final": {
+      "SUCCEEDED": 50
+    },
+    "invariants": {
+      "transitions_checked": 700,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0
+    }
+  },
+  "e4": {
+    "late_events": 40,
+    "event_outcomes": {
+      "ignored_terminal": 40
+    },
+    "cancel_outcomes": {
+      "already_terminal": 40
+    },
+    "state_changed": 0,
+    "version_changed": 0,
+    "invariants": {
+      "transitions_checked": 400,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0
+    }
+  },
+  "e5": {
+    "reps": 300,
+    "final": {
+      "SUCCEEDED": 190,
+      "CANCELLED": 57,
+      "TIMED_OUT": 53
+    },
+    "terminal_from": {
+      "RUNNING->SUCCEEDED": 190,
+      "RUNNING->CANCELLED": 22,
+      "WAITING_EVENT->TIMED_OUT": 25,
+      "WAITING_EVENT->CANCELLED": 31,
+      "RUNNING->TIMED_OUT": 28,
+      "QUEUED->CANCELLED": 4
+    },
+    "approval_outcomes": {
+      "applied": 244,
+      "ignored_terminal": 54,
+      "deadline_won": 2
+    },
+    "cancel_outcomes": {
+      "already_terminal": 243,
+      "cancelled": 57
+    },
+    "multi_terminal_jobs": 0,
+    "orphan_publications": 0,
+    "succeeded_without_publication": 0,
+    "published_then_retracted": 2,
+    "cancel_stop": {
+      "metric": "cancel_stop_ms",
+      "n": 22,
+      "p50": 8.395,
+      "p95": 17.011,
+      "max": 17.39
+    },
+    "invariants": {
+      "transitions_checked": 3928,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0,
+      "invalid_transition_attempts_counter": 0,
+      "counters": {
+        "events_late": 54,
+        "cancel_after_terminal": 243,
+        "late_results_discarded": 10
+      }
+    }
+  },
+  "e6": {
+    "rows": [
+      {
+        "exp": "e6",
+        "rep": 0,
+        "variant": "approval_while_down",
+        "job_id": "job-317bf9eaae7f45ff",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-07eac3c59641",
+        "approval_id_persisted": "apr-07eac3c59641",
+        "approval_id_after": "apr-07eac3c59641",
+        "deadline_before": 1797993435.3425121,
+        "deadline_after": 1797993435.3425121,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "QUEUED",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 0.14,
+        "worker_ready_to_terminal_ms": 33.87,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.507
+      },
+      {
+        "exp": "e6",
+        "rep": 0,
+        "variant": "deadline_while_down",
+        "job_id": "job-7f10bdfb6e094e80",
+        "final": "TIMED_OUT",
+        "approval_id_before": "apr-81300ace4aac",
+        "approval_id_persisted": "apr-81300ace4aac",
+        "approval_id_after": "apr-81300ace4aac",
+        "deadline_before": 1797993378.182801,
+        "deadline_after": 1797993378.182801,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": null,
+        "worker_ready_to_first_step_ms": null,
+        "worker_ready_to_terminal_ms": -0.49,
+        "timeout_lateness_ms": 926.96,
+        "downtime_s": 2.647
+      },
+      {
+        "exp": "e6",
+        "rep": 0,
+        "variant": "approval_after_restart",
+        "job_id": "job-28a27b0870bf49dc",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-0a91fa508c8f",
+        "approval_id_persisted": "apr-0a91fa508c8f",
+        "approval_id_after": "apr-0a91fa508c8f",
+        "deadline_before": 1797993439.1207318,
+        "deadline_after": 1797993439.1207318,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 4.66,
+        "worker_ready_to_terminal_ms": 36.61,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.506
+      },
+      {
+        "exp": "e6",
+        "rep": 1,
+        "variant": "approval_while_down",
+        "job_id": "job-22a66a8477384b41",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-0b7d3cb8a0c7",
+        "approval_id_persisted": "apr-0b7d3cb8a0c7",
+        "approval_id_after": "apr-0b7d3cb8a0c7",
+        "deadline_before": 1797993439.963373,
+        "deadline_after": 1797993439.963373,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "QUEUED",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 0.14,
+        "worker_ready_to_terminal_ms": 34.3,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.506
+      },
+      {
+        "exp": "e6",
+        "rep": 1,
+        "variant": "deadline_while_down",
+        "job_id": "job-f5c08a84abfc4b3b",
+        "final": "TIMED_OUT",
+        "approval_id_before": "apr-c88b6725a2a8",
+        "approval_id_persisted": "apr-c88b6725a2a8",
+        "approval_id_after": "apr-c88b6725a2a8",
+        "deadline_before": 1797993382.786721,
+        "deadline_after": 1797993382.786721,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": null,
+        "worker_ready_to_first_step_ms": null,
+        "worker_ready_to_terminal_ms": -0.28,
+        "timeout_lateness_ms": 923.47,
+        "downtime_s": 2.647
+      },
+      {
+        "exp": "e6",
+        "rep": 1,
+        "variant": "approval_after_restart",
+        "job_id": "job-d3b97cdb8c2944dc",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-3e33a1d6541c",
+        "approval_id_persisted": "apr-3e33a1d6541c",
+        "approval_id_after": "apr-3e33a1d6541c",
+        "deadline_before": 1797993443.7163599,
+        "deadline_after": 1797993443.7163599,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 6.47,
+        "worker_ready_to_terminal_ms": 39.13,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.502
+      },
+      {
+        "exp": "e6",
+        "rep": 2,
+        "variant": "approval_while_down",
+        "job_id": "job-ff66e41cf7a24c78",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-3a72647d04d7",
+        "approval_id_persisted": "apr-3a72647d04d7",
+        "approval_id_after": "apr-3a72647d04d7",
+        "deadline_before": 1797993444.5228019,
+        "deadline_after": 1797993444.5228019,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "QUEUED",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 0.14,
+        "worker_ready_to_terminal_ms": 34.16,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.507
+      },
+      {
+        "exp": "e6",
+        "rep": 2,
+        "variant": "deadline_while_down",
+        "job_id": "job-c9652e1ad7f34b58",
+        "final": "TIMED_OUT",
+        "approval_id_before": "apr-02148b5aaa8d",
+        "approval_id_persisted": "apr-02148b5aaa8d",
+        "approval_id_after": "apr-02148b5aaa8d",
+        "deadline_before": 1797993387.32622,
+        "deadline_after": 1797993387.32622,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": null,
+        "worker_ready_to_first_step_ms": null,
+        "worker_ready_to_terminal_ms": -0.28,
+        "timeout_lateness_ms": 926.3,
+        "downtime_s": 2.648
+      },
+      {
+        "exp": "e6",
+        "rep": 2,
+        "variant": "approval_after_restart",
+        "job_id": "job-eff4c0f9cd8c42d3",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-5c5dfb431fa3",
+        "approval_id_persisted": "apr-5c5dfb431fa3",
+        "approval_id_after": "apr-5c5dfb431fa3",
+        "deadline_before": 1797993448.259806,
+        "deadline_after": 1797993448.259806,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 6.82,
+        "worker_ready_to_terminal_ms": 39.39,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.503
+      },
+      {
+        "exp": "e6",
+        "rep": 3,
+        "variant": "approval_while_down",
+        "job_id": "job-ef0a5dc130964893",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-60a8b85613eb",
+        "approval_id_persisted": "apr-60a8b85613eb",
+        "approval_id_after": "apr-60a8b85613eb",
+        "deadline_before": 1797993449.056649,
+        "deadline_after": 1797993449.056649,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "QUEUED",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 0.17,
+        "worker_ready_to_terminal_ms": 34.92,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.507
+      },
+      {
+        "exp": "e6",
+        "rep": 3,
+        "variant": "deadline_while_down",
+        "job_id": "job-7490b94cf3a3495d",
+        "final": "TIMED_OUT",
+        "approval_id_before": "apr-c8c5548ac79b",
+        "approval_id_persisted": "apr-c8c5548ac79b",
+        "approval_id_after": "apr-c8c5548ac79b",
+        "deadline_before": 1797993391.87406,
+        "deadline_after": 1797993391.87406,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": null,
+        "worker_ready_to_first_step_ms": null,
+        "worker_ready_to_terminal_ms": -0.28,
+        "timeout_lateness_ms": 927.66,
+        "downtime_s": 2.643
+      },
+      {
+        "exp": "e6",
+        "rep": 3,
+        "variant": "approval_after_restart",
+        "job_id": "job-2cf3367749804dd0",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-36d30b516672",
+        "approval_id_persisted": "apr-36d30b516672",
+        "approval_id_after": "apr-36d30b516672",
+        "deadline_before": 1797993452.812473,
+        "deadline_after": 1797993452.812473,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 3.23,
+        "worker_ready_to_terminal_ms": 35.14,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.507
+      },
+      {
+        "exp": "e6",
+        "rep": 4,
+        "variant": "approval_while_down",
+        "job_id": "job-cbb0e8e06d174a65",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-3ad23b559ce5",
+        "approval_id_persisted": "apr-3ad23b559ce5",
+        "approval_id_after": "apr-3ad23b559ce5",
+        "deadline_before": 1797993453.6376588,
+        "deadline_after": 1797993453.6376588,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "QUEUED",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 0.14,
+        "worker_ready_to_terminal_ms": 34.06,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.507
+      },
+      {
+        "exp": "e6",
+        "rep": 4,
+        "variant": "deadline_while_down",
+        "job_id": "job-c5bc01aac9e34f57",
+        "final": "TIMED_OUT",
+        "approval_id_before": "apr-d02525a2d327",
+        "approval_id_persisted": "apr-d02525a2d327",
+        "approval_id_after": "apr-d02525a2d327",
+        "deadline_before": 1797993396.458775,
+        "deadline_after": 1797993396.458775,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": null,
+        "worker_ready_to_first_step_ms": null,
+        "worker_ready_to_terminal_ms": -0.31,
+        "timeout_lateness_ms": 898.91,
+        "downtime_s": 2.654
+      },
+      {
+        "exp": "e6",
+        "rep": 4,
+        "variant": "approval_after_restart",
+        "job_id": "job-c36144933de74687",
+        "final": "SUCCEEDED",
+        "approval_id_before": "apr-916facd82eca",
+        "approval_id_persisted": "apr-916facd82eca",
+        "approval_id_after": "apr-916facd82eca",
+        "deadline_before": 1797993457.3670452,
+        "deadline_after": 1797993457.3670452,
+        "open_step_runs_while_waiting": 0,
+        "state_while_worker_down": "WAITING_EVENT",
+        "event_outcome": "applied",
+        "worker_ready_to_first_step_ms": 3.39,
+        "worker_ready_to_terminal_ms": 35.77,
+        "timeout_lateness_ms": null,
+        "downtime_s": 0.506
+      }
+    ]
+  },
+  "e7": {
+    "by_state": {
+      "QUEUED": {
+        "metric": "stop_latency_ms[QUEUED]",
+        "n": 15,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "RUNNING": {
+        "metric": "stop_latency_ms[RUNNING]",
+        "n": 15,
+        "p50": 49.69,
+        "p95": 97.614,
+        "max": 98.37
+      },
+      "WAITING_EVENT": {
+        "metric": "stop_latency_ms[WAITING_EVENT]",
+        "n": 15,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    "cancel_in": {
+      "QUEUED": 15,
+      "RUNNING": 15,
+      "WAITING_EVENT": 15
+    },
+    "llm_call_outcomes": {
+      "cancelled": 15,
+      "ok": 15
+    },
+    "invariants": {
+      "transitions_checked": 285,
+      "invalid_transitions": 0,
+      "terminal_changes": 0,
+      "version_gaps": 0,
+      "multiple_terminal": 0,
+      "log_state_mismatch": 0
+    }
+  }
+}

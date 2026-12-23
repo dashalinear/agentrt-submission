@@ -16,7 +16,7 @@ TIMED_OUT = "TIMED_OUT"
 
 ALL_STATES = (QUEUED, RUNNING, WAITING_EVENT, SUCCEEDED, FAILED, CANCELLED, TIMED_OUT)
 TERMINAL = (SUCCEEDED, FAILED, CANCELLED, TIMED_OUT)
-ACTIVE = (QUEUED, RUNNING)  # counted by admission control (max_queue_size)
+ACTIVE = (QUEUED, RUNNING, WAITING_EVENT)  # admitted jobs, including waiting reservations
 
 # (from, to): reason
 ALLOWED_TRANSITIONS: dict[tuple[str, str], str] = {

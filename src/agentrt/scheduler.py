@@ -55,9 +55,15 @@ class DrrPolicy:
                 heads[r["tenant_id"]] = r
         rows = {r["tenant_id"]: dict(r) for r in conn.execute("SELECT * FROM scheduler ORDER BY rr_order")}
         for t in sorted(set(heads) | backlogged):
-            if t not in rows:
+            # All workers sharing this DB must use the same profile. A profile
+            # change at restart applies to future quanta, preserving earned credit.
+            w = float(self.cfg.tenant_weights.get(t, 1.0))
+            if t in rows:
+                if rows[t]["weight"] != w:
+                    conn.execute("UPDATE scheduler SET weight=? WHERE tenant_id=?", (w, t))
+                    rows[t]["weight"] = w
+            else:
                 order = (max((x["rr_order"] for x in rows.values()), default=-1) + 1)
-                w = float(self.cfg.tenant_weights.get(t, 1.0))
                 conn.execute("INSERT OR IGNORE INTO scheduler(tenant_id,weight,deficit,rr_order) VALUES(?,?,0,?)",
                              (t, w, order))
                 rows[t] = {"tenant_id": t, "weight": w, "deficit": 0.0, "rr_order": order, "served_work": 0.0}

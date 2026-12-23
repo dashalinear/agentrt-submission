@@ -2,6 +2,7 @@
 import time
 
 from agentrt.harness import ThreadWorker
+from agentrt.publisher import FakePublisherService
 from agentrt.store import Store
 from helpers import fast_cfg, wait_for
 
@@ -21,9 +22,16 @@ def _waiting_job(tmp_path, cfg=None, **limits):
 def test_duplicate_event_applied_once(tmp_path):
     db, cfg, s, j = _waiting_job(tmp_path)
     p = {"approval_id": j["approval_id"], "decision": "approve"}
-    assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "applied"
-    assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "duplicate"
-    assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "duplicate"
+    with ThreadWorker(db, cfg, publisher_db=db + ".pub"):
+        resumed = s.get_job(j["job_id"])
+        assert resumed["state"] == "WAITING_EVENT"
+        assert resumed["approval_id"] == j["approval_id"] and resumed["deadline"] == j["deadline"]
+        assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "applied"
+        assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "duplicate"
+        wait_for(lambda: s.get_job(j["job_id"])["state"] == "SUCCEEDED")
+        assert s.submit_event(j["job_id"], "e-1", "approval", p)["outcome"] == "duplicate"
+    stats = FakePublisherService(db + ".pub").stats()
+    assert stats["logical_publications"] == stats["physical_publish_requests"] == 1
     n = s.conn.execute("SELECT COUNT(*) FROM transitions WHERE job_id=? AND src='WAITING_EVENT'",
                        (j["job_id"],)).fetchone()[0]
     assert n == 1

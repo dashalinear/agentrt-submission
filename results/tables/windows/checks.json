@@ -1,0 +1,57 @@
+{
+  "label": "windows",
+  "direct_class_samples": false,
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.13.7",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "sqlite": "3.50.4",
+    "ram_gb": 15.2,
+    "fastapi": "0.162.0",
+    "uvicorn": "0.54.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.14.3",
+    "starlette": "1.10.0",
+    "pytest": "9.2.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "Markdown": "3.11.3"
+  },
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "inputs_per_seed": [
+    607,
+    605,
+    599,
+    639,
+    544
+  ],
+  "long": 909,
+  "priority_one": 256,
+  "seed_trace_checks": 15,
+  "total_recorded_real_seconds": 728.55,
+  "sum_succeeded": 5989,
+  "group_count": 18,
+  "seed_group_count": 90,
+  "min_seed_N": 17,
+  "max_seed_N": 149,
+  "min_N": 128,
+  "max_N": 670,
+  "non_ok": {
+    "aborted_deadline": 24,
+    "deadline": 1,
+    "discarded_late_result": 1,
+    "transient_error": 1
+  },
+  "mismatched_queue_cells": 0,
+  "mismatched_active_cells": 0,
+  "tenant_sample_cells": 42033,
+  "approval_shortfall": 0
+}

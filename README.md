@@ -1,414 +1,189 @@
-# agentrt — durable event-driven runtime для агента, готовящего отчёты
+# AgentRT · recovery for long-running agent tasks
 
-[![ci](https://github.com/dashalinear/agentrt-submission/actions/workflows/ci.yml/badge.svg)](https://github.com/dashalinear/agentrt-submission/actions/workflows/ci.yml)
+[Quick reference](README.en.md) · [Report](REPORT.md) · [PDF](REPORT.pdf) · [Architecture and database schema](docs/architecture.md) · [Demo](demo_script.md) · [30 questions](qa_cheatsheet.md) · [Limitations](FIXES_AND_LIMITATIONS.md)
 
-Собственный (вариант «Your choice») рантайм на **Python 3.11+ / asyncio** с **SQLite в режиме WAL**
-как durable state store (таблицы `jobs`, `events`, `outbox`, `timers`, `scheduler`, `step_results`, `step_runs`),
-HTTP API на **FastAPI** и CLI-обёрткой. Агент: `register job → fetch_documents (tool) → extract → draft (LLM)
-→ decide (LLM или правила, с ограничениями в коде) → WAITING_EVENT (approval) → save_report → publish` во внешний `FakePublisherService`
-(отдельный HTTP-процесс со своим SQLite), который дедуплицирует публикации по `Idempotency-Key`.
+AgentRT is a course project for **Long-Running Agent Tasks and an Event-Driven Harness**. An agent retrieves documents, extracts facts and drafts a report. At `decide`, it chooses whether to fetch more documents, request approval or save the report. A test service records publication. The experiments examine what survives a process crash, how the runtime handles events and which tenants receive execution time during overload.
 
-Результаты экспериментов и ответы на вопросы задания — в [REPORT.md](REPORT.md) / `REPORT.pdf`.
+**Start with the simulator demo.** Compare publication requests with saved records in the log. Then use the [results by tenant and class](results/tables/current/groups.csv) to see how changes in waiting time relate to rejections and missed deadlines. Each live demo starts with a fresh database. The [recorded Bash output](demo_recorded_output.txt) is available as a fallback.
 
-## Быстрый старт
+## Installation and verification
 
-Проверено: Windows 10 (PowerShell / Git Bash), Python 3.13.7 (`.python-version`); код требует ≥ 3.11.
-Также проверено в Linux-контейнере (`Dockerfile`, Python 3.13.18): все тесты, эксперименты Part 1–3
-(`results/raw_linux/`, отдельный блок в отчёте), `docker-compose.yml` и манифесты Kubernetes (`k8s/`). Docker не
-обязателен.
+Run these commands from the repository root. Check that `python --version` reports [Python 3.13.7](.python-version) before installing the [project dependencies](requirements.txt) and [report packages](requirements-report.txt). The [Dockerfile](Dockerfile) and [CI](.github/workflows/ci.yml) pin the same patch version. The simulator demo runs with the Python standard library and needs no credentials, container or model server.
 
-### CI на отдельной Linux-машине (GitHub Actions)
-
-`.github/workflows/ci.yml` на каждый push поднимает чистую VM `ubuntu-24.04`, ставит зависимости из
-`requirements.txt`, гоняет все автотесты, эксперимент Part 1 (воркер убивается POSIX SIGKILL, 5 повторов на
-сценарий) и Part 2 (E1–E7, 300 повторов гонки), затем `python -m experiments.ci_check` проверяет гарантии и
-**роняет сборку** при любом нарушении: не тот итог сценария, повторно выполненный шаг с чекпоинтом, дубль
-логической публикации, нарушение инвариантов или правила гонок, шаги во время ожидания approval. Сводка — на
-странице прогона (Summary), сырые результаты — артефакт `ci-results`. Это отдельная от машины автора Linux-машина;
-нагрузочный Part 3 в CI не гоняется (общий раннер с непредсказуемой ёмкостью исказил бы времена).
-
-### Docker (опционально)
-
-```powershell
-docker compose -p agentrt up -d --build      # publisher :8765, api :8000, worker (SQLite в именованном томе)
-.\scripts\demo_docker.ps1                    # сквозная проверка compose через HTTP API (см. ниже), затем down -v
-.\scripts\run_linux.ps1                      # тесты + Part 1/2/3 в Linux-контейнере (POSIX SIGKILL) -> results/raw_linux/
-.\scripts\run_linux.ps1 -Parts tests         # только тесты (вывод: results/raw_linux/pytest_output.txt)
-```
-Linux/macOS с Docker: `bash scripts/run_linux.sh [tests,recovery,events,load,diag]` (или `make linux`). Репозиторий монтируется в контейнер
-только для чтения, писать можно лишь в `results/raw_linux/`; полный прогон ≈ 15 мин.
-`demo_docker.ps1` проверяет: два `POST /jobs` с одним `Idempotency-Key` → 201 и 200 с тем же `job_id`;
-`docker compose kill -s SIGKILL worker` посреди job → после `start` job продолжается сама (шаги с чекпоинтом не
-повторяются, прерванный — вторая попытка); дубль approval с тем же `event_id` → `duplicate`; cancel после
-`SUCCEEDED` → `already_terminal`; `docker compose down` + `up` во время `WAITING_EVENT` → состояние, дедлайн и
-`approval_id` сохранены, approval применяется; у FakePublisherService 2 логические публикации на 2 job.
-Воркер в compose подхватывает `.env`, если он есть (в образ он не попадает — см. `.dockerignore`); ключи нужны
-только при `LLM=real`, по умолчанию `LLM=sim`.
-
-### Kubernetes (опционально)
-
-Манифесты — `k8s/agentrt.yaml` (проверено на локальном кластере Docker Desktop, kubeadm, Kubernetes v1.36.1):
-
-| объект | что внутри |
-|---|---|
-| `Namespace agentrt` | всё остальное |
-| `StatefulSet publisher` + `Service publisher:8765` | FakePublisherService со своей БД на своём PVC |
-| `StatefulSet agentrt` + `Service api:8000` | один под с двумя контейнерами, `api` и `worker`, и общим PVC с `state.db` |
-
-`api` и `worker` живут в одном поде, потому что SQLite (WAL) требует, чтобы оба процесса видели один файл на одном
-узле; поэтому `replicas: 1` (single-writer, см. «Ограничения» в REPORT.md). Восстановление на двух уровнях: упал
-контейнер воркера — kubelet перезапускает его (`restartPolicy: Always`), удалён под — StatefulSet создаёт его заново
-на том же PVC. `shareProcessNamespace: true` нужен для демо: воркер не PID 1 пода, поэтому `kill -9` действительно
-его убивает. Образ собирается локально и не тянется из реестра (`imagePullPolicy: Never`). Ключи реальной LLM — только
-в Secret: `kubectl -n agentrt create secret generic agentrt-llm --from-env-file=.env` и `LLM=real` в манифесте.
-
-```powershell
-docker build -t agentrt:local .
-kubectl apply -f k8s/agentrt.yaml
-kubectl -n agentrt port-forward svc/api 8000:8000       # API на http://127.0.0.1:8000
-.\scripts\demo_k8s.ps1 -Fresh                           # сквозная проверка (ниже); -Pause — пауза перед каждым шагом
-```
-`demo_k8s.ps1` проверяет: два `POST /jobs` с одним `Idempotency-Key` → один `job_id`; `kill -9` процесса воркера внутри
-пода → контейнер перезапущен (exit 137), job продолжается сама, шаги с чекпоинтом не повторяются, прерванный —
-вторая попытка; удаление всего пода во время `WAITING_EVENT` → новый под на том же PVC, состояние, дедлайн и
-`approval_id` сохранены; дубль approval → `duplicate`; cancel после `SUCCEEDED` → `already_terminal`; у
-FakePublisherService 1 логическая публикация. Отчётные эксперименты в Kubernetes не запускались.
-
-### Локально, без Docker (основной способ; так получены основные результаты отчёта)
+**Bash on Linux or macOS**
 
 ```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt      # Linux/macOS: .venv/bin/python
-make test            # или: bash scripts/test.sh   | Windows: .\scripts\test.ps1
-make exp-recovery    # Part 1   (scripts/exp_recovery.sh | .ps1)
-make exp-events      # Part 2   (scripts/exp_events.sh   | .ps1)
-make exp-load        # Part 3   (scripts/exp_load.sh     | .ps1)
-make report          # графики + REPORT.md + REPORT.pdf из results/raw
-bash scripts/run_all_experiments.sh   # всё с чистого состояния (Windows: .\scripts\run_all_experiments.ps1)
-bash scripts/run_real_llm.sh          # прогон с РЕАЛЬНОЙ LLM (Windows: .\scripts\run_real_llm.ps1)
-```
-
-Запуск компонент вручную:
-
-```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
 export PYTHONPATH=src
-python -m agentrt.cli publisher --db pub.db --port 8765                     # внешний сервис
-python -m agentrt.cli worker --db state.db --name w1 --publisher-url http://127.0.0.1:8765 [--llm real]
-python -m agentrt.cli serve --db state.db --port 8000                        # HTTP API
-curl -X POST localhost:8000/jobs -H 'Idempotency-Key: k1' -H 'content-type: application/json' -d '{"tenant_id":"t1"}'
-python -m agentrt.cli status --db state.db <job_id>
-python -m agentrt.cli event  --db state.db <job_id> --type approval --decision approve   # approval_id берётся из job
-python -m agentrt.cli cancel --db state.db <job_id>
+export PYTHONUTF8=1
+python --version
+python -m pip install -r requirements.txt -r requirements-report.txt
+python -m pytest -v -p no:cacheprovider
+bash demo.sh --auto
 ```
 
-### Воспроизведение сбоев, дублей событий и нагрузки
-
-| что | команда (Windows; для Linux/macOS — `scripts/*.sh`) |
-|---|---|
-| ручное демо в отдельных процессах: дубль создания по ключу → kill воркера посреди job → автоматическое возобновление → дубль approval с тем же `event_id` → позднее событие и cancel после терминала → 1 логическая публикация | `.\scripts\demo_manual.ps1` (только PowerShell) |
-| то же в Kubernetes: kill -9 воркера в поде, удаление пода во время ожидания approval, дубль события | `.\scripts\demo_k8s.ps1 -Fresh` (нужен локальный кластер) |
-| все сценарии Part 1 (kill между шагами, kill во время LLM, крэш после publish, потерянный ack, повторяющаяся transient-ошибка) | `.\scripts\exp_recovery.ps1`; один сценарий, не трогая отчётные данные: `python -m experiments.exp_recovery --cases s1_kill_between_steps --reps 1 --out results/work/try` |
-| E1–E7 Part 2 (в т.ч. E3 — дубли событий, E5 — гонки) | `.\scripts\exp_events.ps1` |
-| нагрузка Part 3, 3 политики × 5 seed (+ approval под нагрузкой) | `.\scripts\exp_load.ps1` |
-| вручную отправить одно и то же событие дважды | `python -m agentrt.cli event --db state.db <job_id> --event-id evt-1` (повторить) → второй ответ `"outcome": "duplicate"` |
-
-Реальная LLM: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL` (см. `.env.example`; `.env` в `.gitignore`).
-Для Ollama: `OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama MODEL=llama3.1`.
-Опционально `LLM_REASONING_EFFORT` (например, `none`) — передаётся в запрос как `reasoning_effort`; для
-«рассуждающих» моделей (qwen3.x в Ollama) без него ответ может прийти с пустым `content`. Запросы идут с `temperature = 0`.
-
-Отчётные прогоны с реальной LLM (результаты лежат отдельно и не смешиваются с симуляцией):
+**Windows PowerShell**
 
 ```powershell
-# 1) локально, Ollama (CPU): в .env MODEL=qwen3.5:4b, OPENAI_BASE_URL=http://localhost:11434/v1, LLM_REASONING_EFFORT=none
-.\scripts\run_real_llm.ps1                                  # -> results/real_llm/
-# 2) сервер университета (vLLM, нужен VPN): в .env MODEL=qwen3.8-27b, OPENAI_BASE_URL=<адрес сервера>/v1,
-#    OPENAI_API_KEY=<выданный токен>, PRICE_PER_1K_PROMPT=0, PRICE_PER_1K_COMPLETION=0
-.\scripts\run_real_llm.ps1 --out results/real_llm_server   # -> results/real_llm_server/
-```
-Оба скрипта в конце пересобирают REPORT.md/PDF.
-
-## Почему свой рантайм, а не Temporal / FastStream
-
-| | Temporal | FastStream (+Kafka/RabbitMQ) | agentrt (этот репозиторий) |
-|---|---|---|---|
-| durable state | event history в кластере Temporal | нет — только доставка сообщений, состояние надо хранить самому | строки `jobs`/`step_results` в SQLite, изменяемые транзакциями |
-| redelivery | встроено (activity timeouts, heartbeats) | ack/nack брокера | lease + heartbeat + visibility timeout (`lease_expires_at`) |
-| таймеры | встроены | нет | таблица `timers`, переживает рестарт |
-| инфраструктура | кластер (server + DB), SDK с ограничениями детерминизма workflow-кода | брокер | один файл SQLite, ноль сервисов |
-
-Задание требует *показать*, как обеспечиваются durable state, redelivery, recovery и workload control, и
-измерить их. В Temporal эти механизмы скрыты в платформе (их нельзя изменить, например вставить
-своё DRR-планирование по tenant на границах шагов или CAS-приоритеты отмены). FastStream решает только
-транспорт: состояние, дедуп, таймеры и outbox всё равно пришлось бы писать. SQLite даёт ACID-транзакции и
-сериализацию писателей «бесплатно», а вся логика гарантий лежит в ~2300 строках кода (`src/agentrt`), которые можно
-прочитать и протестировать. Цена — один узел (single-writer), см. «Ограничения» в REPORT.md.
-
-## Архитектура
-
-```mermaid
-flowchart LR
-  C[client: HTTP API / CLI] -->|create / event / cancel| DB[(SQLite WAL\njobs, events, outbox,\ntimers, scheduler,\nstep_results, step_runs)]
-  subgraph W[worker process asyncio]
-    S[scheduler loop\nclaim at step boundary] --> X[step executor\n+ heartbeat]
-    T[timer loop] 
-    R[reaper loop\nexpired leases]
-    O[outbox relay]
-  end
-  DB <--> S
-  X <--> DB
-  T <--> DB
-  R <--> DB
-  O <--> DB
-  X -->|tool| D[DocumentTool sim]
-  X -->|LLM| L[LLMClient\nSimulatedLLM / OpenAICompatibleLLM]
-  X -->|POST Idempotency-Key| P[FakePublisherService\nown SQLite]
-  O -->|notifications, Idempotency-Key=message_id| P
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONPATH = "src"
+$env:PYTHONUTF8 = "1"
+python --version
+python -m pip install -r requirements.txt -r requirements-report.txt
+python -m pytest -v -p no:cacheprovider
+.\demo.ps1 -Auto
 ```
 
-* **Store** (`src/agentrt/store.py`): все изменения состояния — `BEGIN IMMEDIATE` транзакции с
-  compare-and-set по `version`. Каждая транзакция атомарно пишет: новое состояние + результат шага
-  (`step_results`) + сообщение outbox + след исполнения (`step_runs`).
-* **Worker** (`worker.py`): исполняет ровно **один шаг** за захват (lease), затем отпускает задачу обратно
-  в очередь (`RUNNING → QUEUED`) — планирование происходит на границах шагов.
-* **Agent** (`agent.py`): шаги и политика решения; каждый шаг читает входы только из `step_results`.
-* **Scheduler** (`scheduler.py`): FIFO или DRR (deficit round robin по tenant) + aging приоритетов.
-* **FakePublisherService** (`publisher.py`): отдельный процесс/HTTP-эндпоинт с собственной БД.
+For a live presentation, run `bash demo.sh` or `.\demo.ps1` and press Enter between stages. The [demo guide](demo_script.md) lists individual commands, expected results and backup screenshots. The [driver](demo/run.py) starts CLI processes, kills its own worker, checks which steps survived and tests duplicate events, late events, a lost acknowledgement (ACK) and overload. It uses dedicated [demo configurations](configs) and working directories under `results/work`.
 
-### Модель данных (основное)
+Run `python scripts/test_offline.py` without third-party packages. The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16. The earlier Linux pytest step and Windows demo passed in [CI for `57499ee`](results/ci-57499ee/README.md). Check the updated test suite separately after publication. The [workflow](.github/workflows/ci.yml) defines Linux checks for pytest, HTTP recovery, E1–E7, a seed 11 load smoke test, Bash and the report build. A separate Windows job runs PowerShell. Check the commit SHA in GitHub Actions and look for the Linux artifact `ci-results`.
 
-| таблица | назначение |
+Five additional [regressions](tests/test_submission.py) exercise admission with a single reservation, eight concurrent connections, the Makefile exit status and negative checks on the metric tables. Run `python -m unittest discover -s tests -p test_submission.py -v`. The [separate log](results/verified/submission_checks.txt) records these checks. The parallel connection test exercises SQLite directly. The concurrent HTTP test in [test_idempotency.py](tests/test_idempotency.py) runs under pytest.
+
+After installing `defence/requirements.txt`, run `python scripts/check_english.py` to detect Cyrillic in the source files, rendered PDFs, PowerPoint notes and embedded spreadsheet XML. The check lists the number of images that need visual inspection.
+
+## Why build a runtime?
+
+Python and asyncio let us stop a worker at a specific point in a step and inspect the resulting state with SQL. SQLite in write-ahead logging (WAL) mode supplies local transactions, unique keys and triggers. The single writer simplifies atomic quota checks and lease allocation but limits throughput. A power outage may lose recent writes under `synchronous=NORMAL`.
+
+The [API](src/agentrt/api.py) and [CLI](src/agentrt/cli.py) share a [Store](src/agentrt/store.py) implementation. The [worker](src/agentrt/worker.py) runs steps, processes timers, reclaims expired leases and delivers outbox messages. The [agent](src/agentrt/agent.py) uses rules or a model for `decide` and enforces budgets and required approval. The [publisher](src/agentrt/publisher.py) owns a separate database. See the [architecture guide](docs/architecture.md) for all transitions, transaction boundaries and delivery settings.
+
+| Event | State change and checks |
 |---|---|
-| `jobs` | состояние, `version` (CAS), `next_step`, `attempt`, lease (`lease_owner`, `lease_token`, `lease_expires_at`), `run_after` (backoff), `deadline`, лимиты, счётчики |
-| `transitions` | журнал переходов; пишется **триггером** при любом изменении `state` |
-| `allowed_transitions` | таблица допустимых переходов; триггер отклоняет остальные |
-| `step_results` | чекпоинты шагов, PK `(job_id, step_key)` |
-| `step_runs` | трасса исполнения: каждая попытка шага; открытые строки = занятые слоты |
-| `events`, `event_receipts` | inbox внешних событий (PK `event_id` = дедуп) и все получения, включая дубли |
-| `outbox` | transactional outbox (уведомления `approval.requested`, `job.<terminal>`) |
-| `timers` | durable дедлайны |
-| `scheduler`, `scheduler_meta` | состояние DRR (deficit, вес, указатель round-robin) |
-| `rejections`, `counters`, `compensations`, `workers` | метрики и служебное |
+| Admission | The store generates `job_id` and `created_at`, records the tenant, class, priority, deadline and limits, and creates the `QUEUED` job and timer in one transaction. Reusing the creation key within the same tenant returns the existing job. |
+| Claim | `QUEUED` → `RUNNING` under a lease. An intermediate step saves its checkpoint and next action before returning the job to the scheduler. |
+| Approval request | `RUNNING` → `WAITING_EVENT`. Closing the attempt frees an execution slot. The job still counts toward the admission limit. Approval or an allowed revision returns it to `QUEUED`. |
+| Completion | `SUCCEEDED` follows publication, `FAILED` follows a permanent error or budget exhaustion, `CANCELLED` follows cancellation and `TIMED_OUT` follows deadline processing. A trigger protects the terminal row. |
 
-## Job
+**Delivery.** The store saves `next_step`, the state change and any required outbox notification in one transaction. The relay sends after commit and can resend after a lost ACK. The default budget is eight attempts before [dead-letter handling and manual replay](docs/architecture.md#delivery-failures-and-compensation). Model and tool calls can repeat. The receiver checks the key `<job_id>:publish` and a hash of the body. As long as its database survives, an identical retry returns the original record. Withdrawing a publication can also require retries.
 
-Поля: `job_id`, `tenant_id`, `idempotency_key` (уникальный индекс `(tenant_id, idempotency_key)`),
-`created_at`, `deadline`, `priority`, `job_class` (`short`/`long`), `params`, `limits`.
+**Recovery.** A replacement worker resumes from the saved step. For an open attempt it waits until the lease expires. A worker name is a label. Writes require the current process instance, token, open attempt and valid lease. An old remote request can still be running. [Defaults](src/agentrt/config.py) include a 3 s lease, a 0.25 s heartbeat, a 30 s timeout per attempt, up to 4 attempts per step and exponential backoff with jitter capped at 8 s.
 
-| лимит (`JobLimits`) | дефолт | смысл |
-|---|---|---|
-| `max_steps` | 30 | максимум исполненных шагов (включая tool-loop и ревизии) |
-| `max_tokens` | 20 000 | бюджет токенов LLM на job (проверяется перед каждым вызовом) |
-| `max_attempts` | 4 | попыток на шаг; потеря lease (крэш воркера) тоже считается попыткой |
-| `step_timeout_s` | 30 | таймаут одной попытки шага (вирт. секунды) |
-| `deadline_s` | 600 | дедлайн job от `created_at`; действует в очереди, при исполнении и в ожидании |
-| `max_tool_calls` | 3 | сколько раз политика может дозапросить документы |
-| `max_revisions` | 1 | сколько раз отклонённый черновик может быть переписан |
+### Job limits
 
-Параметры: `require_approval` (по умолчанию `true`), `min_docs`, `collection_id`, `topic`, `max_output_tokens`,
-`decide_mode` (`rules` | `llm`, по умолчанию из `Config.decide_mode = rules`).
+A new job defaults to priority 0 and a 600 s deadline. Its budgets allow 30 steps, 20,000 tokens, 3 additional tool calls and 1 revision after rejection. Use `limits` in the `POST /jobs` body to override budgets. A lost model response can leave the actual token charge unknown.
 
-### Решение агента (шаг `decide`)
+The runtime checks system and user text plus the requested output before a decision call. If the returned usage pushes the job over budget, it records the overrun and fails the job before the next checkpoint. An ambiguous model reply falls back to the rule policy. See [decision logic](src/agentrt/agent.py) and [step completion](src/agentrt/store.py).
 
-Агент сам выбирает следующее действие: `call_tool` (дозапросить документы), `request_approval` (отдать черновик
-человеку) или `finish`. В режиме `decide_mode = llm` действие предлагает модель (ответ одним словом), а код
-применяет жёсткие ограничения: `call_tool` — только пока `tool_calls < max_tool_calls`; `finish` запрещён, если
-политика требует approval (LLM не может обойти человека); `request_approval` разрешён всегда. Недопустимый или
-нераспознанный ответ → решение по правилам. В результат шага пишутся `decision_source`
-(`llm` / `fallback_guardrail` / `fallback_unparseable` / `rules`), `llm_choice`, `llm_raw`; решение — обычный
-чекпоинт: после коммита не принимается повторно. Токены решения входят в бюджет `max_tokens`. Тесты:
-`tests/test_decide.py`. Режим `llm` используется в прогоне с реальной LLM; симуляционные эксперименты Part 1–3
-идут на правилах (детерминизм и сравнимость политик планирования).
+## Test the CLI and HTTP API manually
 
-## Event
+Start the worker in one terminal. Activate the same environment and set `PYTHONPATH` in each terminal.
+
+```text
+python -c "from pathlib import Path; Path('results/work/manual').mkdir(parents=True, exist_ok=True)"
+python -m agentrt.cli worker --db results/work/manual/state.db --name w1 --llm sim --publisher-db results/work/manual/publisher.db --log-file results/work/manual/worker.jsonl
+```
+
+Use another terminal to issue each command. Substitute JOB_ID from create and APPROVAL_ID from status once the job reaches WAITING_EVENT. Repeat the create and event commands to inspect deduplication. Use a new key and event ID for a fresh run.
+
+```text
+python -m agentrt.cli create --db results/work/manual/state.db --tenant student --key exam-01
+python -m agentrt.cli status --db results/work/manual/state.db JOB_ID
+python -m agentrt.cli event --db results/work/manual/state.db JOB_ID --event-id event-1 --approval-id APPROVAL_ID --decision approve
+python -m agentrt.cli status --db results/work/manual/state.db JOB_ID
+```
+
+Cancel a job before it finishes with `python -m agentrt.cli cancel --db results/work/manual/state.db JOB_ID`. Join `worker.jsonl` with event records using `job_id`, `step`, `attempt` and `event_id` where available. The [sample log](demo_recorded_output.txt) shows related entries for a single job.
+
+Start the API with `python -m agentrt.cli serve --db results/work/manual/state.db --port 8000`. To use a separate HTTP receiver, start `python -m agentrt.cli publisher --db results/work/manual/publisher.db --port 8765`. Restart the worker with `--publisher-url http://127.0.0.1:8765` in place of `--publisher-db` and its argument. When overriding limits, pass the same `--config` to `worker`, `serve` and `create`.
+
+| Method and path | Request and response |
+|---|---|
+| `POST /jobs` | Send `{"tenant_id":"student","job_class":"short","priority":0,"params":{"require_approval":true}}` with `Idempotency-Key: exam-01`. A new job returns 201, an existing key returns 200 without comparing bodies, and an admission refusal returns 429. |
+| `GET /jobs/{job_id}` | Get status, completed keys in `steps_done` and transition history in one read snapshot. |
+| `POST /jobs/{job_id}/events` | Deliver an event and check `outcome` in the 202 response. |
+| `POST /jobs/{job_id}/cancel` | Request cancellation. |
+| `GET /health`, `GET /metrics` | Check database availability through the API and read current counters. |
+
+For an approval event, put the job ID in the URL and replace `APPROVAL_ID` in this body with the current value from the status response.
 
 ```json
-{"event_id": "evt-123", "job_id": "job-…", "type": "approval", "payload": {"approval_id": "apr-…", "decision": "approve|reject", "comment": "…"}}
-```
-`job_id` в HTTP API передаётся в пути (`POST /jobs/{job_id}/events`, тело — `event_id`, `type`, `payload`), в CLI —
-позиционным аргументом; в inbox (`events`) хранятся все четыре поля плюс `received_at`.
-Типы: `approval`, `cancel`. Правила (`Store.submit_event`, одна транзакция):
-1. `INSERT OR IGNORE INTO events` — если `event_id` уже есть → `duplicate`, состояние не меняется.
-2. job терминальна → `ignored_terminal` (позднее событие, счётчик `events_late`).
-3. job не в `WAITING_EVENT` → `ignored_state`; `approval_id` не совпадает с текущим → `ignored_stale_approval`.
-4. дедлайн уже прошёл (даже если таймер ещё не сработал) → `TIMED_OUT` (`deadline_won`).
-5. `approve` → `QUEUED` (следующий шаг `save_report`); `reject` → новая ревизия черновика (новый
-   `approval_id`, старый становится stale) или `FAILED` при исчерпании `max_revisions`.
-Каждое получение пишется в `event_receipts` и в JSON-лог с `event_id`.
-
-## Состояния
-
-```mermaid
-stateDiagram-v2
-  [*] --> QUEUED: create (Idempotency-Key)
-  QUEUED --> RUNNING: claim (lease)
-  RUNNING --> QUEUED: step done (yield) / transient error (backoff) / lease expired
-  RUNNING --> WAITING_EVENT: decide = request_approval
-  WAITING_EVENT --> QUEUED: approval / rejection (revision)
-  RUNNING --> SUCCEEDED: publish committed
-  RUNNING --> FAILED: permanent error / attempts / budget
-  WAITING_EVENT --> FAILED: rejected, no revisions left
-  QUEUED --> CANCELLED
-  RUNNING --> CANCELLED
-  WAITING_EVENT --> CANCELLED
-  QUEUED --> TIMED_OUT
-  RUNNING --> TIMED_OUT
-  WAITING_EVENT --> TIMED_OUT
-  SUCCEEDED --> [*]
-  FAILED --> [*]
-  CANCELLED --> [*]
-  TIMED_OUT --> [*]
+{
+  "event_id": "event-1",
+  "type": "approval",
+  "payload": {"approval_id": "APPROVAL_ID", "decision": "approve", "comment": "Reviewed"}
+}
 ```
 
-| из \ в | QUEUED | RUNNING | WAITING_EVENT | SUCCEEDED | FAILED | CANCELLED | TIMED_OUT |
-|---|---|---|---|---|---|---|---|
-| QUEUED | – | ✔ claim | | | | ✔ | ✔ |
-| RUNNING | ✔ yield/retry/recovery | – | ✔ | ✔ | ✔ | ✔ | ✔ |
-| WAITING_EVENT | ✔ approval | | – | | ✔ reject | ✔ | ✔ |
-| терминальные | ✘ | ✘ | ✘ | ✘ | ✘ | ✘ | ✘ |
+Use `decision=reject` to reject a draft or `type=cancel` with an empty payload to cancel. A repeated global `event_id` produces `duplicate`, an event in the wrong state produces `ignored_state`, a mismatched `approval_id` produces `ignored_stale_approval`, and a new event after termination produces `ignored_terminal`. Ignored deliveries never apply to a later approval.
 
-Защита в SQL (`src/agentrt/db.py`): все переходы — `UPDATE jobs … WHERE job_id=? AND version=? AND state NOT IN
-(терминальные)`; дополнительно триггеры `trg_terminal_immutable` (любой UPDATE терминальной строки →
-`ABORT`), `trg_allowed_transition` (пара `(src,dst)` должна быть в `allowed_transitions`),
-`trg_version_bump` (смена состояния без `version+1` запрещена), `trg_log_transition` (журнал).
+**The first committed terminal transition wins.** A valid approval and step completion both check the deadline. Cancellation can win after the wall-clock deadline if the timer has yet to commit. Approval only queues further work, so cancellation is still possible. Once cancelled, the job cannot start another step or accept a late result. Stopping a local coroutine leaves the state of remote generation unknown. See the [race](tests/test_races.py) and [cancellation tests](tests/test_cancel.py).
 
-## Гарантии и как они обеспечены
+## Containers
 
-1. **Durable state.** Состояние job, результаты шагов, события, таймеры, outbox и состояние планировщика
-   хранятся в SQLite (WAL). Подтверждённая транзакция переживает убийство процесса (SIGKILL/TerminateProcess).
-   `synchronous=NORMAL`: при отключении питания можно потерять последние транзакции; `AGENTRT_SYNC=FULL` это убирает.
-2. **Redelivery (lease / heartbeat / visibility timeout).** Захват шага ставит `lease_token` и
-   `lease_expires_at = now + lease_timeout`. Heartbeat продлевает lease каждые `heartbeat_interval`. Если воркер
-   умер — lease истекает и reaper любого воркера возвращает задачу в `QUEUED` (`attempt` растёт).
-   Все записи результата фенсятся по `lease_token`: «зомби»-воркер не может закоммитить поздний результат.
-3. **Recovery.** При старте воркер: (а) сразу забирает lease своих же прошлых инкарнаций (то же имя
-   воркера ⇒ прежний процесс заведомо мёртв); (б) возвращает задачи с истёкшим lease; (в) обрабатывает
-   просроченные таймеры; (г) outbox-relay дошлёт недоставленные сообщения. Шаги с результатом в
-   `step_results` не перевыполняются: следующий шаг определяется `next_step`, который коммитится вместе с результатом.
-4. **Workload control.** `global_concurrency` и `per_tenant_concurrency` проверяются *внутри транзакции
-   захвата* по числу открытых `step_runs` (поэтому верны и для нескольких процессов воркеров);
-   `worker_concurrency` — локальная ёмкость процесса; `max_queue_size` (+ опц. `max_queue_per_tenant`) —
-   admission control при создании: HTTP 429 `{"status":"REJECTED","reason":"queue_full"}`, запись в `rejections`.
-   Ожидание approval (`WAITING_EVENT`) **не занимает слот**: у такой задачи нет открытого `step_run`.
+[Compose](docker-compose.yml) runs the API, worker and test HTTP publisher. The simulator profile selects an explicit configuration and enables readiness checks. Open `http://127.0.0.1:8000/docs` to explore the API. The local demo scripts use independent processes and databases.
 
-### Retries
-`TransientError` (таймаут шага, 429/5xx, обрыв соединения, потерянный ack, неизвестные исключения) →
-повтор через очередь с `run_after = now + backoff`, backoff — экспонента с equal jitter
-`d = min(cap, base·2^(n-1))`, пауза ∈ `[d/2, d]`; слот на время паузы не держится. После `max_attempts` →
-`FAILED` с причиной `step X failed after N attempts …; last error: …`. `PermanentError` (4xx, бюджет,
-`max_steps`) → `FAILED` сразу.
+```text
+docker compose -p agentrt-exam --env-file demo/simulator.env up -d --build --wait
+docker compose -p agentrt-exam --env-file demo/simulator.env ps
+```
 
-### «Побочный эффект произошёл, ack потерян»
-`publish` вызывает внешний сервис с `Idempotency-Key = <job_id>:publish`. Если воркер умер после того, как
-сервис закоммитил публикацию, но до чекпоинта (или ответ потерялся в сети — HTTP 503 после коммита), шаг
-повторяется с тем же ключом, и сервис возвращает прежний `publication_id` (`replayed=true`). Тело
-публикации детерминировано (собрано из сохранённых `step_results`), поэтому повтор не конфликтует (409).
+Stop without deleting volumes with `docker compose -p agentrt-exam --env-file demo/simulator.env down`. The [Kubernetes example](k8s/agentrt.yaml) uses a shared volume for the API and worker on one node. Build `docker build -t agentrt:local .` and make the image available to the local cluster. Run `kubectl apply -f k8s/agentrt.yaml` and `kubectl -n agentrt port-forward svc/api 8000:8000`. The older Docker demo scripts and the Kubernetes `-Fresh` option can delete data. Use them only in a dedicated environment.
 
-### Ограниченные утверждения exactly-once (каждое покрыто автотестом)
-| утверждение | граница системы | тесты |
-|---|---|---|
-| для пары `(tenant_id, Idempotency-Key)` создаётся ровно одна job | БД рантайма | `test_idempotency.py::test_concurrent_creates_with_same_key_create_one_job`, `…same_key_returns_same_job` |
-| событие с данным `event_id` меняет состояние не более одного раза | БД рантайма (inbox + переход в одной транзакции) | `test_events.py::test_duplicate_event_applied_once` |
-| результат шага фиксируется ровно один раз; шаг с сохранённым результатом не исполняется повторно | БД рантайма + kill воркера | `test_recovery.py::test_kill_between_steps_does_not_repeat_checkpointed_steps` |
-| логическая публикация отчёта job — не более одной (физических запросов ≥ 1) | рантайм + FakePublisherService (его дедуп-хранилище) | `test_recovery.py::test_side_effect_without_ack_is_not_duplicated`, `test_idempotency.py::test_publisher_*` |
+## Experiments and results
 
-**Не** exactly-once: вызовы LLM и tool (at-least-once — после крэша посреди вызова он повторяется),
-доставка outbox (at-least-once, дедуп на стороне получателя по `message_id`).
+The full run includes pytest and an HTTP publisher. Use `bash scripts/run_all_experiments.sh` or `.\scripts\run_all_experiments.ps1`. It prints the new directory under `results/work/full-*`. To run only the load study, use `bash scripts/exp_load.sh` or `.\scripts\exp_load.ps1`.
 
-## Настройки доставки сообщений
+To repeat the study with the local receiver, run the following commands. Use a fresh output directory for each complete set. Load and event generation use fixed inputs. Timings and the order of competing transactions vary by machine.
 
-Брокера нет: роль очереди играет таблица `jobs` (work item = «следующий шаг job»), роль inbox — `events`,
-роль исходящей очереди — `outbox`. Семантика и значения по умолчанию (`src/agentrt/config.py`, длительности в
-виртуальных секундах, при `time_scale = 1` они равны реальным; переопределяются JSON-конфигом `--config`):
+```text
+python -m experiments.exp_recovery --publisher local --reps 10 --out results/work/recheck
+python -m experiments.exp_events --race-reps 300 --seed 7 --out results/work/recheck
+python -m experiments.exp_load --seeds 11,12,13,14,15 --policies fifo,drr,drr_iso --scale 0.1 --out results/work/recheck
+python -m experiments.exp_load --seeds 11,12,13,14,15 --policies drr --scale 0.1 --approval-share 0.5 --approval-delay 20 --prefix loadappr_ --out results/work/recheck
+python -m experiments.ci_check results/work/recheck --with-load --approval --reps 10 --race-reps 300
+```
 
-| канал / параметр | значение по умолчанию | семантика |
-|---|---|---|
-| **work item → воркер** (claim шага) | `BEGIN IMMEDIATE` + CAS по `version` | один шаг выдаётся одному воркеру; «ack» = коммит результата шага вместе с `next_step` |
-| `lease_timeout_s` (visibility timeout) | 3.0 | если нет heartbeat дольше — reaper возвращает шаг в очередь (redelivery, `attempt + 1`) |
-| `heartbeat_interval_s` | 0.25 | продление lease; также граница задержки остановки после cancel |
-| `reaper_interval_s` | 0.5 | период поиска истёкших lease |
-| `poll_interval_s` | 0.02 (реальные с) | опрос очереди/таймеров (межпроцессных уведомлений нет) |
-| `max_attempts` (на шаг) | 4 | redelivery ограничена: после исчерпания → `FAILED` с причиной; потеря lease тоже попытка |
-| `backoff_base_s` / `backoff_cap_s` | 0.5 / 8.0 | пауза перед повтором: `d = min(cap, base·2^(n-1))`, equal jitter `[d/2, d]` |
-| `step_timeout_s` (на попытку) | 30 | превышение → `TransientError` → повтор по политике |
-| HTTP-таймаут LLM / сервиса публикаций | 120 с / 10 с | обрыв или таймаут → transient |
-| **внешнее событие → job** (`POST /jobs/{id}/events`, CLI `event`) | синхронно, одна транзакция | `event_id` — PK таблицы `events`: дубль → `duplicate`, состояние не меняется; ответ 202 с исходом после коммита |
-| **outbox → получатель** (`approval.requested`, `job.<terminal>`) | at-least-once | пишется в той же транзакции, что и переход; relay повторяет с паузой `min(8, 0.5·2^n)` **без ограничения числа попыток**; `Idempotency-Key = message_id`, получатель дедуплицирует |
-| **publish → FakePublisherService** | at-least-once запросов, ≤ 1 логическая публикация | `Idempotency-Key = <job_id>:publish`; повтор возвращает прежний `publication_id` |
-| SQLite | `journal_mode=WAL`, `synchronous=NORMAL` (`AGENTRT_SYNC=FULL`), `busy_timeout=60 с` | коммит переживает убийство процесса; от потери питания защищает только `FULL` |
-
-Значения в экспериментах отличаются от дефолтов; они заданы в `experiments/exp_*.py` (для Part 1 конфиг ещё и
-сохранён в `results/raw/recovery_meta.json`): Part 1 — `lease_timeout_s = 2.0`, heartbeat 0.25, backoff 0.5–4.0; Part 2 — heartbeat 0.05 (E7: 0.1),
-lease 2.0, poll 3 мс; Part 3 — `time_scale = 0.1`, lease 10, heartbeat 1.0.
-
-## Правило разрешения гонок
-
-* **Побеждает первая закоммиченная транзакция перехода в терминальное состояние.** SQLite сериализует
-  писателей (`BEGIN IMMEDIATE`), каждый переход — CAS по `version` с `state NOT IN terminal`; все
-  последующие попытки получают 0 строк (или `ABORT` триггера) и логируются.
-* **Приоритет при «одновременности»** (условие уже истинно на момент транзакции, даже если обработчик ещё
-  не успел): `CANCELLED > TIMED_OUT > approval > step completion`. Реализация:
-  - `cancel` не проверяет дедлайн — отмена, закоммиченная раньше срабатывания таймера, побеждает даже после истечения срока;
-  - обработка approval и коммит шага в той же транзакции проверяют `now ≥ deadline` → вместо них `TIMED_OUT`;
-  - коммит шага фенсится `lease_token` и `state='RUNNING'` → после cancel/timeout поздний результат отбрасывается.
-* **Границы отмены.** После коммита `CANCELLED` новые шаги не стартуют (задача не в `QUEUED`).
-  Идущий шаг узнаёт об отмене на ближайшем heartbeat (≤ `heartbeat_interval`) или сразу, если таймер
-  сработал в том же воркере, и прерывается (`asyncio` cancel); его поздний результат отбрасывается.
-  Внешний вызов, уже отправленный в LLM/tool, может быть выполнен и оплачен провайдером — это не отменить.
-  **Компенсация** нужна только для `publish`: если публикация могла пройти, а job завершилась
-  `CANCELLED/TIMED_OUT/FAILED`, публикация отзывается идемпотентным `DELETE /v1/publications/{key}` (retract):
-  - *долговечно*: если по job когда-либо стартовал шаг `publish`, сообщение `compensate.retract_publication`
-    пишется в `outbox` в **той же транзакции**, что и терминальный переход, и доставляется relay любого воркера
-    (at-least-once, после закрытия всех открытых `step_runs` этой job, чтобы не опередить запрос, ещё идущий по сети);
-    поэтому компенсация переживает падение воркера (`test_recovery.py::test_publication_retracted_durably_when_job_cancelled_after_worker_crash`);
-  - *быстро*: воркер, у которого отбросили поздний результат или прервали `publish`, отзывает сразу (то же
-    идемпотентное действие). Всё пишется в `compensations`.
-
-  Инвариант «ни одна живая публикация не принадлежит не-`SUCCEEDED` job» — **конечный** (eventual): между
-  коммитом публикации и отзывом она существует (окно = до закрытия run + интервал relay). Проверен в E5 (гонки без
-  падений) и тестом выше (падение воркера после коммита публикации). Не проверялось: долгая недоступность сервиса
-  публикаций (relay повторяет отзыв без ограничения числа попыток).
-
-## Планирование
-
-* `fifo` — общая очередь по времени готовности (`ready_at`) work item'а; без учёта tenant и приоритетов.
-* `drr` — deficit round robin по tenant: каждый визит добавляет `quantum × weight` вирт. секунд «работы»,
-  выбранный шаг списывает свою оценку длительности; внутри tenant — приоритет с aging
-  `eff = priority + wait / aging_interval`. Состояние DRR — в таблице `scheduler` (общее для воркеров).
-* Решение принимается на **границе шагов**: длинная job (≈10 с) состоит из шагов ≤ 1.5 с; после каждого шага job
-  возвращается в очередь. Поэтому шагу, стоящему первым в очереди, не нужно ждать окончания всей длинной job —
-  только освобождения слота (≤ длины самого длинного шага; с реальной LLM — до `step_timeout_s`). Но короткая job
-  проходит очередь заново перед каждым своим шагом, так что при backlog её суммарное ожидание растёт как
-  «число шагов × очередь» (разбор и числа — REPORT, Part 3, «Планирование на границах шагов»).
-
-## Логи
-
-JSON в stderr или файл (`--log-file`), поля всегда присутствуют: `ts, level, logger, msg, job_id, step, attempt,
-event_id, worker, tenant_id, state, data`.
-
-## Гарантии инфраструктуры vs кода приложения
-
-| от инфраструктуры (SQLite) | реализовано в коде |
+| Part | Evidence from the [macOS run](results/verified) on Python 3.12.16 |
 |---|---|
-| атомарность и изоляция транзакций, сериализация писателей (`BEGIN IMMEDIATE`, WAL) | CAS по `version`, фенсинг по `lease_token` |
-| долговечность закоммиченного (WAL; `synchronous` по настройке) | lease/heartbeat/reaper, recovery при старте |
-| `PRIMARY KEY`/`UNIQUE` (дедуп `event_id`, Idempotency-Key, step_results) | классификация ошибок, ретраи, backoff+jitter, таймауты |
-| триггеры (иммутабельность терминальных, допустимые переходы, журнал) — исполняются движком | outbox relay, таймеры, admission control, DRR/aging, компенсация публикации |
-| | идемпотентность внешнего сервиса (у FakePublisher своя БД и свой UNIQUE) |
+| [1 · Recovery](experiments/exp_recovery.py) | [Environment and configuration](results/verified/recovery_meta.json), [measurements](results/verified/recovery_runs.csv), [calls](results/verified/recovery_calls.jsonl). The baseline and six variants cover crashes between steps and during a call, ACK loss and exhausted retries. Each uses 10 repetitions with seeds 1000–1009. |
+| [2 · Lifecycle](experiments/exp_events.py) | [E1–E7 summary](results/verified/events_summary.json), [transition history](results/verified/events_transitions.jsonl). Approval, timeout, duplicate and late events, races, restart and stop latency. E5 schedules cancellation within ±50 ms of the deadline. Check the invariants across runs. Outcome proportions can vary. |
+| [3 · Scheduling](experiments/exp_load.py) | [Parameters](results/verified/load_meta.json), [jobs](results/verified/load_jobs.csv), [steps](results/verified/load_step_runs.csv), [rejections](results/verified/load_rejections.csv), [queue and activity](results/verified/load_timeseries.csv). Seeds 11–15 use `time_scale=0.1`. A separate DRR series includes approvals. |
 
-## Структура
+**Reading Part 3.** Each seed defines one arrival trace shared by FIFO, DRR and `drr_iso`. Three tenants (`heavy`, `light1`, `light2`) submit short and long jobs during steady load, a burst and recovery. Time is in virtual seconds. FIFO and DRR each allow 6 slots and 150 unfinished jobs. `drr_iso` also caps each tenant at 3 slots and 100 jobs. The [demo](configs/demo_overload.json) deliberately uses smaller limits. Runtime defaults are 4 slots globally, 2 per tenant and 1,000 unfinished admissions.
 
+The [scheduler](src/agentrt/scheduler.py) implements first-in, first-out (FIFO) by selecting the earliest ready eligible step. Deficit round robin (DRR) grants tenants credits and charges estimated step time. Waiting raises priority within a tenant. A long step runs without preemption. A finite experiment cannot rule out starvation. Even a light tenant may face rejection at admission. The API returns HTTP 429 or the CLI exits with code 2 and a reason.
+
+- [Group results](results/tables/current/groups.csv) show p50, p95, `N_wait` and the maximum for each policy × tenant × class. Each successful job contributes one total wait across its steps. `N_admitted` counts all accepted jobs.
+- [Per-seed results](results/tables/current/by_seed.csv), [empirical distributions](results/tables/current/ecdf.csv), [matched successes](results/tables/current/matched.csv) and [time series](results/tables/current/timeseries.csv) help assess selection effects. Small groups have unstable tails. Bootstrap intervals over five seeds are exploratory.
+- The [policy totals](results/tables/current/policies.csv) show that DRR completed 2135 jobs compared with 2108 under FIFO. Of the admitted jobs, 631 expired under DRR and 532 under FIFO. Neither light tenant saw a rejection under `drr_iso`. Throughput fell to 0.785 jobs per virtual second under ISO from 0.882 under DRR. Burst work shares measure time spent on successful steps. A job that later expires can still contribute.
+
+A job can arrive during the burst and expire later. Among DRR heavy short jobs admitted from burst arrivals, 580 eventually expired. Only 154 expired during the burst. The other 426 expired later. The [report](REPORT.md) and [regression test](tests/test_report_scope.py) distinguish the two clocks.
+
+**Rebuild the repository tables.** These commands use the saved measurements. Scratch runs in `results/work` leave the inputs unchanged.
+
+```text
+python -m experiments.ci_check results/verified --with-load --approval --reps 10 --race-reps 300
+python -m experiments.part3_audit
+python -m experiments.make_report
 ```
-src/agentrt/      config, db (схема+триггеры), states, store, worker, agent, scheduler, llm, tools,
-                  publisher (FakePublisherService), api (FastAPI), cli, harness, ledger, logs
-experiments/      exp_recovery.py (Part 1), exp_events.py (Part 2), exp_load.py (Part 3),
-                  real_llm_run.py, make_report.py (графики + REPORT.md/PDF)
-tests/            pytest (вывод: results/pytest_output.txt)
-scripts/          *.sh и *.ps1 обёртки, демо (demo_manual, demo_docker, demo_k8s)
-k8s/              манифесты Kubernetes (agentrt.yaml)
-results/raw/      сырые CSV/JSONL/JSON всех симулированных прогонов
-results/figures/  PNG
-results/real_llm/         реальная LLM, Ollama локально (scripts/run_real_llm.*)
-results/real_llm_server/  реальная LLM, сервер университета (scripts/run_real_llm.* --out results/real_llm_server)
-results/raw_linux/        тесты и Part 1–3 в Linux-контейнере с POSIX SIGKILL (scripts/run_linux.*)
-```
+
+The [Windows data](results/raw), [Linux data](results/raw_linux), [historical figures](results/figures), [previous pytest output](results/pytest_output.txt) and [run log](results/final_run_log.txt) document earlier versions. They provide no test coverage for the new code.
+
+For an isolated Linux container run, use `bash scripts/run_linux.sh` or `.\scripts\run_linux.ps1`. In a Git checkout, `python scripts/make_submission.py` exports the committed HEAD to `submission.zip`. Uncommitted changes are excluded.
+
+### Evidence by revision
+
+The report and presentation use the primary simulator observations in [results/verified](results/verified), first published in `276114c`. The [results guide](results/README.md) keeps the later regression checks in `results/postfix/` separate. Repeat runs can establish that a job resumes and a publication stays unique even when the observed timings and race proportions change.
+
+See [runtime regressions](tests/test_defense_regressions.py) for the token budget, action parsing, status snapshots, changed DRR weights, heartbeat failure and cancellation before and after sending. The [demo tests](tests/test_defense_demo.py) also correlate worker identity and check late cancellation against the receiver. Run `python -m unittest discover -s tests -p "test_defense*.py" -v` for this subset.
+
+## Real model runs
+
+The [local qwen3.5:4b archive](results/real_llm/summary.json) records 9 model calls across three ordinary jobs, including 3 `request_approval` decisions. The separate [qwen3.8-27b server archive](results/real_llm_server/summary.json) records 6 draft calls across three jobs. [Decision tests](tests/test_decide.py) exercise `call_tool`. Three observed decisions cannot establish how often a model chooses that branch.
+
+Fresh real-model runs require both `PRICE_PER_1K_PROMPT` and `PRICE_PER_1K_COMPLETION` for a monetary estimate. Missing rates leave cost unknown. Zero is an explicit rate. A provider can still charge for a lost response. The [experiment checks](tests/test_experiment_boundaries.py) require a complete recovery series and evidence that each requested fault occurred.
+
+To make a new potentially billable request, configure a private `.env` using [.env.example](.env.example). Keep the file, server address and credentials private. Run `python -m experiments.real_llm_run --jobs 1 --decide-mode llm --skip-recovery` for a trial without forced crashes. See the [real-model experiment](experiments/real_llm_run.py) for recovery scenarios.
+
+## Oral defence
+
+The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open [the offline HTML presentation](AgentRT_Defense.html) in a browser after downloading the file. Use **N** for notes, **F** for full screen and **B** for the appendix. A [dark PDF](AgentRT_Defense_HTML.pdf) and [build instructions](defence/README.md) are included. The interactive load charts are a separate analysis tool.
+
+[Slides](presentation.pptx) · [Slide PDF](presentation.pdf) · [Speaker notes](speaker_notes.md) · [Evidence map](slide_source_map.md) · [Build guide](defence/README.md)
+
+[A4 summary](one_page_cheatsheet.pdf) · [Source](one_page_cheatsheet.md) · [Six answers](docs/answers.md) · [Interactive charts](charts/part3.html) · [Acceptance audit](ACCEPTANCE_AUDIT.md) · [Cross-checks](docs/audit/current_crosscheck.csv)
+
+Open the HTML charts locally from the unpacked archive. Run `python scripts/check_report.py` to verify the numerical tables. The [results index](results/README.md) identifies current and archived datasets.

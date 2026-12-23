@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "name": "agentrt-defence",
+  "version": "1.0.0",
+  "engines": {"node": "24.24.0"},
+  "dependencies": {"@oai/artifact-tool": "2.8.268"}
+}
