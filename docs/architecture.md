@@ -1,35 +1,35 @@
-# AgentRT · архитектура и границы гарантий
+# AgentRT · architecture and guarantees
 
-[Запуск и эксперименты](../README.md) · [Результаты](../REPORT.md) · [Сценарий демонстрации](../demo_script.md)
+[Setup and experiments](../README.md) · [Results](../REPORT.md) · [Demo guide](../demo_script.md)
 
-## Компоненты
+## Components
 
-Вариант курса **Your choice**. Приложение на Python и asyncio само управляет долгоживущей задачей. Единица планирования — одна попытка одного шага. Между попытками всё необходимое для продолжения хранится на диске. HTTP и CLI используют один и тот же [Store](../src/agentrt/store.py).
+AgentRT takes the **Your choice** option in the course brief. A Python application using asyncio manages each long-running job. The scheduler allocates one attempt at one step at a time. Between attempts, the database holds everything a worker needs to resume. HTTP and CLI clients use the same [Store](../src/agentrt/store.py).
 
 ```mermaid
 flowchart TD
-    Client["Клиент или согласующий"] --> API["HTTP API или CLI"]
-    API --> S["Store и транзакции"]
+    Client["Client or reviewer"] --> API["HTTP API or CLI"]
+    API --> S["Store transactions"]
     S <--> DB[("SQLite WAL · state.db")]
     W["Worker · asyncio"] <--> S
-    W --> A["Агент · один шаг"]
-    W --> R["Relay · доставка outbox"]
-    A --> L["LLM и инструмент"]
-    A --> P["Тестовый publisher"]
+    W --> A["Agent · one step"]
+    W --> R["Relay · outbox delivery"]
+    A --> L["LLM and tool"]
+    A --> P["Test publisher"]
     R --> P
     P --> PB[("SQLite · publisher.db")]
-    L -.-> J[("Опциональный журнал вызовов")]
+    L -.-> J[("Optional call log")]
 ```
 
-- [API](../src/agentrt/api.py) открывает своё подключение к файловой БД на каждый запрос. Для специальной тестовой БД `:memory:` используется одно подключение под блокировкой. [CLI](../src/agentrt/cli.py) обращается к файлу напрямую.
-- [Worker](../src/agentrt/worker.py) при старте проверяет потерянные попытки и наступившие таймеры. Потом параллельно выполняет выдачу шагов, проверку таймеров, поиск просроченных аренд и доставку outbox. Для каждого активного шага запускается heartbeat. Ошибка фонового цикла завершает worker с ошибкой. Для возобновления нужен запущенный worker.
-- [Агент](../src/agentrt/agent.py) читает документы через инструмент, извлекает факты, запрашивает части черновика и выполняет `decide`. В режиме `rules` решение зависит от числа документов, доступного бюджета и требования approval. В режиме `llm` модель предлагает действие. Код ограничивает дополнительные вызовы инструмента и запрещает пропуск обязательного согласования. Нераспознанный или запрещённый ответ переводит выбор на правила. См. [тесты решений](../tests/test_decide.py).
-- У `call_tool` следующий шаг — новая выборка документов. `request_approval` сохраняет идентификатор согласования и освобождает слот. `finish` назначает сохранение отчёта. Затем `publish` передаёт получателю уже сохранённое тело.
-- [Publisher](../src/agentrt/publisher.py) хранит ключи и публикации в собственной БД. В варианте HTTP это отдельный процесс, в локальном режиме тот же тестовый сервис работает внутри процесса worker. [Журнал вызовов](../src/agentrt/ledger.py) можно подключить отдельно. Внешний запрос и запись checkpoint не объединены общей транзакцией.
+- The [API](../src/agentrt/api.py) opens a separate connection to the database file for each request. The `:memory:` test database uses one connection guarded by a lock. The [CLI](../src/agentrt/cli.py) opens the file directly.
+- At startup a [worker](../src/agentrt/worker.py) checks for abandoned attempts and due timers. It then runs scheduling, timer checks, lease recovery and outbox delivery concurrently. Each active step has a heartbeat. If a background loop fails, the worker exits with an error. Recovery requires a running worker.
+- The [agent](../src/agentrt/agent.py) uses a tool to retrieve documents, extracts facts, requests draft sections and runs `decide`. In `rules` mode, document count, remaining budget and the approval requirement determine the next action. In `llm` mode, the model proposes an action. Code limits extra tool calls and enforces mandatory approval. Invalid or disallowed responses fall back to rules. See the [decision tests](../tests/test_decide.py).
+- `call_tool` schedules another document fetch. `request_approval` saves the approval ID and releases the slot. `finish` schedules `save_report`. The final `publish` step sends the saved body to the receiver.
+- The [publisher](../src/agentrt/publisher.py) stores keys and publications in its own database. The HTTP variant runs in a separate process. Local mode runs the same test service inside the worker. An optional [call ledger](../src/agentrt/ledger.py) records requests. The external request and local checkpoint have separate transaction boundaries.
 
-## Состояния job
+## Job states
 
-Диаграмма следует [ALLOWED_TRANSITIONS](../src/agentrt/states.py). Начальная стрелка означает INSERT. Остальные 13 стрелок — допустимые изменения состояния существующей строки. Задержка перед повтором хранится в `run_after`. Отдельного состояния для неё нет.
+The diagram follows [ALLOWED_TRANSITIONS](../src/agentrt/states.py). The initial arrow represents an insert. The other 13 arrows show legal changes to an existing row. `run_after` records retry delays while the job remains queued.
 
 ```mermaid
 stateDiagram-v2
@@ -49,46 +49,46 @@ stateDiagram-v2
     WAITING_EVENT --> TIMED_OUT : deadline
 ```
 
-| Откуда | Куда | Условие |
+| From | To | Condition |
 |---|---|---|
-| QUEUED | RUNNING | Готовый шаг, свободны оба слота, дедлайн впереди |
-| RUNNING | QUEUED | Завершён промежуточный шаг, назначен повтор или восстановлена незавершённая попытка |
-| RUNNING | WAITING_EVENT | Сохранены решение, новый approval_id и уведомление |
-| WAITING_EVENT | QUEUED | Корректное одобрение назначает save_report, отказ с доступной ревизией назначает новый draft |
-| RUNNING | SUCCEEDED | Результат финального шага publish зафиксирован у действующего владельца |
-| RUNNING | FAILED | Неисправимая ошибка, исчерпание попыток либо ресурсов |
-| WAITING_EVENT | FAILED | Черновик отклонён, доступных ревизий больше нет |
-| Любое из трёх нетерминальных | CANCELLED или TIMED_OUT | Обработана отмена либо истечение срока |
-| SUCCEEDED, FAILED, CANCELLED, TIMED_OUT | Нет переходов | Триггер запрещает UPDATE терминальной строки |
+| QUEUED | RUNNING | The step is ready, global and tenant slots are available, and the deadline is still ahead. |
+| RUNNING | QUEUED | An intermediate step finished, a retry was scheduled or an unfinished attempt was recovered. |
+| RUNNING | WAITING_EVENT | The decision, new `approval_id` and notification are saved together. |
+| WAITING_EVENT | QUEUED | A valid approval schedules `save_report`. A rejection with a revision available schedules another `draft`. |
+| RUNNING | SUCCEEDED | The current lease holder commits the final `publish` result. |
+| RUNNING | FAILED | The step encounters a permanent error or runs out of attempts or resources. |
+| WAITING_EVENT | FAILED | The reviewer rejects the draft and no revision remains. |
+| Any of the three nonterminal states | CANCELLED or TIMED_OUT | The runtime processes cancellation or deadline expiry. |
+| SUCCEEDED, FAILED, CANCELLED, TIMED_OUT | No transitions | A trigger rejects any `UPDATE` to a terminal row. |
 
-Задания, отклонённые на входе, не получают строки в `jobs`. Ошибки доставки после завершения job находятся в outbox. См. [тесты состояний](../tests/test_states.py) и [отмены](../tests/test_cancel.py).
+A rejected submission has no row in `jobs`. The outbox retains delivery errors after termination. See [state tests](../tests/test_states.py) and [cancellation tests](../tests/test_cancel.py).
 
-## Данные и транзакции
+## Data and transactions
 
-Основная [схема](../src/agentrt/db.py) создаётся при первом открытии. `init_db` при необходимости добавляет `dead_at` и `delivery_id` в существующий outbox без очистки данных. Повторный запуск миграции проверяется в [test_relay.py](../tests/test_relay.py).
+Opening the database for the first time creates the [schema](../src/agentrt/db.py). `init_db` adds `dead_at` and `delivery_id` to an existing outbox as needed, preserving its rows. [Migration tests](../tests/test_relay.py) run the migration again to verify that it is safe to repeat.
 
-| Таблица или группа | Что хранит и зачем |
+| Tables | Contents and purpose |
 |---|---|
-| `jobs` | job_id, tenant_id, класс, priority, created_at, deadline, лимиты, состояние, version, следующий шаг, аренда, счётчики, approval_id, итог |
-| `step_results`, `reports` | Checkpoint по паре job_id и step_key, сохранённое тело последнего отчёта по job_id |
-| `step_runs`, `workers` | Попытки с временем, исходом, идентификатором процесса-воркера и токеном. Открытая попытка занимает один слот |
-| `events`, `event_receipts` | По одному решению на event_id. Все доставки, включая повторные, записываются отдельно |
-| `outbox`, `compensations` | Уведомления, команды отзыва, состояние доставки и журнал выполненных действий |
-| `timers` | Срок job и результат обработки таймера |
-| `allowed_transitions`, `transitions` | Разрешённые пары и история, которую триггеры пополняют при создании и изменении состояния |
-| `scheduler`, `scheduler_meta` | Вес, дефицит, порядок обхода tenant и позиция DRR |
-| `rejections`, `counters` | Причина отказа и диагностические счётчики |
+| `jobs` | Job ID, tenant ID, class, priority, creation time, deadline, limits, state, version, next step, lease, counters, approval ID and final outcome. |
+| `step_results`, `reports` | A checkpoint for each (`job_id`, `step_key`) pair and the latest saved report body for each job. |
+| `step_runs`, `workers` | Attempts with timestamps, outcomes, worker process IDs and lease tokens. Each open attempt occupies a slot. |
+| `events`, `event_receipts` | One decision per `event_id` and a separate receipt for each delivery, including duplicates. |
+| `outbox`, `compensations` | Notifications, withdrawal requests, delivery state and a record of completed actions. |
+| `timers` | Job deadline and timer processing outcome. |
+| `allowed_transitions`, `transitions` | Legal state pairs and the history that triggers record on creation and state changes. |
+| `scheduler`, `scheduler_meta` | Weights, deficits, tenant traversal order and the DRR cursor. |
+| `rejections`, `counters` | Admission refusal reasons and diagnostic counters. |
 
-В границах `BEGIN IMMEDIATE` SQLite сериализует записи. Чтение с проверкой и запись выполняются внутри одной транзакции. При исключении выполняется rollback. Код приложения выбирает допустимые переходы, задаёт индексы и триггеры. SQLite обеспечивает их исполнение. Проверка version через CAS дополнительно защищает от устаревшего снимка.
+SQLite serializes writers. `BEGIN IMMEDIATE` keeps reads, checks and writes inside one transaction. An exception triggers rollback. The application defines legal transitions, indexes and triggers, which SQLite enforces. A compare-and-swap check on `version` also protects against a stale snapshot.
 
-1. **Создание.** Поиск ранее принятого запроса с ключом внутри tenant выполняется до проверки квот. При успехе сохраняются job и deadline-таймер. Без ключа каждый вызов может создать новую job. Один ключ с изменённым телом возвращает прежнюю job, тело здесь не сравнивается.
-2. **Захват.** Считаются незакрытые попытки, планировщик выбирает допустимый следующий шаг, открывается `step_runs` и сохраняется аренда. Снимок job и run_id считываются под той же блокировкой до COMMIT. Внешняя работа идёт после освобождения блокировки.
-3. **Завершение.** Владелец проверяет состояние, токен, инкарнацию, открытую попытку, срок аренды и дедлайн. Успешный результат, дополнительные записи, следующий шаг или статус, закрытие попытки и нужные уведомления фиксируются атомарно. Устаревшая попытка не вправе закрыть чужую строку. См. [тесты передачи владения](../tests/test_ownership.py).
-4. **Восстановление.** К `QUEUED` можно вернуться без повторения завершённых шагов. В случае падения в `RUNNING` reaper ждёт истечения аренды. Совпадающее имя воркера не даёт права на немедленный перехват. При потере аренды попытка засчитывается. Если срок истёк, результатом будет TIMED_OUT. Если исчерпан бюджет, будет FAILED. Иначе тот же незавершённый шаг может быть выдан снова. Календарное время до возобновления зависит и от очереди.
+1. **Create.** The store looks up the tenant’s creation key before checking quotas. A successful admission saves the job and its deadline timer. Calls without a key may each create a job. Reusing a key with a different body returns the original job without comparing bodies.
+2. **Claim.** The store counts open attempts. The scheduler selects an eligible step, and the store opens a `step_runs` row and assigns a lease. It reads the job snapshot and `run_id` under the same lock before commit. External work starts after the lock is released.
+3. **Complete.** The owner checks state, lease token, process instance, open attempt, lease expiry and deadline. It commits the result, associated records, next step or state, attempt closure and any notifications together. A stale attempt cannot close another attempt’s row. See the [ownership tests](../tests/test_ownership.py).
+4. **Recover.** A queued job resumes without repeating completed steps. After a crash in `RUNNING`, the reaper waits for lease expiry even if a replacement worker uses the same name. The lost attempt counts against the budget. An expired deadline leads to `TIMED_OUT`. Exhausted attempts lead to `FAILED`. Otherwise, the same unfinished step can run again. Queueing also affects the time to resume.
 
-## Формат события и гонки
+## Event format and races
 
-`POST /jobs/{job_id}/events` принимает JSON. Идентификатор job передаётся в пути, остальные поля — в теле.
+`POST /jobs/{job_id}/events` takes the job ID in the path and the event fields in a JSON body.
 
 ```json
 {
@@ -102,65 +102,65 @@ stateDiagram-v2
 }
 ```
 
-Для ответа на новую редакцию требуется новый event_id и текущий approval_id. Для повтора одной доставки сохраняют оба идентификатора. Для отклонения передают `decision=reject`. Отсутствие decision у корректного approval трактуется как approve, поэтому клиенту лучше указывать его явно. Для отмены также поддерживается `type=cancel` с пустым payload.
+For a new revision, supply a fresh `event_id` and the current `approval_id`. Preserve both IDs when repeating the same delivery. To reject, send `decision=reject`. Omitting the decision on an otherwise valid approval defaults to `approve`, so clients should send it explicitly. A cancellation event uses `type=cancel` and an empty payload.
 
-- Первичный ключ `event_id` глобален для БД. Повтор получает `duplicate`, даже если изменены тело или job_id. Для новой доставки в терминальном состоянии возвращается `ignored_terminal`. Неизвестная job в API получает HTTP 404 до записи в inbox. Прямой вызов Store может записать `unknown_job`.
-- Внешний cancel обрабатывается до проверки состояния ожидания. Для approval проверяются WAITING_EVENT и совпадение approval_id. Причины пропуска включают `ignored_state` и `ignored_stale_approval`. Неподходящее событие не буферизуется для нового состояния. HTTP 202 означает, что результат обработки нужно посмотреть в `outcome`.
-- **Первый зафиксированный терминальный переход выигрывает.** Прямая отмена вправе первой записать CANCELLED и после календарного срока, если таймер ещё не обработан. Подходящий approval, завершение или ошибка шага и восстановление проверяют дедлайн. Успешное согласование до дедлайна только возвращает job в очередь. Оно не исключает дальнейшую отмену. См. [тесты гонок](../tests/test_races.py) и [обработку событий](../tests/test_events.py).
-- Отмена блокирует выдачу новых шагов. Начатый шаг может выполняться до проверки владения или отмены локальной coroutine. Подтверждённое закрытие локального шага не сообщает о состоянии генерации у провайдера. Поле `committed_at` в receipt исторически называется так, но метка берётся перед COMMIT. В ответе `returned_at` отмечает момент после выхода из транзакции.
+- The `event_id` primary key is global to the database. A repeat yields `duplicate` even if the body or `job_id` changes. A new event after termination yields `ignored_terminal`. For an unknown job, the API returns HTTP 404 before writing to the inbox. A direct Store call can record `unknown_job`.
+- Event handling checks for `cancel` before testing the waiting state. An approval requires `WAITING_EVENT` and a matching `approval_id`. Otherwise, the outcome can be `ignored_state` or `ignored_stale_approval`. Ignored deliveries never apply to a later state. For HTTP 202, inspect `outcome` to see what happened.
+- **The first committed terminal transition wins.** Direct cancellation can commit `CANCELLED` after the wall-clock deadline while the timer is pending. A valid approval, a step result or error, and recovery all check the deadline. Approval before the deadline returns the job to the queue, where cancellation is still possible. See [race tests](../tests/test_races.py) and [event handling tests](../tests/test_events.py).
+- Cancellation blocks new claims. Work already in progress may continue until an ownership check or cancellation of the local coroutine. Closing the local step leaves remote model activity unknown. The receipt field `committed_at` retains its historical name, but the timestamp is taken before commit. The response field `returned_at` marks the return from the transaction.
 
-## Доставка, ошибки и компенсация
+## Delivery, failures and compensation
 
-Брокера нет. Подтверждение шага означает сохранённый результат и переход. Внутреннее продолжение задаёт `next_step`. При согласовании и терминальных переходах создаются сообщения outbox, включая `approval.requested` и `job.<terminal>`. После COMMIT relay выбирает недоставленные сообщения. Сбой до отправки сохраняет намерение. При сбое после отправки возможна повторная доставка.
+Workers poll the database directly. Acknowledging a step means its result and transition have been stored. `next_step` identifies internal follow-up work. Approval requests and terminal transitions create outbox messages such as `approval.requested` and `job.<terminal>`. The relay selects pending messages after commit. A crash before sending leaves the message available. A crash after sending can cause redelivery.
 
-**Outbox.** Перед отправкой увеличивается число попыток и резервируется конкретный `delivery_id` на срок аренды. Положительное подтверждение или ошибка принимаются только для актуальной доставки. Стабильный `message_id` используется для дедупликации у получателя. Временная ошибка приводит к backoff. Потеря процесса тоже расходует бюджет. После исчерпания попыток запись с `dead_at` хранится в том же outbox и исключена из автоматической выдачи. Это DLQ. Наличие записи само по себе не доказывает, что получатель ничего не получил.
+**Outbox.** Before sending, the relay increments the attempt count and reserves a `delivery_id` for the lease period. Only the current delivery can record an ACK or failure. The receiver deduplicates by stable `message_id`. Temporary errors trigger backoff. A process crash also uses an attempt. After budget exhaustion, the outbox retains the row with a `dead_at` timestamp and excludes it from automatic delivery. These rows form the dead-letter queue (DLQ). A message can reach the receiver even if it ends up in the DLQ.
 
-После устранения причины оператор может посмотреть записи и повторно поставить **одно** сообщение в доставку, указав его фактический ID вместо MESSAGE_ID. Повтор сохраняет прежний message_id и сбрасывает счётчик попыток. Для выполнения доставки нужен worker с этой БД.
+After resolving the fault, inspect the queue and replay **one** message by replacing `MESSAGE_ID` with its actual ID. Replay preserves `message_id` and resets the attempt count. Delivery requires a worker connected to this database.
 
 ```text
 python -m agentrt.cli dlq --db results/work/manual/state.db
 python -m agentrt.cli dlq --db results/work/manual/state.db --retry MESSAGE_ID
 ```
 
-**Публикация.** У тестового сервиса ключ `<job_id>:publish` и хеш сохранённого тела. Первая публикация возвращает 201, повтор с тем же телом возвращает прежнюю запись и 200, несовпадение тела даёт 409. В [демо ACK](../demo_recorded_output.txt) два запроса дали одну логическую запись. Такая дедупликация действует в пределах сохранённой БД получателя. Вычисление LLM и вызов инструмента могут повториться.
+**Publication.** The test service compares `<job_id>:publish` and a hash of the saved body. The first publication returns 201. An identical request returns the original record and 200. A different body returns 409. In the [lost ACK demo](../demo_recorded_output.txt), two requests produced one logical record. Deduplication depends on retaining the receiver’s database. LLM and tool calls can repeat.
 
-**Компенсация.** При неуспешном терминальном переходе после начала publish в outbox записывается команда отзыва. Relay откладывает её до закрытия открытых попыток этой job. Получатель хранит запрет на повторную публикацию даже при порядке DELETE до POST. Поздний POST получает 410. Если отзыв исчерпал бюджет, нужно проверить DLQ. См. [тесты relay](../tests/test_relay.py).
+**Compensation.** If the job terminates unsuccessfully after `publish` starts, the store adds a withdrawal request to the outbox. The relay waits for the job’s open attempts to close. The receiver remembers the withdrawn key even if DELETE arrives before POST. A late POST returns 410. Check the DLQ if withdrawal exhausts its budget. See [relay tests](../tests/test_relay.py).
 
-## Настройки по умолчанию
+## Defaults
 
-Источник — [Config и JobLimits](../src/agentrt/config.py). `time_scale=1.0`. Время таймеров и имитируемых шагов задаётся в виртуальных секундах. Пересчёт в реальные секунды — умножение на time_scale. Интервал опроса `poll_interval_s` задаётся в реальных секундах.
+[Config and JobLimits](../src/agentrt/config.py) define these settings. `time_scale` defaults to 1.0. Multiply virtual seconds by `time_scale` to obtain wall-clock seconds for timers and simulated steps. `poll_interval_s` is already in wall-clock seconds.
 
-| Область | Значение | Как применяется |
+| Scope | Defaults | Interpretation |
 |---|---|---|
-| Задача | short, priority 0, deadline_s 600 | Дедлайн отсчитывается от создания, включая очередь и ожидание |
-| Бюджет | max_steps 30, max_attempts 4, step_timeout_s 30 | Максимум шагов с прогрессом, попыток на шаг и времени одной попытки |
-| Действия | max_tool_calls 3, max_revisions 1 | Дополнительные выборки документов и доработки после отказа |
-| Модель | max_tokens 20 000, decide_mode rules | Оценка до вызова и учёт сохранённых результатов. Точной границы внешних расходов нет |
-| Слоты | global_concurrency 4, per_tenant_concurrency 2 | Локальный worker_concurrency по умолчанию берётся из глобального ограничения |
-| Приём | max_queue_size 1 000, max_queue_per_tenant не задан | Учитываются QUEUED + RUNNING + WAITING_EVENT. Ожидающая job резервирует место, не занимая слот |
-| Планирование | drr, вес 1, drr_quantum_s 1, aging_interval_s 10 | Баланс в единицах оценённой длительности шага. Добавка к приоритету зависит от времени с ready_at |
-| Владение | lease_timeout_s 3, heartbeat_interval_s 0,25 | Продление действующей аренды. Период heartbeat не гарантирует максимальное время остановки |
-| Опрос | reaper_interval_s 0,5, poll_interval_s 0,02 | Проверка потерянных попыток, готовности и таймеров |
-| Повторы | backoff_base_s 0,5, backoff_cap_s 8 | Для попытки k случайная задержка от половины до полного значения min(8, 0,5 × 2^(k−1)). После истёкшей аренды незавершённый шаг можно вернуть сразу |
-| Уведомления | outbox_max_attempts 8 | Отдельный бюджет доставки для каждого сообщения |
+| Job | `short`, `priority=0`, `deadline_s=600` | Time from creation, including queueing and approval waits. |
+| Budget | `max_steps=30`, `max_attempts=4`, `step_timeout_s=30` | Steps that advance the job, attempts per step and time per attempt. |
+| Actions | `max_tool_calls=3`, `max_revisions=1` | Additional document fetches and revisions after rejection. |
+| Model | `max_tokens=20000`, `decide_mode=rules` | Estimates before calls and accounting for stored results. Actual provider charges can be unknown. |
+| Slots | `global_concurrency=4`, `per_tenant_concurrency=2` | Local `worker_concurrency` defaults to the global limit. |
+| Admission | `max_queue_size=1000`, `max_queue_per_tenant` unset | Counts `QUEUED`, `RUNNING` and `WAITING_EVENT`. Waiting retains admission capacity while freeing a slot. |
+| Scheduling | `drr`, weight 1, `drr_quantum_s=1`, `aging_interval_s=10` | Deficits use estimated step durations. Priority increases with time since `ready_at`. |
+| Ownership | `lease_timeout_s=3`, `heartbeat_interval_s=0.25` | Heartbeats renew valid leases. The interval gives no upper bound on stop latency. |
+| Polling | `reaper_interval_s=0.5`, `poll_interval_s=0.02` | Checks for abandoned attempts, ready work and due timers. |
+| Retries | `backoff_base_s=0.5`, `backoff_cap_s=8` | After attempt k, choose a random delay between half and all of `min(8, 0.5 × 2^(k−1))`. A step with an expired lease can return to the queue immediately. |
+| Notifications | `outbox_max_attempts=8` | Separate delivery budget per message. |
 
-Сетевые ошибки, таймауты, HTTP 429 и 5xx клиент LLM относит к временным. Другие HTTP-ошибки 4xx при обращении к модели завершают попытку как постоянную ошибку. Неизвестные ошибки worker обрабатывает как временные в пределах бюджета. См. [тесты повторов](../tests/test_retry.py) и [клиент LLM](../src/agentrt/llm.py).
+The LLM client treats network errors, timeouts, HTTP 429 and 5xx responses as temporary. Other HTTP 4xx responses are permanent errors. The worker retries unclassified errors within the attempt budget. See the [retry tests](../tests/test_retry.py) and [LLM client](../src/agentrt/llm.py).
 
-## Выдача слотов и интерпретация нагрузки
+## Slot allocation and load results
 
-При захвате шага в одной транзакции считаются открытые `step_runs` по всем worker и по пользователям. В этой же транзакции выбирается кандидат. За пределами runtime уже начатый сетевой запрос может продолжиться даже после локального закрытия попытки.
+A claim counts open `step_runs` across workers and by tenant, then selects the next step in the same transaction. An external request can continue even after the local attempt closes.
 
-[Глобальный FIFO](../src/agentrt/scheduler.py) выбирает допустимый шаг с наиболее ранним ready_at. DRR обходит пользователей, начисляет кванты пропорционально весу и списывает оценённую стоимость шага. Внутри tenant выбирается наибольшая сумма приоритета и добавки за время в очереди. Aging даёт старому шагу преимущество перед новыми при ограниченном разбросе приоритетов. При возврате после шага возраст готовности начинается заново. Идущий вызов не вытесняется. Конечный эксперимент не доказывает отсутствие starvation при произвольной нагрузке.
+[Global FIFO](../src/agentrt/scheduler.py) selects the eligible step with the earliest `ready_at`. Deficit round robin (DRR) visits tenants, grants credit proportional to weight and charges the estimated cost of a step. Within a tenant, the highest sum of priority and waiting-time bonus wins. With bounded priorities, aging gives older steps an advantage over new arrivals. Requeueing after a step resets the age of readiness. A running call cannot be preempted. A finite experiment cannot rule out starvation under arbitrary loads.
 
-| Профиль | Глобально / на tenant | Порог приёма / на tenant | Источник |
+| Profile | Slots globally / per tenant | Admissions globally / per tenant | Source |
 |---|---|---|---|
-| Основной FIFO и DRR | 6 / 6 | 150 / без отдельной квоты | [exp_load.py](../experiments/exp_load.py) |
-| Нагрузочный drr_iso | 6 / 3 | 150 / 100 | [exp_load.py](../experiments/exp_load.py) |
-| Демо FIFO и DRR | 2 / 1 | 6 / без отдельной квоты | [FIFO](../configs/demo_fifo.json), [DRR](../configs/demo_overload.json) |
-| Демо drr_iso | 2 / 1 | 6 / 3 | [DRR с квотой](../configs/demo_overload_iso.json) |
+| Main FIFO and DRR | 6 / 6 | 150 / no separate quota | [exp_load.py](../experiments/exp_load.py) |
+| Main `drr_iso` | 6 / 3 | 150 / 100 | [exp_load.py](../experiments/exp_load.py) |
+| Demo FIFO and DRR | 2 / 1 | 6 / no separate quota | [FIFO](../configs/demo_fifo.json), [DRR](../configs/demo_overload.json) |
+| Demo `drr_iso` | 2 / 1 | 6 / 3 | [DRR with a quota](../configs/demo_overload_iso.json) |
 
-Сравнение FIFO и DRR использует одни входные трассы и лимиты. Вариант drr_iso одновременно меняет две квоты. Он может оставлять свободные слоты при исчерпании лимита шумного пользователя. Отказ происходит на входе, истечение — у уже принятой задачи. Успешные job, отклонённые заявки и истёкшие job показываются раздельно.
+FIFO and DRR use the same arrival traces and limits. In the main study, `drr_iso` changes two quotas at once. Slots can remain idle when a busy tenant hits its cap. Rejection occurs at admission. Expiry affects jobs already accepted. The results list successful jobs, rejections and expirations separately.
 
-## Эксплуатационные границы
+## Operational limits
 
-Один узел, общий локальный файл с WAL и один одновременный писатель. `synchronous=NORMAL` рассчитан на восстановление после падения процесса. При потере питания возможна потеря последних записей. Режим `AGENTRT_SYNC=FULL` относится к соединениям БД runtime. Отказ диска, репликация, авторизация пользователей, долговременная очистка таблиц и многоузловая координация выходят за пределы проверки. Docker предоставляет процессы и тома. Дедупликация, резервирование слотов, таймеры и восстановление реализованы в коде приложения.
+The design uses one host, a shared local file with WAL and one writer at a time. `synchronous=NORMAL` supports process-crash recovery. A power outage may lose recent writes. `AGENTRT_SYNC=FULL` applies to runtime database connections. The experiments exclude disk failure, replication, user authorization, long-term data retention and multi-node coordination. Docker supplies processes and volumes. Application code handles deduplication, slot reservations, timers and recovery.

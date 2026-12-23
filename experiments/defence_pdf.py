@@ -1,4 +1,4 @@
-"""A small print layout shared by the Russian report and the one-page aide."""
+"""A4 print layout shared by the report and the one-page exam guide."""
 from pathlib import Path
 import os
 import re
@@ -27,7 +27,7 @@ def fonts():
         files = [str(Path(folder) / f) for f in (regular, bold)]
         if all(map(os.path.isfile, files)):
             return files
-    raise RuntimeError('Install DejaVu Sans, Liberation Sans or Arial with Cyrillic support.')
+    raise RuntimeError('Install DejaVu Sans, Liberation Sans or Arial.')
 
 
 def rich(s):
@@ -65,6 +65,9 @@ def blocks(md, small, width):
                 widths = [min(n, width * .38) for n in widths]
             factor = width/sum(widths)
             widths = [w * factor for w in widths]
+            # Keep numbers and their sample sizes together with wide fonts.
+            if len(widths) >= 8 and factor < 1:
+                fs *= max(0.9, factor)
             array = [[para(v, fs, j == 0, '#FFFFFF' if j == 0 else NAVY, 2 if k else 0)
                       for k,v in enumerate(row)] for j,row in enumerate(data)]
             pad = 2 if small else 3.8
@@ -100,7 +103,7 @@ def write_pdf(md, filename, small=False):
         pdfmetrics.registerFont(TTFont(name,file))
     pdfmetrics.registerFontFamily('AR', normal='AR', bold='AB')
     doc = Canvas(str(filename), pagesize=A4, invariant=1)
-    doc.setTitle('AgentRT  /  ' + ('Памятка к защите' if small else 'Экспериментальный отчёт'))
+    doc.setTitle('AgentRT  /  ' + ('One-page exam guide' if small else 'Experimental report'))
     doc.setAuthor('AgentRT')
     margin = 31 if small else 40
     width = W-2*margin
@@ -121,7 +124,7 @@ def write_pdf(md, filename, small=False):
             raise ValueError(f'Page {page} overfull: {height:.1f} pts. Shorten text or split.')
         doc.setFillColor(HexColor(TEAL))
         doc.setFont('AB',9)
-        doc.drawString(margin,H-28,'AGENTRT     /     ' + ('УСТНЫЙ ЭКЗАМЕН' if small else 'AI IN PRODUCTION & MODERN MLOPS'))
+        doc.drawString(margin,H-28,'AGENTRT     /     ' + ('ORAL EXAM' if small else 'AI IN PRODUCTION & MODERN MLOPS'))
         doc.drawRightString(W-margin,H-28,f'{page:02d}   /   {len(pages):02d}')
         doc.saveState()
         doc.translate(margin+(1-ratio)*width/2,start)

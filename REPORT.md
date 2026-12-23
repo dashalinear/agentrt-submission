@@ -1,123 +1,123 @@
 # AgentRT
 
-## Как агент продолжает работу после сбоя
+## How an agent resumes after a crash
 
-Задача агента — собрать документы, написать черновик, выбрать следующее действие, дождаться согласования при необходимости и зарегистрировать отчёт. Модель или правила предлагают действие. Код ограничивает число шагов, попыток, обращений к инструментам, доработок и учтённых токенов.
+The agent collects documents, drafts a report, chooses the next action, waits for approval when required and registers the publication. A model or a set of rules proposes the action. The runtime limits steps, attempts, tool calls, revisions and recorded token use.
 
-**Результат.** После аварийного завершения воркера агент продолжает работу по сохранённому шагу. При потере ACK приёмник вернул прежнюю публикацию. Распределение времени между пользователями изменилось при DRR. Наибольшая задержка выросла у отправителя основной нагрузки.
+**Findings.** After a worker crash, a replacement worker resumed from the saved step. When an acknowledgement (ACK) was lost, the receiver returned the existing publication on retry. Deficit round robin (DRR) changed how tenants shared execution time. Both light tenants saw shorter tail waits, while the largest wait increased for the heavy tenant.
 
-### Что и где проверено
+### Experiment coverage
 
-| Раздел | Объём | Проверка |
+| Experiment | Sample | Scope |
 | --- | --- | --- |
-| Recovery | 70 запусков | Контроль и четыре вида сбоев, локальный приёмник |
-| Lifecycle | 300 гонок | E1–E7, журнал переходов, фактическое состояние при отмене |
-| Scheduling | 15 запусков | 6145 успехов в 18 отдельных группах |
-| Approval | 5 запусков | Отдельная нагрузка с ожиданием ответа |
-| Автотесты | 51 проверка | Автономная часть набора. Полный pytest здесь недоступен |
+| Recovery | 70 runs | Baseline and four failure types with a local receiver |
+| Lifecycle | 300 races | E1–E7, transition log and actual state at cancellation |
+| Scheduling | 15 runs | 6145 successful jobs across 18 groups |
+| Approval | 5 runs | Separate workload with approval delays |
+| Offline tests | 51 checks | Offline subset only. Full pytest was unavailable here. |
 
-### Стенд и область применимости
+### Environment and scope
 
-Основные измерения в `results/verified/` используют симуляторы. Система macOS-26.3-arm64-arm-64bit, 8 логических CPU, 8.0 ГБ RAM, Python 3.12.16, SQLite 3.55.0. Во время части опытов на машине выполнялись другие проверки. Время зависит от ОС и конкуренции за ресурсы. Сравнение использует одинаковый вход и одинаковые вычислительные лимиты FIFO и DRR.
+The primary measurements in `results/verified/` use simulators on macOS-26.3-arm64-arm-64bit with 8 logical CPUs, 8.0 GB RAM, Python 3.12.16 and SQLite 3.55.0. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Реальные LLM выделены в разделе 4. Архив Windows и Linux относится к предыдущей реализации. Целевой Python 3.13.7 закреплён в .python-version, Dockerfile и CI. Автономный запуск на другом интерпретаторе не подтверждает полную установку или HTTP-путь. Проверки в GitHub Actions для этой версии ещё не подтверждены.
+Section 4 covers real models separately. The Windows and Linux archives predate the runtime changes. `.python-version`, the Dockerfile and CI pin Python 3.13.7. The offline run on a different interpreter leaves the full installation and HTTP path unverified. GitHub Actions results for this revision remain unconfirmed.
 
-> Все численные таблицы создаёт `python -m experiments.make_report`. Репликация и проверка данных описаны в разделе 6. Для отдельной сверки доступны `docs/audit/` и `ACCEPTANCE_AUDIT.md`.
+> `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks.
 
 <!-- page -->
 
-## 1. Восстановление после сбоя
+## 1. Recovery after a crash
 
-В каждом варианте использованы seeds 1000–1009. Длительность job включает простой. Δ сравнивает медиану с контролем. Последние столбцы дают медиану до первого возобновлённого шага от готовности нового worker и от запуска процесса. Прочерк означает отсутствие рестарта.
+Each scenario uses seeds 1000–1009. Job duration includes downtime. Δ is the difference from the baseline median. Ready and Spawn give the median time to the first resumed step, measured from worker readiness and process launch, respectively. A dash means the worker did not restart.
 
-| Сценарий | N | Итог | p50, с | min–max, с | Δ p50, с | ready, с | spawn, с |
+| Scenario | N | Outcome | p50, s | min–max, s | Δ p50, s | Ready, s | Spawn, s |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Контроль | 10 | SUCCEEDED | 2.724 | 2.720–2.735 | 0.000 | – | – |
-| S1 • между шагами | 10 | SUCCEEDED | 3.041 | 3.019–3.075 | 0.317 | 0.000 | 0.102 |
-| S2a • LLM, новое имя | 10 | SUCCEEDED | 5.131 | 5.125–5.168 | 2.407 | 2.007 | 2.102 |
-| S2b • LLM, то же имя | 10 | SUCCEEDED | 5.156 | 4.989–5.189 | 2.432 | 2.006 | 2.117 |
-| S3a • после записи | 10 | SUCCEEDED | 4.772 | 4.725–4.787 | 2.048 | 1.809 | 1.919 |
-| S3b • потеря ACK | 10 | SUCCEEDED | 3.289 | 3.112–3.334 | 0.565 | – | – |
-| S4 • сбои подряд | 10 | FAILED | 7.335 | 6.476–7.624 | 4.611 | – | – |
+| Baseline | 10 | SUCCEEDED | 2.724 | 2.720–2.735 | 0.000 | – | – |
+| S1 • Between steps | 10 | SUCCEEDED | 3.041 | 3.019–3.075 | 0.317 | 0.000 | 0.102 |
+| S2a • LLM, new name | 10 | SUCCEEDED | 5.131 | 5.125–5.168 | 2.407 | 2.007 | 2.102 |
+| S2b • LLM, same name | 10 | SUCCEEDED | 5.156 | 4.989–5.189 | 2.432 | 2.006 | 2.117 |
+| S3a • After publish | 10 | SUCCEEDED | 4.772 | 4.725–4.787 | 2.048 | 1.809 | 1.919 |
+| S3b • Lost ACK | 10 | SUCCEEDED | 3.289 | 3.112–3.334 | 0.565 | – | – |
+| S4 • Retry limit | 10 | FAILED | 7.335 | 6.476–7.624 | 4.611 | – | – |
 
-![Время до финала по семи вариантам](charts/recovery.png)
+![Time to a terminal state in all seven scenarios](charts/recovery.png)
 
-S1 прерывает процесс после записи extract. Измеренное значение 0,000 с округлено до миллисекунд. Число повторных исполнений шагов с готовым checkpoint во всех сериях равно 0. В S2a и S2b lease равен 2.0 с. Совпадение имени не даёт права забрать активный шаг.
+In S1 the worker stops after saving the `extract` result. The ready-to-resume time rounds to 0.000 s at millisecond precision. Across all scenarios, workers repeated 0 steps that already had a checkpoint. In S2a and S2b the lease lasts 2.0 s. Reusing the worker name gives the new process no right to take over an active step.
 
-> Источники — `results/verified/recovery_runs.csv`, `recovery_meta.json` и `experiments/exp_recovery.py`. Малые N характеризуют этот стенд, устойчивый хвост по ним оценить нельзя.
+> See `results/verified/recovery_runs.csv`, `recovery_meta.json` and `experiments/exp_recovery.py`. These small samples describe this machine and give limited information about rare delays.
 
 <!-- page -->
 
-## 1.1. Что повторяется после потери ACK
+## 1.1. What repeats after a lost ACK?
 
-Здесь суммируются попытки по каждой серии. Знак «?» обозначает вызовы с неизвестным исходом. POST обозначает входы в обработчик тестовой публикации, включая локальный транспорт. Записи и дубли относятся к логическим публикациям.
+Each row totals all runs of one scenario. The question mark counts calls with unknown outcomes. POST counts requests that reached the test publisher, including local calls. Records and duplicates count logical publications.
 
-| Сценарий | LLM | tool | повт. LLM | повт. tool | ? | POST | записей | дублей |
+| Scenario | LLM | Tool | LLM retries | Tool retries | ? | POST | Records | Duplicates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Контроль | 20 | 10 | 0 | 0 | 0 | 10 | 10 | 0 |
-| S1 • между шагами | 20 | 10 | 0 | 0 | 0 | 10 | 10 | 0 |
-| S2a • LLM, новое имя | 30 | 10 | 10 | 0 | 10 | 10 | 10 | 0 |
-| S2b • LLM, то же имя | 30 | 10 | 10 | 0 | 10 | 10 | 10 | 0 |
-| S3a • после записи | 20 | 10 | 0 | 0 | 0 | 20 | 10 | 0 |
-| S3b • потеря ACK | 20 | 10 | 0 | 0 | 0 | 20 | 10 | 0 |
-| S4 • сбои подряд | 40 | 10 | 30 | 0 | 0 | 0 | 0 | 0 |
+| Baseline | 20 | 10 | 0 | 0 | 0 | 10 | 10 | 0 |
+| S1 • Between steps | 20 | 10 | 0 | 0 | 0 | 10 | 10 | 0 |
+| S2a • LLM, new name | 30 | 10 | 10 | 0 | 10 | 10 | 10 | 0 |
+| S2b • LLM, same name | 30 | 10 | 10 | 0 | 10 | 10 | 10 | 0 |
+| S3a • After publish | 20 | 10 | 0 | 0 | 0 | 20 | 10 | 0 |
+| S3b • Lost ACK | 20 | 10 | 0 | 0 | 0 | 20 | 10 | 0 |
+| S4 • Retry limit | 40 | 10 | 30 | 0 | 0 | 0 | 0 | 0 |
 
-### Два способа потерять подтверждение
+### Two ways to lose an acknowledgement
 
-В S3a воркер аварийно завершается после ответа приёмника и до checkpoint. В S3b тест вводит ошибку после приёма данных. При повторе получатель сверяет ключ публикации и хеш содержимого. Одинаковое тело получает прежний ID. Конфликтующее содержимое отклоняется. Граница гарантии проходит через хранилище ключей этого приёмника. У другого сервиса может не быть такого контракта.
+In S3a the worker crashes after the receiver replies but before the worker saves its checkpoint. In S3b the test injects an error after the receiver accepts the data. On retry the receiver compares the publication key and the body hash. It returns the existing ID if the body matches and rejects conflicting content. This guarantee depends on the receiver retaining its keys. Other services may offer different guarantees.
 
-### Неопределённый исход и стоимость
+### Unknown outcomes and estimated costs
 
-В S2a зафиксировано 10 незакрытых вызовов и 10 повторов. В S2b соответствующие числа равны 10 и 10. Для каждой серии учтено 0 дополнительных подтверждённых токенов. Это не исключает удалённой работы после потери соединения.
+S2a recorded 10 calls without a known outcome and 10 repeats. S2b recorded 10 and 10, respectively. Each series recorded 0 confirmed extra tokens. A remote server may continue processing after the connection drops.
 
-Сценарная оценка для S2a составляет 2994 токена и 0.0013491 USD, для S2b — 2994 и 0.0013491 USD. В ней использованы оценка длины запроса и 200 токенов ответа на прерывание. Исторический суффикс upper не означает строгий предел. Цены учебные, фактического счёта нет.
+The cost estimate for S2a is 2994 tokens and USD 0.0013491. For S2b it is 2994 tokens and USD 0.0013491. The calculation uses an estimated prompt length and 200 output tokens per interrupted call. The legacy `upper` suffix implies no strict bound. Prices are illustrative and no bill was available.
 
-### Когда повтор прекращается
+### When retries stop
 
-S4 даёт 40 временных ошибок на 10 задач. Медианы трёх пауз в секундах составили 0.398 / 0.875 / 1.452. После исчерпания попыток job переходит в FAILED с причиной. Постоянная ошибка завершает шаг сразу. Данные не доказывают, что внешний провайдер соблюдает наш локальный лимит токенов.
+S4 recorded 40 transient failures across 10 jobs. Median pauses between attempts were 0.398 / 0.875 / 1.452 seconds. Once attempts run out, the job enters FAILED with a reason. A permanent failure ends the step immediately. The experiment cannot establish whether an external provider respects the local token budget.
 
-> `recovery_calls.jsonl`, `recovery_step_runs.jsonl`, `recovery_runs.csv` в `results/verified/`. Расчёт — `experiments/exp_recovery.py`. Получатель — `src/agentrt/publisher.py`. Проверки — `tests/test_retry.py` и `tests/test_recovery.py`.
+> See `recovery_calls.jsonl`, `recovery_step_runs.jsonl` and `recovery_runs.csv` in `results/verified/`. See also `experiments/exp_recovery.py`, `src/agentrt/publisher.py`, `tests/test_retry.py` and `tests/test_recovery.py`.
 
 <!-- page -->
 
-## 2. События, гонки и отмена
+## 2. Events, races and cancellation
 
-| Серия | Наблюдений | Что произошло |
+| Scenario | Observations | Outcome |
 | --- | --- | --- |
-| E1 • вовремя | 100 | 100 успешных задач |
-| E2 • без ответа | 40 | 40 таймаутов |
-| E3 • дубли | 250 | 50 применений, 200 дублей, 50 публикаций |
-| E4 • позднее | 40 | 40 проигнорировано, 0 смен версий |
-| E5 • гонка | 300 | 189 успехов, 59 отмен, 52 таймаута |
-| E6 • рестарт | 15 | 15 сохранили deadline и approval_id |
-| E7 • остановка | 45 | Группировка по фактическому состоянию при cancel |
+| E1 • On time | 100 | 100 jobs succeeded |
+| E2 • No response | 40 | 40 jobs timed out |
+| E3 • Duplicates | 250 | 50 applied, 200 duplicates, 50 publications |
+| E4 • Late event | 40 | 40 ignored, 0 version changes |
+| E5 • Race | 300 | 189 succeeded, 59 cancelled, 52 timed out |
+| E6 • Restart | 15 | 15 retained the deadline and approval_id |
+| E7 • Stop | 45 | Grouped by actual state at cancellation |
 
-### Границы измерений, мс
+### Latency in milliseconds
 
-| Отсчёт | p50 | p95 (N) | min–max |
+| Measurement | p50 | p95 (N) | min–max |
 | --- | --- | --- | --- |
-| E1 • переход | 0.035 | 1.312 (100) | 0.015–19.748 |
-| E1 • возврат после commit | 0.165 | 2.602 (100) | 0.085–19.839 |
-| E1 • старт следующего шага | 1.706 | 3.943 (100) | 0.261–20.977 |
-| E7 • отмена из QUEUED | 0.000 | 0.000 (14) | 0.000–0.000 |
-| E7 • отмена из RUNNING | 47.545 | 94.945 (16) | 14.330–95.020 |
-| E7 • отмена из WAITING_EVENT | 0.000 | 0.000 (15) | 0.000–0.000 |
+| E1 • Transition | 0.035 | 1.312 (100) | 0.015–19.748 |
+| E1 • Return after commit | 0.165 | 2.602 (100) | 0.085–19.839 |
+| E1 • Next step starts | 1.706 | 3.943 (100) | 0.261–20.977 |
+| E7 • Cancel from QUEUED | 0.000 | 0.000 (14) | 0.000–0.000 |
+| E7 • Cancel from RUNNING | 47.545 | 94.945 (16) | 14.330–95.020 |
+| E7 • Cancel from WAITING_EVENT | 0.000 | 0.000 (15) | 0.000–0.000 |
 
-E1 измеряет локальное время от входа в Store до отметки перехода внутри транзакции. Отдельно измерен возврат после commit. Поле committed_at в receipts записывается внутри транзакции. В E7 отсчёт идёт от jobs.finished_at до окончания последней попытки. При отсутствии активного шага он равен нулю по определению. Один плановый queued попал в RUNNING. Хвост E7 ориентировочный.
+E1 starts when the event enters Store. It times the transition inside the transaction, return after commit and the start of the next step separately. Store writes the receipt's `committed_at` inside the transaction. E7 measures time from `jobs.finished_at` to the end of the last attempt. With no active step the delay is zero by definition. One planned QUEUED case reached RUNNING. The E7 tail estimate is tentative.
 
-E5 использует seed 7 и планирует cancel в T + U(−50, +50) мс. Фактическое время отправки может отличаться. Отозвано публикаций — 20, оставшихся без успешной задачи — 0. При повторе проверяем инварианты. Планировщик ОС меняет доли исходов.
+E5 uses seed 7 and schedules cancellation at T + U(−50, +50) ms. Actual dispatch times can vary. The receiver retracted 20 publications. There were 0 publications left without a successful job. Reruns check invariants because OS scheduling affects the outcome mix.
 
-В E6 проверены приход события во время простоя, истечение срока и продолжение ожидания. Всего проверено 7313 переходов E1–E7, включая создание. Недопустимых — 0, изменений терминального состояния — 0. Для E6 по 5 повторов на вариант, оценка надёжности ограничена.
+E6 covers events during downtime, deadline expiry and continued waiting. We checked 7313 transitions across E1–E7, including job creation. The log shows 0 invalid transitions and 0 changes from terminal states. E6 has only 5 runs per variant, which limits reliability estimates.
 
-> `results/verified/events_e*.csv`, `events_summary.json` и `events_transitions.jsonl`. Проверки — `experiments/ci_check.py`, `tests/test_events.py`, `tests/test_races.py`, `tests/test_timers_and_slots.py`.
+> See `results/verified/events_e*.csv`, `events_summary.json`, `events_transitions.jsonl`, `experiments/ci_check.py`, `tests/test_events.py`, `tests/test_races.py` and `tests/test_timers_and_slots.py`.
 
 <!-- page -->
 
-## 3. Ожидание успешных задач
+## 3. Queueing time for successful jobs
 
-Пять парных потоков, seeds 11, 12, 13, 14, 15. По 2994 входов на политику. Каждый SUCCEEDED даёт ровно одно наблюдение wait_total_v, сумму ожиданий готовых шагов. Время в виртуальных секундах, 1 с соответствует 0.1 с стенда. Последняя колонка отдельно показывает прежний способ отбора с просроченными задачами. Отказ на входе никогда не получает фиктивный ноль.
+Each policy received 2994 arrivals across five paired traces with seeds 11, 12, 13, 14, 15. Each SUCCEEDED job contributes one `wait_total_v`, the sum of its waits for ready steps. One virtual second equals 0.1 real seconds. The final column retains the earlier definition, which includes expired jobs. Rejected arrivals receive no synthetic zero.
 
-| Политика и группа | p50 | p95 (N) | max | 95% интервал | p95 всех принятых (N) |
+| Policy and group | p50 | p95 (N) | Max | 95% interval | Admitted p95 (N) |
 | --- | --- | --- | --- | --- | --- |
 | FIFO • heavy short | 0.46 | 53.92 (730) | 58.71 | 53.39–55.06 | 59.15 (1185) |
 | FIFO • heavy long | 64.25 | 107.15 (533) | 111.06 | 96.93–109.04 | 107.15 (533) |
@@ -138,17 +138,17 @@ E5 использует seed 7 и планирует cancel в T + U(−50, +50)
 | ISO • light2 short | 0.03 | 0.79 (332) | 4.82 | 0.64–1.26 | 0.79 (332) |
 | ISO • light2 long | 0.06 | 2.45 (147) | 4.27 | 1.03–3.70 | 2.45 (147) |
 
-Квантиль вычисляется линейной интерполяцией в упорядоченном ряду на позиции (N−1)q с нулевой индексацией. N проверен по уникальным успехам. Для интервальной оценки p95 перебраны все 3125 выборок с возвращением целых seeds. В таблице показаны процентили 2,5 и 97,5%. Внутри потока задачи зависимы. Пять блоков дают только ориентир.
+We interpolate linearly at zero-based position (N−1)q in the sorted sample. N matches the number of unique successful jobs. The p95 interval spans the 2.5th to 97.5th percentiles of all 3,125 resamples of whole seeds with replacement. Jobs within each trace are dependent. With only five blocks, the interval is exploratory.
 
-> `results/tables/current/groups.csv`, `ecdf.csv`. Исходные данные — `results/verified/load_jobs.csv`. Код — `experiments/part3_audit.py`. Независимая сверка — `tests/test_analysis.py`.
+> See `results/tables/current/groups.csv`, `ecdf.csv` and `results/verified/load_jobs.csv`. The calculation is in `experiments/part3_audit.py`. `scripts/check_report.py` checks current results independently. `tests/test_analysis.py` checks the historical sample.
 
 <!-- page -->
 
-## 3.1. Насколько результат зависит от seed
+## 3.1. How much does the seed matter?
 
-Каждая ячейка даёт p95 (N) успешных job в виртуальных секундах. Сопоставлять режимы нужно внутри столбца. Частоты, классы, приоритеты, время входа и ключ симулятора воспроизводятся по seed. Порядок запуска политик фиксирован. Планирование ОС и конкуренция за диск остаются источниками шума.
+Each cell shows p95 (N) for successful jobs in virtual seconds. Compare policies within a column. The seed fixes arrival rates, job classes, priorities, arrival times and the simulator key. Policies run in a fixed order. OS scheduling and disk contention still affect the measurements.
 
-| Политика и группа | 11 | 12 | 13 | 14 | 15 |
+| Policy and group | 11 | 12 | 13 | 14 | 15 |
 | --- | --- | --- | --- | --- | --- |
 | FIFO • heavy short | 53.48 (129) | 55.62 (171) | 50.22 (133) | 54.37 (149) | 53.43 (148) |
 | FIFO • heavy long | 109.86 (112) | 89.86 (108) | 103.47 (115) | 107.32 (102) | 92.43 (96) |
@@ -169,17 +169,17 @@ E5 использует seed 7 и планирует cancel в T + U(−50, +50)
 | ISO • light2 short | 1.31 (75) | 1.04 (66) | 0.53 (77) | 1.30 (54) | 0.75 (60) |
 | ISO • light2 long | 3.65 (25) | 0.86 (29) | 0.52 (24) | 3.41 (38) | 1.97 (31) |
 
-В одном прогоне группы содержат от 17 до 171 успешных job. При N около 20 крайняя двадцатая доля выборки представлена примерно одним наблюдением. Поэтому хвост особенно нестабилен для long у лёгких пользователей. Даже объединение пяти потоков не гарантирует точную оценку редкого события.
+A group contains 17 to 171 successful jobs per run. At N near 20, about one observation falls in the top 5%. Long jobs from light tenants therefore have especially unstable tail estimates. Even pooling all five traces cannot guarantee an accurate estimate of a rare event.
 
-> `results/tables/current/by_seed.csv` содержит также p50, max и потери. `runs.csv` сверяет фактические поступления и лимиты. В `charts/part3.html` доступны эмпирические распределения и временные ряды для каждого сочетания.
+> `results/tables/current/by_seed.csv` also reports p50, maxima and losses. `runs.csv` checks arrivals and limits. `charts/part3.html` shows empirical distributions and time series for each combination.
 
 <!-- page -->
 
-## 3.2. Как распределены работа и потери
+## 3.2. Work, rejections and expirations
 
-Age — максимальный возраст job от создания до последнего выхода из очереди, включая уже выполненные шаги. Для истёкшей в очереди job берётся фактический момент завершения. Q — максимум длины очереди по снимкам. A — максимум пересечений интервалов попыток. Их пики могут приходиться на разное время.
+Age is the maximum time from job creation to its last queue exit, including completed steps. For a job that expires in the queue, we use its actual finish time. Q is the highest sampled queue length. A is the maximum number of overlapping attempts. These peaks may occur at different times.
 
-| Политика и группа | Успех | Отказ | Истёк | age, с | job в с | Q | A | P2, % | Все, % |
+| Policy and group | Success | Rejected | Expired | Age, s | Jobs per s | Q | A | P2, % | All, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FIFO • heavy short | 730 | 206 | 455 | 60.22 | 0.301 | 89 | 5 | 20.13 | 12.53 |
 | FIFO • heavy long | 533 | 97 | 0 | 120.24 | 0.220 | 55 | 6 | 65.48 | 53.48 |
@@ -200,139 +200,139 @@ Age — максимальный возраст job от создания до �
 | ISO • light2 short | 332 | 0 | 0 | 5.77 | 0.137 | 3 | 3 | 3.27 | 4.00 |
 | ISO • light2 long | 147 | 0 | 0 | 13.28 | 0.061 | 2 | 3 | 17.33 | 15.73 |
 
-Job в с — число успехов, делённое на сумму длительностей пяти прогонов в виртуальных секундах. Последние столбцы дают доли времени шагов с outcome=ok во время всплеска и за весь опыт. Шаг учитывается даже при последующем истечении job. Окно всплеска обрезает длительность с двух сторон.
+Throughput equals successful jobs divided by the combined duration of five runs in virtual seconds. The final columns give each group's share of step time with `outcome=ok` during the burst (P2) and the entire experiment (All). This includes steps of jobs that later expired. The burst calculation clips intervals at both boundaries.
 
-> `results/tables/current/groups.csv` и `timeseries.csv`, `results/verified/load_step_runs.csv`, `load_rejections.csv`, `load_timeseries.csv`. Возраст готового шага от ready_at сбрасывается и не равен возрасту задачи.
+> See `results/tables/current/groups.csv`, `timeseries.csv`, `results/verified/load_step_runs.csv`, `load_rejections.csv` and `load_timeseries.csv`. The step age resets at `ready_at`, while job age continues to increase.
 
 <!-- page -->
 
-## 3.3. Перегрузка и восстановление
+## 3.3. Overload and recovery
 
-Пуассоновский поток в jobs за виртуальную секунду. Для heavy интенсивность 0,5 в [0,150), 3 в [150,240), 0,3 в [240,480). Для каждого light неизменно 0,2. Вероятности long и повышенного приоритета равны 30% и 10%. Номинальная работа short и long равна 1 и 9,5 с, deadlines — 60 и 200 с. Ресурс общий — 6 слотов и 150 принятых задач. ISO дополнительно ограничивает tenant тремя слотами и 100 задачами.
+Arrivals follow a Poisson process. The heavy tenant sends 0.5 jobs per virtual second in [0,150), 3 in [150,240) and 0.3 in [240,480). Each light tenant sends 0.2 throughout. Each arrival has a 30% chance of being long and a 10% chance of having high priority. Short and long jobs require a nominal 1 and 9.5 s of work, with deadlines of 60 and 200 s. Each policy allows 6 slots and 150 admitted jobs at a time. ISO (DRR with isolation) also limits each tenant to 3 slots and 100 jobs.
 
-| Режим | Вход | Принято | Успех | Отказ | Истёк | job в с | max wait, с | age, с |
+| Policy | Offered | Admitted | Success | Rejected | Expired | Jobs per s | Max wait, s | Age, s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FIFO | 2994 | 2640 | 2108 | 354 | 532 | 0.870 | 111.06 | 120.24 |
 | DRR | 2994 | 2766 | 2135 | 228 | 631 | 0.882 | 152.58 | 161.71 |
 | ISO | 2994 | 2489 | 1902 | 505 | 587 | 0.785 | 190.11 | 200.04 |
 
-![Очередь и занятые слоты, seed 11](charts/queue_and_active.png)
+![Queue length and active slots for seed 11](charts/queue_and_active.png)
 
-| Режим | heavy, % | light1, % | light2, % | Слоты P2, % | Пропало, % | P2 job в с |
+| Policy | heavy, % | light1, % | light2, % | P2 slots, % | Expired, % | P2 jobs per s |
 | --- | --- | --- | --- | --- | --- | --- |
 | FIFO | 85.61 | 5.92 | 8.47 | 98.94 | 5.14 | 0.789 |
 | DRR | 76.82 | 9.89 | 13.29 | 98.85 | 4.95 | 0.904 |
 | ISO | 64.19 | 15.21 | 20.60 | 76.16 | 6.48 | 0.664 |
 
-Слоты P2 учитывают все попытки в период всплеска. «Пропало» — доля за весь опыт, потраченная на задачи, у которых истёк срок. При общей очереди DRR отклонил 20 заявок light1 и 19 light2. У ISO эти числа равны 0 и 0. Свободные слоты при очереди одного tenant возможны из-за квоты.
+The tenant columns show shares of successful step time in the burst. P2 slot utilization counts all attempts. The Expired column gives the share of occupied slot time spent on expired jobs over the full run. DRR rejected 20 arrivals from light1 and 19 from light2. ISO rejected 0 and 0, respectively. The tenant cap can leave slots idle when only one tenant has queued jobs.
 
-> `experiments/exp_load.py`, `results/tables/current/policies.csv`. Снимки не доказывают мгновенный максимум. Проверены интервалы всех попыток в `runs.csv`.
-
-<!-- page -->
-
-## 3.4. Кому помогает DRR
-
-![Хвост ожидания в каждой группе](charts/waits.png)
-
-У обоих light хвост стал короче в обоих классах. При этом медиана short выросла у обоих, а медиана long выросла у light1 и снизилась у light2. Среди heavy long и медиана, и хвост выросли. Максимальное ожидание по всем успехам выросло с 111.06 до 152.58 с. DRR выполнил на 27 задач больше, но просрочил на 99 больше. По пяти потокам нельзя обещать постоянный выигрыш в throughput.
-
-### Как отбор по успеху меняет вывод
-
-У heavy short общий p95 снизился с 53.92 (N=730) до 53.53 (N=629) с. Интервал разности [-5.25, 1.49] включает ноль. Если оставить одинаковые успешные поступления, p95 растёт с 29.35 (N=585) до 53.62 (N=585) с. Обе оценки условные. Для отклонённых job потенциальное ожидание неизвестно.
-
-Во всплеске DRR у heavy short с приоритетами 0 и 1 истекло 574 из 702 и 6 из 72 соответственно. FIFO игнорирует приоритет. DRR меняет сразу два правила отбора. ISO дополнительно меняет две квоты и снижает throughput. Эти данные не разделяют эффекты каждой настройки.
-
-> `results/tables/current/matched.csv` и `by_priority.csv`. Сопоставление по seed, времени прихода, tenant, классу, приоритету и фазе с проверкой уникальности.
+> See `experiments/exp_load.py` and `results/tables/current/policies.csv`. Samples can miss instantaneous peaks. `runs.csv` checks all attempt intervals.
 
 <!-- page -->
 
-## 3.5. Ожидание согласования под нагрузкой
+## 3.4. Who benefits from DRR?
 
-Отдельный прогон DRR повторяет те же seeds, вероятность запроса approval — 50%, плановая задержка — 20 виртуальных секунд. В WAITING_EVENT вошли 1158 задач. Максимум одновременно ожидавших по снимкам — 29. Пик принятых задач с ожиданием — 150 при лимите 150.
+![Wait times at p95 with sample size by tenant and class](charts/waits.png)
 
-| Режим | Вход | Принято | Успех | Отказ | Истёк | job в с | max wait, с | age, с |
+Both light tenants saw shorter tails for both classes under DRR. Median waits for short jobs rose for both. For long jobs the median rose for light1 and fell for light2. For heavy long jobs both the median and the tail rose. The maximum wait across all successful jobs rose from 111.06 to 152.58 s. DRR completed 27 more jobs and let 99 more expire. Five traces cannot establish a lasting throughput gain.
+
+### How selection affects the result
+
+For heavy short jobs, pooled p95 fell from 53.92 (N=730) to 53.53 (N=629) s. The interval for the difference [-5.25, 1.49] includes zero. For arrivals that succeeded under both policies, p95 rose from 29.35 (N=585) to 53.62 (N=585) s. Both estimates depend on which jobs succeeded. Potential waits for rejected jobs are unknown.
+
+During the burst, DRR recorded 574 expirations among 702 heavy short jobs at priority 0 and 6 among 72 at priority 1. FIFO ignores priority. DRR changes tenant selection and the order within a tenant. ISO changes two quotas as well and lowers throughput. These data cannot isolate the effect of each setting.
+
+> See `results/tables/current/matched.csv` and `by_priority.csv`. Matching uses seed, arrival time, tenant, class, priority and phase, with a uniqueness check.
+
+<!-- page -->
+
+## 3.5. Waiting for approval under load
+
+A separate DRR experiment reused the same seeds with an approval probability of 50% and a scheduled delay of 20 virtual seconds. In total, 1158 jobs entered WAITING_EVENT. At most 29 were waiting at any sample. Peak sampled admissions, including waiting jobs, reached 150 against a limit of 150.
+
+| Policy | Offered | Admitted | Success | Rejected | Expired | Jobs per s | Max wait, s | Age, s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DRR без ожидания | 2994 | 2766 | 2135 | 228 | 631 | 0.882 | 152.58 | 161.71 |
-| DRR с ожиданием | 2994 | 2724 | 2073 | 270 | 651 | 0.823 | 151.13 | 175.67 |
+| DRR without approval | 2994 | 2766 | 2135 | 228 | 631 | 0.882 | 152.58 | 161.71 |
+| DRR with approval | 2994 | 2724 | 2073 | 270 | 651 | 0.823 | 151.13 | 175.67 |
 
-Ожидание сохраняет место в admission, поскольку ответ может вернуть job в очередь сразу. Запись исполняемой попытки закрывается. При единственном слоте следующая job того же tenant может завершиться до approval первой. Тест с одним слотом проверяет причинную связь лучше общего графика загрузки. На нагрузке добавляется работа по обработке ответа и сокращается оставшееся время до deadline.
+A waiting job retains admission capacity because a reply can return it to the queue immediately. The worker closes the active attempt and releases the slot. The single-slot test shows this directly. A second job from the same tenant can finish before the first receives approval. Under load, handling replies adds work, and waiting leaves less time before the deadline.
 
-> `tests/test_timers_and_slots.py`, `tests/test_admission.py`, `results/verified/loadappr_*.csv`. Все шесть групп и их seeds доступны в `results/tables/current_approval/`.
+> See `tests/test_timers_and_slots.py`, `tests/test_admission.py` and `results/verified/loadappr_*.csv`. `results/tables/current_approval/` covers all six groups by seed.
 
-## 4. Реальные модели, архивные наблюдения
+## 4. Archived runs with real models
 
-| Модель | Job | Вызовы | draft | decide | Выбор модели |
+| Model | Jobs | Calls | draft | decide | Model choice |
 | --- | --- | --- | --- | --- | --- |
 | qwen3.5:4b | 3 | 9 | 6 | 3 | 3 × approval |
-| qwen3.8-27b | 3 | 6 | 6 | 0 | нет записи |
+| qwen3.8-27b | 3 | 6 | 6 | 0 | No record |
 
-Обе выборки получены до изменения runtime. В первой модель всегда выбрала request_approval. Во второй журнал подтверждает только вызовы draft. Наличие этапа decide в списке шагов само по себе не доказывает вызов модели. Ветка call_tool проверена тестами и правилами. Расширить выборку без доступной модели не удалось.
+Both samples predate the runtime changes. The first model always chose `request_approval`. The second log confirms only `draft` calls. A `decide` step alone does not establish that the model ran. Tests and rules cover the `call_tool` branch. No model was available to expand the sample.
 
-Отдельные файлы recovery_runs_real.csv описывают другие сценарии с авариями. Их нельзя прибавлять к этим двум демонстрациям. Отсутствие зафиксированного ответа не позволяет вывести число оплаченных токенов. Гарантии симулятора о задержке не распространяются на HTTP.
+The `recovery_runs_real.csv` files cover separate crash scenarios and are excluded from these totals. Missing responses prevent an accurate count of billed tokens. Simulated latency guarantees do not extend to HTTP.
 
-> Для каждой модели независимо сопоставлены `summary.json` и `calls.jsonl` в `results/real_llm/` и `results/real_llm_server/`. Тесты выбора — `tests/test_decide.py`.
-
-<!-- page -->
-
-## 5. Шесть вопросов задания
-
-### Q1. Где сохраняется состояние job?
-
-Файловая SQLite в режиме WAL хранит jobs, версию, следующий шаг, сроки, лимиты и lease. Результаты закрепляются в step_results по job_id и step_key. В step_runs остаётся история попыток. Переход, checkpoint и соответствующие служебные записи фиксируются одной транзакцией BEGIN IMMEDIATE. Следующий worker читает сохранённое продолжение. При истечении lease reaper закрывает зависшую попытку и применяет политику повторов.
-
-> `src/agentrt/db.py`, `store.py` — claim_next, complete_step и reap_expired. Проверка — `tests/test_recovery.py`.
-
-### Q2. Что произойдёт при падении между обновлением и отправкой события?
-
-Следующий шаг доступен из самой БД. Для уведомлений и компенсаций запись outbox создаётся вместе с переходом. До commit изменения откатятся. После commit запись доступна relay даже после перезапуска. Relay резервирует попытку перед отправкой. При потере ACK отправка может повториться. Получатель хранит message_id, устаревший delivery_id не подтверждает новую попытку. После восьми неудачных попыток по умолчанию запись доступна в DLQ для разбора и явного повтора.
-
-Входящий event_id уникален для всей БД. Inbox, переход и квитанция обработки записываются атомарно. Повторный event_id оставляет квитанцию duplicate. Неподходящее состояние и устаревший approval_id дают явный результат. Для исправленного события нужен новый ID.
-
-> `src/agentrt/store.py` — _cas, submit_event, claim_outbox. `src/agentrt/worker.py` — _outbox_loop. Проверки — `tests/test_relay.py` и `tests/test_events.py`.
-
-### Q3. Какие операции можно повторять?
-
-Повтор create с тем же ключом в том же tenant возвращает прежнюю job. Расчёт без checkpoint и LLM или tool вызов могут повторяться. Попытки ограничены, задержка растёт с jitter. Fencing проверяет действующий lease и идентичность попытки перед записью. Уже отправленный сетевой запрос это не останавливает.
-
-Публикация идёт отдельным шагом с ключом job_id:publish. Дедупликация находится у получателя. В тесте один логический эффект наблюдается после двух физических попыток. Обобщать это на произвольный API или весь workflow нельзя.
-
-> `src/agentrt/agent.py`, `publisher.py`, `tests/test_idempotency.py` и `tests/test_ownership.py`.
+> We checked `summary.json` against `calls.jsonl` separately in `results/real_llm/` and `results/real_llm_server/`. See also `tests/test_decide.py`.
 
 <!-- page -->
 
-## 5.1. Конфликты и границы гарантий
+## 5. Six assignment questions
 
-### Q4. Как разрешаются гонки cancel, deadline и completion?
+### Q1. Where is job state stored?
 
-SQLite сериализует записи. Переход сравнивает версию и проверяет, что job ещё активна. Первый зафиксированный терминальный переход окончателен. Допустимое approval, успешное завершение, ошибка и обработка потерянного lease проверяют deadline внутри транзакции. Cancel может выиграть и после времени deadline, если таймер ещё не зафиксировал TIMED_OUT. Решает порядок транзакций и проверок времени, а не время отправки пакета.
+A file-backed SQLite database in WAL mode stores each job's version, next step, deadline, limits and lease in `jobs`. The `step_results` table keys results by `job_id` and `step_key`. The `step_runs` table keeps the attempt history. A single `BEGIN IMMEDIATE` transaction commits a transition, its checkpoint and related records. The next worker reads the saved continuation. When a lease expires, the reaper closes the abandoned attempt and applies the retry policy.
 
-После cancel нельзя захватить новый шаг. Поздний результат не продвигает job. Уже начатый HTTP-вызов может закончиться. Для начатой публикации сохраняется компенсация. Получатель хранит отметку отзыва даже при приходе DELETE раньше POST. Необратимые операции требуют иного контракта.
+> See `claim_next`, `complete_step` and `reap_expired` in `src/agentrt/store.py`, the schema in `src/agentrt/db.py` and `tests/test_recovery.py`.
 
-> `src/agentrt/store.py` — cancel, _apply_event, complete_step, fail_step. `tests/test_races.py`, `tests/test_relay.py` и E5.
+### Q2. What happens if a failure occurs between a state update and publication of the next event?
 
-### Q5. Как обеспечивается fairness при перегрузке?
+The database stores the next step directly. For notifications and compensation, the runtime writes an outbox entry with the transition. A crash before commit rolls back both. After commit the relay can read the message even after restart. The relay reserves an attempt before sending and may resend after a lost ACK. The receiver stores `message_id`. A stale `delivery_id` cannot acknowledge a new attempt. By default, eight failed attempts send a message to the dead-letter queue (DLQ) for inspection and explicit retry.
 
-FIFO выбирает первый готовый шаг. DRR хранит в БД остаток бюджета каждого tenant и позицию обхода. Квант умножается на вес, стоимость шага оценивается по классу. Внутри tenant к приоритету добавляется время ожидания, делённое на интервал aging. При постоянном спросе и ограниченных приоритетах это сокращает риск вытеснения. Гарантированной верхней границы ожидания нет. Долгий шаг не вытесняется, а короткая job конкурирует повторно на каждой границе.
+Incoming `event_id` values are unique across the database. The runtime atomically records the inbox entry, any transition and the receipt. A repeated ID produces a `duplicate` receipt. The caller also receives an explicit outcome for a wrong state or stale `approval_id`. A corrected event needs a new ID.
 
-Глобальная и персональная квоты ограничивают открытые попытки. Общий предел принятых job включает ожидание события. При переполнении API возвращает 429. Для изоляции на входе нужен также max_queue_per_tenant. Квоты могут оставлять слоты свободными. При длительной перегрузке возможны отказы и истечение срока.
+> See `_cas`, `submit_event` and `claim_outbox` in `src/agentrt/store.py`, `_outbox_loop` in `src/agentrt/worker.py`, `tests/test_relay.py` and `tests/test_events.py`.
 
-> `src/agentrt/scheduler.py`, `store.py` — create_job и claim_next. `tests/test_admission.py`, `tests/test_scheduling.py`, `results/tables/current/`.
+### Q3. Which operations may be repeated, and how do you limit the consequences of retries?
 
-### Q6. Где проходит граница ответственности инфраструктуры?
+Repeating `create` with the same tenant and key returns the existing job. Work without a checkpoint may repeat, including LLM and tool calls. The runtime caps attempts and applies exponential backoff with jitter. Before accepting a write, it checks the lease and the identity of the current attempt. This check cannot stop an in-flight network request.
 
-SQLite обеспечивает атомарность, ограничения уникальности и исполнение заданных приложением триггеров. WAL с synchronous=NORMAL рассчитан на рестарт процесса. При потере питания последние транзакции могут быть потеряны. Писатель один. Внешнего брокера нет. HTTP переносит запрос, Docker запускает процессы и подключает тома. Приложение определяет допустимые переходы, таймеры, владение попыткой, outbox, DLQ и планирование. Дедупликация удалённых эффектов зависит от приёмника.
+Publication is a separate step keyed by `job_id:publish`. The test receiver deduplicates requests. Two physical attempts produced one logical effect in the lost-ACK tests. This result applies only to receivers with that contract. The workflow as a whole offers no exactly-once guarantee.
 
-> `src/agentrt/db.py`, `states.py`, `publisher.py`, `docker-compose.yml`, `tests/test_states.py`. Устная версия — `docs/answers.md`.
+> See `src/agentrt/agent.py`, `src/agentrt/publisher.py`, `tests/test_idempotency.py` and `tests/test_ownership.py`.
 
 <!-- page -->
 
-## 6. Воспроизведение и приёмка
+## 5.1. Races and limits of the guarantees
 
-Из корня репозитория в виртуальном окружении Python 3.13.7 установите `python -m pip install -r requirements.txt -r requirements-report.txt`. Для Bash задайте `export PYTHONPATH=src`, для Windows PowerShell — `$env:PYTHONPATH = "src"`. Запустите `python -m pytest -q`. Автономная проверка — `python scripts/test_offline.py`.
+### Q4. How do you resolve races between cancellation, deadline expiry, and completion?
 
-### Новый набор измерений
+SQLite serializes writes. Each transition checks the job version and verifies that the job is still active. The first committed terminal transition wins. Valid approval, completion, failure and lease-loss handling check the deadline inside the transaction. Cancellation can win even after the deadline if the timer has yet to commit TIMED_OUT. The outcome depends on transaction order and time checks. Packet dispatch time alone cannot determine it.
 
-Используйте свободную папку results/work/recheck. Команды для локального receiver повторяют этот опыт. Для отдельной проверки HTTP поменяйте транспорт на http в другой папке.
+After cancellation, workers cannot claim a new step and late results cannot advance the job. An HTTP call already in progress may finish. If publication started, the runtime records a compensating action. The receiver retains a retraction marker even if DELETE arrives before POST. Irreversible operations require a different contract.
+
+> See `cancel`, `_apply_event`, `complete_step` and `fail_step` in `src/agentrt/store.py`, `tests/test_races.py`, `tests/test_relay.py` and experiment E5.
+
+### Q5. What ensures fairness, and what happens during sustained overload?
+
+FIFO picks the earliest ready eligible step. DRR persists each tenant's credit and the scheduling cursor. A tenant earns a weighted quantum and pays the estimated cost of a step based on its class. Within a tenant, effective priority increases with wait time divided by the aging interval. With sustained demand and bounded priorities, aging reduces the risk of starvation. Wait time has no guaranteed upper bound. Long steps run without preemption and short jobs compete again at every step boundary.
+
+Global and per-tenant quotas cap open attempts. The admission limit includes jobs waiting for events. When capacity runs out, the API returns HTTP 429. Admission isolation also requires `max_queue_per_tenant`. Quotas can leave slots idle. Persistent overload can lead to rejections and missed deadlines.
+
+> See `src/agentrt/scheduler.py`, `create_job` and `claim_next` in `src/agentrt/store.py`, `tests/test_admission.py`, `tests/test_scheduling.py` and `results/tables/current/`.
+
+### Q6. Which guarantees come from your chosen infrastructure, and which do you implement in application code?
+
+SQLite provides atomicity, unique constraints and enforcement of application-defined triggers. WAL with `synchronous=NORMAL` supports process restarts. A power loss can discard recent commits. SQLite allows one writer at a time. There is no external broker. HTTP carries requests and Docker runs processes and mounts volumes. The application defines legal transitions, timers, attempt ownership, outbox delivery, the DLQ and scheduling. The receiver must deduplicate remote effects.
+
+> See `src/agentrt/db.py`, `states.py`, `publisher.py`, `docker-compose.yml` and `tests/test_states.py`. For the oral version see `docs/answers.md`.
+
+<!-- page -->
+
+## 6. Reproduction and acceptance checks
+
+From the repository root in a Python 3.13.7 virtual environment, run `python -m pip install -r requirements.txt -r requirements-report.txt`. Set `export PYTHONPATH=src` in Bash or `$env:PYTHONPATH = "src"` in Windows PowerShell. Run `python -m pytest -q`. The offline subset runs with `python scripts/test_offline.py`.
+
+### Collect new measurements
+
+Use a fresh `results/work/recheck` directory. These commands reproduce the local receiver experiment. To test HTTP separately, use `--publisher http` and a different output directory.
 
 `python -m experiments.exp_recovery --publisher local --reps 10 --out results/work/recheck`
 
@@ -344,17 +344,17 @@ SQLite обеспечивает атомарность, ограничения �
 
 `python -m experiments.ci_check results/work/recheck --reps 10 --race-reps 300 --with-load --approval`
 
-Сумма длительностей нагрузочных запусков — 727.66 и 252.17 реальных секунд для основного и дополнительного опытов. Прогон с одним seed лежит в results/smoke и не входит в итоговые таблицы.
+The main and approval load experiments took 727.66 and 252.17 real seconds, respectively. The single-seed run in `results/smoke` is excluded from the final tables.
 
-### Повторная сборка опубликованных данных
+### Rebuild from the published measurements
 
-`python -m experiments.make_report` сначала проверяет `results/verified/`. Пересчитываются таблицы, графики, интерактивный файл, этот отчёт и памятка. Для сравнения с новым прогоном используйте `python -m experiments.part3_audit --source results/work/recheck --output results/work/comparison`. Сохранённые данные при этом остаются прежними.
+`python -m experiments.make_report` validates `results/verified/` and rebuilds the tables, figures, interactive page, report and one-page guide. Run `python scripts/check_report.py` for an independent check. To compare a new run without replacing the saved data, use `python -m experiments.part3_audit --source results/work/recheck --output results/work/comparison`.
 
-| Критерий | Вес | Доказательство и граница |
+| Criterion | Weight | Evidence and limitations |
 | --- | --- | --- |
-| Recovery | 30 | S1–S4 и tests/test_ownership.py. Транспорт HTTP требует отдельного прогона. |
-| Lifecycle | 25 | E1–E7 и tests/test_relay.py. Физическая отмена внешнего вызова не доказана. |
-| Scheduling | 25 | Парные трассы и измерения слотов. Пять seeds, ускоренный стенд. |
-| Analysis | 20 | Raw, скрипты, 51 автономная проверка. Полная CI-сборка не подтверждена. |
+| Recovery | 30 | S1–S4 and tests/test_ownership.py. HTTP needs a separate run. |
+| Lifecycle | 25 | E1–E7 and tests/test_relay.py. Remote cancellation remains unverified. |
+| Scheduling | 25 | Paired traces and slot measurements on five seeds at accelerated speed. |
+| Analysis | 20 | Raw data, scripts and 51 offline checks. Full CI remains unconfirmed. |
 
-> Вес задаёт преподаватель. Итоговый балл не присваивается. Полная матрица и ограничения — `ACCEPTANCE_AUDIT.md` и `FIXES_AND_LIMITATIONS.md`.
+> The instructor assigns the weights. This report assigns no final grade. See `ACCEPTANCE_AUDIT.md` and `FIXES_AND_LIMITATIONS.md` for full coverage and limitations.

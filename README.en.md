@@ -1,6 +1,6 @@
-# AgentRT · long-running agent tasks and an event-driven harness
+# AgentRT · quick reference
 
-[Русский](README.md) · [Report](REPORT.md) · [PDF](REPORT.pdf) · [Architecture and state diagram](docs/architecture.md) · [Demo guide](demo_script.md) · [Limitations](FIXES_AND_LIMITATIONS.md)
+[Full guide](README.md) · [Report](REPORT.md) · [PDF](REPORT.pdf) · [Architecture and state diagram](docs/architecture.md) · [Demo guide](demo_script.md) · [Limitations](FIXES_AND_LIMITATIONS.md)
 
 An agent retrieves documents, extracts facts, drafts a report and decides whether to fetch more documents, ask for approval or finish. It saves the report and registers a publication with a test service. The harness manages recovery, event delivery and overload. The experiments measure runtime behaviour with a simulator. Real model runs have their own dataset.
 
@@ -87,7 +87,7 @@ Run `python -m agentrt.cli serve --db results/work/manual/state.db --port 8000` 
 }
 ```
 
-To reject, set decision to `reject`. A cancel event uses `type=cancel` and an empty payload. The 202 response includes `outcome`. A repeated event_id is a global duplicate. The inbox records stale approvals, inappropriate states and late events without replaying them later.
+To reject, set `decision` to `reject`. A cancel event uses `type=cancel` and an empty payload. The 202 response includes `outcome`. A repeated `event_id` is a global duplicate. The inbox records stale approvals, inappropriate states and late events without replaying them later.
 
 The first committed terminal transition wins. Valid approval and step completion check the deadline. Cancellation can still win after wall-clock expiry before the timer commits. Approval only queues further work. Cancellation prevents new claims, and late results cannot change the terminal state. An external provider may continue processing after local cancellation. See [race tests](tests/test_races.py) and [ownership tests](tests/test_ownership.py).
 
@@ -119,7 +119,7 @@ python -m experiments.part3_audit
 python -m experiments.make_report
 ```
 
-[Windows data](results/raw), [Linux data](results/raw_linux) and [previous test output](results/pytest_output.txt) predate the fixes. The [offline run](results/verified/offline_tests.txt) covers 51 checks via `python scripts/test_offline.py`. Verify the full pinned pytest suite, Bash demo, Windows PowerShell demo and one-seed load smoke against the relevant SHA in [Actions](https://github.com/dashalinear/agentrt-submission/actions).
+The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16 using `python scripts/test_offline.py`. [Windows data](results/raw), [Linux data](results/raw_linux) and [previous test output](results/pytest_output.txt) predate the fixes. Check the full pinned pytest suite, Bash demo, Windows PowerShell demo and one-seed load smoke against the relevant SHA in [Actions](https://github.com/dashalinear/agentrt-submission/actions).
 
 For an isolated Linux container run, use `bash scripts/run_linux.sh` or `.\scripts\run_linux.ps1`. In a Git checkout, `python scripts/make_submission.py` exports the committed HEAD to `submission.zip`. Uncommitted changes are excluded.
 

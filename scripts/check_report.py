@@ -89,13 +89,13 @@ def tail(values):
 def recovery():
     source = 'results/verified/recovery_runs.csv'
     data = read('recovery_runs.csv')
-    table('Recovery |', 0, [len(data), 'Контроль и четыре вида сбоев, локальный приёмник'], source)
+    table('Recovery |', 0, [len(data), 'Baseline and four failure types with a local receiver'], source)
     base = median(nums([r for r in data if r['case'] == 'baseline'], 'total_time_s'))
     cols = ('llm_calls', 'tool_calls', 'repeated_llm_calls', 'repeated_tool_calls',
             'unknown_outcome_calls', 'publish_physical', 'publish_logical', 'logical_duplicates')
     estimates = []
     for scenario in sorted({r['case'] for r in data}):
-        label = 'Контроль' if scenario == 'baseline' else scenario.split('_')[0].capitalize() + ' •'
+        label = 'Baseline' if scenario == 'baseline' else scenario.split('_')[0].capitalize() + ' •'
         group = [r for r in data if r['case'] == scenario]
         elapsed = nums(group, 'total_time_s')
         resume = [median(v) if v else '–' for v in
@@ -104,15 +104,15 @@ def recovery():
         table(label, 0, [len(group), states, median(elapsed), (min(elapsed), max(elapsed)),
                          median(elapsed) - base, *resume], source)
         table(label, 1, [sum(int(r[col]) for r in group) for col in cols], source)
-        phrase('README.md', r'По (\d+) повторов', len(group), source + '/' + scenario)
+        phrase('README.md', r'(\d+) repetitions', len(group), source + '/' + scenario)
         if label.startswith('S2'):
             estimates.extend([sum(int(r['extra_tokens_estimate']) for r in group),
                               sum(nums(group, 'cost_extra_estimate_usd'))])
         if label.startswith('S4'):
             pauses = zip(*(json.loads(r['retry_pauses_s']) for r in group))
-            numbers('S4 даёт', [sum(int(r['transient_attempts']) for r in group), len(group),
+            numbers('S4 recorded', [sum(int(r['transient_attempts']) for r in group), len(group),
                                 *map(median, pauses)], source)
-    numbers('Сценарная оценка', [*estimates, 200], source + ' + experiments/exp_recovery.py')
+    numbers('The cost estimate', [*estimates, 200], source + ' + experiments/exp_recovery.py')
 
 
 def events():
@@ -131,19 +131,19 @@ def events():
         [len(f), sum(r['deadline_before'] == r['deadline_after'] and
                      r['approval_id_before'] == r['approval_id_persisted'] == r['approval_id_after']
                      for r in f)],
-        [len(g), 'Группировка по фактическому состоянию при cancel']]
+        [len(g), 'Grouped by actual state at cancellation']]
     for i, (file, values) in enumerate(zip(files, metrics), 1):
         table(f'E{i} •', 0, values, str(file.relative_to(ROOT)))
-    measurements = [(1, 'переход', nums(a, 'event_to_transition_ms')),
-                    (1, 'возврат', nums(a, 'event_to_commit_return_ms')),
-                    (1, 'старт', nums(a, 'event_to_next_step_start_ms'))]
+    measurements = [(1, 'Transition', nums(a, 'event_to_transition_ms')),
+                    (1, 'Return after commit', nums(a, 'event_to_commit_return_ms')),
+                    (1, 'Next step starts', nums(a, 'event_to_next_step_start_ms'))]
     for state in ('QUEUED', 'RUNNING', 'WAITING_EVENT'):
-        measurements.append((7, 'отмена из ' + state,
+        measurements.append((7, 'Cancel from ' + state,
                              nums([r for r in g if r['cancel_in'] == state], 'stop_latency_ms')))
     for i, label, v in measurements:
         table(f'E{i} • {label}', 0, [median(v), (tail(v), len(v)), (min(v), max(v))],
               str(files[i-1].relative_to(ROOT)))
-    phrase(REPORT, r'Отозвано публикаций — (\d+)', sum(r['publication_retracted'] == 'True' for r in e),
+    phrase(REPORT, r'The receiver retracted (\d+) publications', sum(r['publication_retracted'] == 'True' for r in e),
            str(files[4].relative_to(ROOT)))
     history = RAW / 'events_transitions.jsonl'
     changes = [json.loads(row) for row in history.read_text().splitlines()]
@@ -154,12 +154,12 @@ def events():
         'WAITING_EVENT': {'QUEUED', 'FAILED', 'CANCELLED', 'TIMED_OUT'},
     }
     trace = str(history.relative_to(ROOT)) + ' + src/agentrt/states.py'
-    phrase(REPORT, r'проверено (\d+) переходов', len(changes), trace)
-    phrase(REPORT, r'Недопустимых — (\d+)',
+    phrase(REPORT, r'We checked (\d+) transitions', len(changes), trace)
+    phrase(REPORT, r'(\d+) invalid transitions',
            sum(row['dst'] not in allowed.get(row['src'], set()) for row in changes), trace)
-    phrase(REPORT, r'изменений терминального состояния — (\d+)',
+    phrase(REPORT, r'(\d+) changes from terminal states',
            sum(row['src'] not in allowed for row in changes), trace)
-    phrase(REPORT, r'Lifecycle \| (\d+) гонок', len(e), str(files[4].relative_to(ROOT)))
+    phrase(REPORT, r'Lifecycle \| (\d+) races', len(e), str(files[4].relative_to(ROOT)))
 
 
 def bootstrap(blocks):
@@ -221,12 +221,12 @@ def load(prefix):
                    len(done)/duration, max(nums(done, 'wait_total_v')), age(jobs)]
         totals[name] = summary
         if name == 'DRR':
-            table('DRR с ожиданием' if prefix == 'loadappr' else 'DRR без ожидания', 0, summary, source)
+            table('DRR with approval' if prefix == 'loadappr' else 'DRR without approval', 0, summary, source)
         if prefix == 'loadappr':
-            numbers('Отдельный прогон DRR', [int(100 * meta['approval_share']), int(meta['approval_delay_v']),
+            numbers('A separate DRR experiment', [int(100 * meta['approval_share']), int(meta['approval_delay_v']),
                     len(nums(jobs, 'approval_wait_start_v')), int(max(nums(samples, 'waiting_total'))),
                     int(max(nums(samples, 'admitted_total'))), meta['config_example']['max_queue_size']], source)
-            phrase(REPORT, r'Approval \| (\d+) запуск', len(meta['runs']), source)
+            phrase(REPORT, r'Approval \| (\d+) runs', len(meta['runs']), source)
             continue
         table(name + ' |', 0, summary, source)
         ok = [r for r in steps if r['outcome'] == 'ok']
@@ -269,17 +269,17 @@ def load(prefix):
         d, f, i = (totals[n] for n in ('DRR', 'FIFO', 'ISO'))
         table('Scheduling |', 0, [len(meta['runs']), (sum(v[2] for v in totals.values()),
               len({(r['policy'], r['tenant'], r['job_class']) for r in data[0]}))], source)
-        numbers('У обоих light', [f[6], d[6], d[2]-f[2], d[4]-f[4]], source)
+        numbers('Both light tenants', [f[6], d[6], d[2]-f[2], d[4]-f[4]], source)
         common = set(matched[0]) & set(matched[1])
         limits = interval([b-a for a, b in zip(*distributions)])
-        numbers('У heavy short общий', [tail(matched[0].values()), len(matched[0]),
+        numbers('For heavy short jobs', [tail(matched[0].values()), len(matched[0]),
                 tail(matched[1].values()), len(matched[1]), *limits,
                 tail([matched[0][k] for k in common]), len(common),
                 tail([matched[1][k] for k in common]), len(common)], source)
-        numbers('Во всплеске DRR у heavy', [0, 1, *priority], source)
-        for regex, value in [(r'DRR завершил (\d+)', d[2]), (r'против (\d+) у FIFO', f[2]),
-                             (r'срок истёк у (\d+)', d[4]), (r'срок истёк у \d+ против (\d+)', f[4]),
-                             (r'снизился до ([\d,]+)', i[5]), (r'против ([\d,]+) у DRR', d[5])]:
+        numbers('During the burst, DRR', [*priority[:2], 0, *priority[2:], 1], source)
+        for regex, value in [(r'DRR completed (\d+) jobs', d[2]), (r'compared with (\d+) under FIFO', f[2]),
+                             (r'(\d+) expired under DRR', d[4]), (r'expired under DRR and (\d+) under FIFO', f[4]),
+                             (r'(\d+\.\d+) jobs per virtual second under ISO', i[5]), (r'(\d+\.\d+) under DRR', d[5])]:
             phrase('README.md', regex, value, source)
 
 
@@ -291,15 +291,19 @@ def references():
                     path = ROOT / target.split('#')[0]
                     check(doc, n, 'local link', target, target if path.exists() else 'missing', 'working tree')
     tests = RAW / 'offline_tests.txt'
-    passed = int(re.search(r'Ran (\d+) tests', tests.read_text()).group(1))
-    phrase(REPORT, r'Автотесты \| (\d+)', passed, str(tests.relative_to(ROOT)))
+    log = tests.read_text(encoding='utf-8')
+    if not log.strip().endswith('OK'):
+        raise ValueError('Offline test log does not show a successful run')
+    passed = int(re.search(r'Ran (\d+) tests', log).group(1))
+    offline_python = log.splitlines()[0].split()[-1]
+    measured = json.loads((RAW / 'recovery_meta.json').read_text())['env']['python']
+    phrase(REPORT, r'Offline tests \| (\d+)', passed, str(tests.relative_to(ROOT)))
     for doc in ('README.md', 'README.en.md'):
-        phrase(doc, r'(\d+) (?:проверк|checks via)', passed, str(tests.relative_to(ROOT)))
+        phrase(doc, r'(\d+) checks on Python', passed, str(tests.relative_to(ROOT)))
         phrase(doc, r'Python (\d+\.\d+\.\d+)\]', (ROOT / '.python-version').read_text().strip(), '.python-version')
-        phrase(doc, r'Python (\d+\.\d+\.\d+)\b(?!\])',
-               json.loads((RAW / 'recovery_meta.json').read_text())['env']['python'], 'results/verified/recovery_meta.json')
-    for folder, pattern in [('real_llm', r'(\d+) (?:обращений к LLM|model calls)'),
-                            ('real_llm_server', r'(\d+) (?:обращений для черновиков|draft calls)')]:
+        phrase(doc, r'macOS.*Python (\d+\.\d+\.\d+)', measured, 'results/verified/recovery_meta.json')
+        phrase(doc, r'checks on Python (\d+\.\d+\.\d+)', offline_python, str(tests.relative_to(ROOT)))
+    for folder, pattern in [('real_llm', r'(\d+) model calls'), ('real_llm_server', r'(\d+) draft calls')]:
         path = ROOT / 'results' / folder
         calls = [json.loads(s) for s in (path / 'calls.jsonl').read_text().splitlines()]
         ok = [r for r in calls if r['provider'] == 'llm' and r['outcome'] == 'ok']
@@ -309,7 +313,7 @@ def references():
         approval = sum(d['llm_choice'] == 'request_approval' for d in decisions)
         source = f'results/{folder}/calls.jsonl + summary.json'
         table(metadata['model'], 0, [len({r['job_id'] for r in ok}), len(ok),
-                                     counts['draft'], counts['decide'], approval or 'нет записи'], source)
+                                     counts['draft'], counts['decide'], approval or 'No record'], source)
         for doc in ('README.md', 'README.en.md'):
             phrase(doc, pattern, len(ok), source)
 
