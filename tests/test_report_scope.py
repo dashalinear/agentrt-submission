@@ -16,4 +16,3 @@ class TestReportScope(unittest.TestCase):
         self.assertIn("0, 2, 1 jobs", stop_population(
             [{"cancel_in": s} for s in ("RUNNING", "RUNNING", "WAITING_EVENT")]))
         self.assertIn("1, 0, 0 jobs", stop_population([{"cancel_in": "QUEUED"}]))
-

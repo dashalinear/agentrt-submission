@@ -30,4 +30,3 @@ class ExperimentBoundaries(unittest.TestCase):
             with self.subTest(field=key), patch.dict(rows[index], {key: value}):
                 with self.assertRaises(ValueError):
                     validate_real_recovery(rows, cases, 1)
-
