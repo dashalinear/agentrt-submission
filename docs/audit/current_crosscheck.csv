@@ -737,12 +737,14 @@ REPORT.md,241,For heavy short jobs [7],29.35,29.3519,"results/verified/load_{job
 REPORT.md,241,For heavy short jobs [8],585,585,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,241,For heavy short jobs [9],53.62,53.62396,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 REPORT.md,241,For heavy short jobs [10],585,585,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [1]",574,574,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [2]",702,702,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [3]",0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [4]",6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [5]",72,72,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
-REPORT.md,243,"During the burst, DRR [6]",1,1,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [1],574,574,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [2],702,702,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [3],0,0,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [4],6,6,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [5],72,72,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [6],1,1,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [7],154,154,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
+REPORT.md,243,Of the heavy short jobs [8],426,426,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 README.md,149,DRR completed (\d+) jobs,2135,2135,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 README.md,149,compared with (\d+) under FIFO,2108,2108,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK
 README.md,149,(\d+) expired under DRR,631,631,"results/verified/load_{jobs,rejections,step_runs,timeseries}.csv + meta.json",OK

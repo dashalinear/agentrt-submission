@@ -276,7 +276,12 @@ def load(prefix):
                 tail(matched[1].values()), len(matched[1]), *limits,
                 tail([matched[0][k] for k in common]), len(common),
                 tail([matched[1][k] for k in common]), len(common)], source)
-        numbers('During the burst, DRR', [*priority[:2], 0, *priority[2:], 1], source)
+        loss = [r for r in data[0] if r['tenant'] == 'heavy' and r['job_class'] == 'short'
+                and r['policy'] == 'drr' and r['state'] == 'TIMED_OUT']
+        end_times = [(float(r['created_v']) + float(r['e2e_v']), r['phase']) for r in loss]
+        during = len([1 for t, _ in end_times if start <= t < end])
+        late = len([1 for t, phase in end_times if phase == 'P2_burst' and t >= end])
+        numbers('Of the heavy short jobs', [*priority[:2], 0, *priority[2:], 1, during, late], source)
         for regex, value in [(r'DRR completed (\d+) jobs', d[2]), (r'compared with (\d+) under FIFO', f[2]),
                              (r'(\d+) expired under DRR', d[4]), (r'expired under DRR and (\d+) under FIFO', f[4]),
                              (r'(\d+\.\d+) jobs per virtual second under ISO', i[5]), (r'(\d+\.\d+) under DRR', d[5])]:

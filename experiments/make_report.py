@@ -128,6 +128,12 @@ S4 recorded {cases[-1]['transient_attempts']} transient failures across {len(pau
 > See `recovery_calls.jsonl`, `recovery_step_runs.jsonl` and `recovery_runs.csv` in `results/verified/`. See also `experiments/exp_recovery.py`, `src/agentrt/publisher.py`, `tests/test_retry.py` and `tests/test_recovery.py`."""
 
 
+def stop_population(rows):
+    counts = Counter(r['cancel_in'] for r in rows)
+    return 'Observed queued, running and waiting groups contain ' + ', '.join(
+        str(counts[state]) for state in ('QUEUED', 'RUNNING', 'WAITING_EVENT')) + ' jobs respectively.'
+
+
 def events_page(e):
     from agentrt.states import is_allowed, TERMINAL
     transitions=[json.loads(line) for line in (RAW/'events_transitions.jsonl').read_text(encoding='utf-8').splitlines()]
@@ -156,7 +162,7 @@ def events_page(e):
 
 {grid('Measurement/p50/p95 (N)/min–max',rows)}
 
-E1 starts when the event enters Store. It times the transition inside the transaction, return after commit and the start of the next step separately. Store writes the receipt's `committed_at` inside the transaction. E7 measures time from `jobs.finished_at` to the end of the last attempt. With no active step the delay is zero by definition. One planned QUEUED case reached RUNNING. The E7 tail estimate is tentative.
+E1 starts when the event enters Store. It times the transition inside the transaction, return after commit and the start of the next step separately. Store writes the receipt's `committed_at` inside the transaction. E7 measures time from `jobs.finished_at` to the end of the last attempt. With no active step the delay is zero by definition. {stop_population(e['e7'])} The E7 tail estimate is tentative.
 
 E5 uses seed {e['summary']['seed']} and schedules cancellation at T + U(−50, +50) ms. Actual dispatch times can vary. The receiver retracted {sum(col(e5,'publication_retracted'))} publications. There were {sum(col(e5,'orphan_publication'))} publications left without a successful job. Reruns check invariants because OS scheduling affects the outcome mix.
 
@@ -233,7 +239,18 @@ The tenant columns show shares of successful step time in the burst. P2 slot uti
 > See `experiments/exp_load.py` and `results/tables/current/policies.csv`. Samples can miss instantaneous peaks. `runs.csv` checks all attempt intervals."""]
 
 
+def expiry_window(rows, start, end):
+    losses = [r for r in rows if (r['policy'], r['tenant'], r['job_class'], r['state']) ==
+              ('drr', 'heavy', 'short', 'TIMED_OUT')]
+    during = sum(start <= float(r['created_v']) + float(r['e2e_v']) < end for r in losses)
+    later = sum(r['phase'] == 'P2_burst' and float(r['created_v']) + float(r['e2e_v']) >= end
+                for r in losses)
+    return during, later
+
+
 def interpretations(groups,policies,matched):
+    start, end = js(RAW/'load_meta.json')['phases'][1][1:3]
+    during, later = expiry_window(data.load_csv('load_jobs.csv', str(RAW)), start, end)
     d=next(x for x in matched if x['policy_vs_fifo']=='drr' and x['job_class']=='short' and x['tenant']=='heavy')
     pri=[r for r in data.load_csv('by_priority.csv',str(TAB/'current')) if
          (r['policy'],r['tenant'],r['job_class'],r['phase'])==('drr','heavy','short','P2_burst')]
@@ -248,7 +265,7 @@ Both light tenants saw shorter tails for both classes under DRR. Median waits fo
 
 For heavy short jobs, pooled p95 fell from {f(d['fifo_p95_v'])} (N={d['fifo_N']}) to {f(d['policy_p95_v'])} (N={d['policy_N']}) s. The interval for the difference [{f(d['diff_p95_boot_lo_v'])}, {f(d['diff_p95_boot_hi_v'])}] includes zero. For arrivals that succeeded under both policies, p95 rose from {f(d['matched_fifo_p95_v'])} (N={d['matched_N_fifo']}) to {f(d['matched_other_p95_v'])} (N={d['matched_N_other']}) s. Both estimates depend on which jobs succeeded. Potential waits for rejected jobs are unknown.
 
-During the burst, DRR recorded {pri[0]['expired']} expirations among {pri[0]['admitted']} heavy short jobs at priority 0 and {pri[1]['expired']} among {pri[1]['admitted']} at priority 1. FIFO ignores priority. DRR changes tenant selection and the order within a tenant. ISO changes two quotas as well and lowers throughput. These data cannot isolate the effect of each setting.
+Of the heavy short jobs DRR admitted from burst arrivals, {pri[0]['expired']} of {pri[0]['admitted']} at priority 0 and {pri[1]['expired']} of {pri[1]['admitted']} at priority 1 eventually expired. The burst itself saw {during} heavy short expirations under DRR. Another {later} burst arrivals expired later. ISO changes two quotas together, so we cannot separate their effects.
 
 > See `results/tables/current/matched.csv` and `by_priority.csv`. Matching uses seed, arrival time, tenant, class, priority and phase, with a uniqueness check."""
 
@@ -276,7 +293,7 @@ def intro(rec,e,n,groups,policies,seeds,runs,matched):
 
 ## How an agent resumes after a crash
 
-The agent collects documents, drafts a report, chooses the next action, waits for approval when required and registers the publication. A model or a set of rules proposes the action. The runtime limits steps, attempts, tool calls, revisions and recorded token use.
+The agent collects documents, drafts a report, chooses the next action, waits for approval when required and registers the publication. A model or a set of rules proposes the action. The runtime limits steps, attempts, tool calls and revisions. It checks token estimates before sending. A provider can report higher usage.
 
 **Findings.** After a worker crash, a replacement worker resumed from the saved step. When an acknowledgement (ACK) was lost, the receiver returned the existing publication on retry. Deficit round robin (DRR) changed how tenants shared execution time. Both light tenants saw shorter tail waits, while the largest wait increased for the heavy tenant.
 
@@ -291,9 +308,9 @@ The agent collects documents, drafts a report, chooses the next action, waits fo
 
 ### Environment and scope
 
-The primary measurements in `results/verified/` use simulators on {env['os']} with {env['cpu_count']} logical CPUs, {env['ram_gb']} GB RAM, Python {env['python']} and SQLite {env['sqlite']}. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
+The primary measurements at commit 276114c in `results/verified/` use simulators on {env['os']} with {env['cpu_count']} logical CPUs, {env['ram_gb']} GB RAM, Python {env['python']} and SQLite {env['sqlite']}. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed {prior_ci()} pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. The English revision adds checks and needs its own CI run.
+Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed {prior_ci()} pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. Later revisions require their own CI. See `results/postfix/` for separate regression trials.
 
 > `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks."""
 

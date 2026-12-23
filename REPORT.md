@@ -2,7 +2,7 @@
 
 ## How an agent resumes after a crash
 
-The agent collects documents, drafts a report, chooses the next action, waits for approval when required and registers the publication. A model or a set of rules proposes the action. The runtime limits steps, attempts, tool calls, revisions and recorded token use.
+The agent collects documents, drafts a report, chooses the next action, waits for approval when required and registers the publication. A model or a set of rules proposes the action. The runtime limits steps, attempts, tool calls and revisions. It checks token estimates before sending. A provider can report higher usage.
 
 **Findings.** After a worker crash, a replacement worker resumed from the saved step. When an acknowledgement (ACK) was lost, the receiver returned the existing publication on retry. Deficit round robin (DRR) changed how tenants shared execution time. Both light tenants saw shorter tail waits, while the largest wait increased for the heavy tenant.
 
@@ -18,9 +18,9 @@ The agent collects documents, drafts a report, chooses the next action, waits fo
 
 ### Environment and scope
 
-The primary measurements in `results/verified/` use simulators on macOS-26.3-arm64-arm-64bit with 8 logical CPUs, 8.0 GB RAM, Python 3.12.16 and SQLite 3.55.0. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
+The primary measurements at commit 276114c in `results/verified/` use simulators on macOS-26.3-arm64-arm-64bit with 8 logical CPUs, 8.0 GB RAM, Python 3.12.16 and SQLite 3.55.0. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed 90 pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. The English revision adds checks and needs its own CI run.
+Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed 90 pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. Later revisions require their own CI. See `results/postfix/` for separate regression trials.
 
 > `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks.
 
@@ -103,7 +103,7 @@ S4 recorded 40 transient failures across 10 jobs. Median pauses between attempts
 | E7 • Cancel from RUNNING | 47.545 | 94.945 (16) | 14.330–95.020 |
 | E7 • Cancel from WAITING_EVENT | 0.000 | 0.000 (15) | 0.000–0.000 |
 
-E1 starts when the event enters Store. It times the transition inside the transaction, return after commit and the start of the next step separately. Store writes the receipt's `committed_at` inside the transaction. E7 measures time from `jobs.finished_at` to the end of the last attempt. With no active step the delay is zero by definition. One planned QUEUED case reached RUNNING. The E7 tail estimate is tentative.
+E1 starts when the event enters Store. It times the transition inside the transaction, return after commit and the start of the next step separately. Store writes the receipt's `committed_at` inside the transaction. E7 measures time from `jobs.finished_at` to the end of the last attempt. With no active step the delay is zero by definition. Observed queued, running and waiting groups contain 14, 16, 15 jobs respectively. The E7 tail estimate is tentative.
 
 E5 uses seed 7 and schedules cancellation at T + U(−50, +50) ms. Actual dispatch times can vary. The receiver retracted 20 publications. There were 0 publications left without a successful job. Reruns check invariants because OS scheduling affects the outcome mix.
 
@@ -240,7 +240,7 @@ Both light tenants saw shorter tails for both classes under DRR. Median waits fo
 
 For heavy short jobs, pooled p95 fell from 53.92 (N=730) to 53.53 (N=629) s. The interval for the difference [-5.25, 1.49] includes zero. For arrivals that succeeded under both policies, p95 rose from 29.35 (N=585) to 53.62 (N=585) s. Both estimates depend on which jobs succeeded. Potential waits for rejected jobs are unknown.
 
-During the burst, DRR recorded 574 expirations among 702 heavy short jobs at priority 0 and 6 among 72 at priority 1. FIFO ignores priority. DRR changes tenant selection and the order within a tenant. ISO changes two quotas as well and lowers throughput. These data cannot isolate the effect of each setting.
+Of the heavy short jobs DRR admitted from burst arrivals, 574 of 702 at priority 0 and 6 of 72 at priority 1 eventually expired. The burst itself saw 154 heavy short expirations under DRR. Another 426 burst arrivals expired later. ISO changes two quotas together, so we cannot separate their effects.
 
 > See `results/tables/current/matched.csv` and `by_priority.csv`. Matching uses seed, arrival time, tenant, class, priority and phase, with a uniqueness check.
 
