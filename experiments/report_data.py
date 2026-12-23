@@ -116,17 +116,18 @@ def load(base: str = RAW, prefix: str = "load_"):
     for p in policies:
         for t in TENANTS:
             for c in ("short", "long"):
-                xs = [r["wait_total_v"] for r in jobs if r["policy"] == p and r["tenant"] == t and r["job_class"] == c]
-                per_seed = [q([r["wait_total_v"] for r in jobs if r["policy"] == p and r["tenant"] == t and
-                               r["job_class"] == c and r["seed"] == s], 95) for s in seeds]
-                e2e = [r["e2e_v"] for r in jobs if r["policy"] == p and r["tenant"] == t and r["job_class"] == c
-                       and r["state"] == "SUCCEEDED"]
-                groups.append({"policy": p, "tenant": t, "job_class": c, "n": len(xs), "p50": q(xs, 50),
-                               "p95": q(xs, 95), "max": max(xs) if xs else None,
-                               "p95_seed_min": min(per_seed), "p95_seed_max": max(per_seed),
-                               "n_succeeded": len(e2e), "e2e_p50": q(e2e, 50),
-                               "expired": sum(1 for r in jobs if r["policy"] == p and r["tenant"] == t and
-                                              r["job_class"] == c and r["state"] == "TIMED_OUT")})
+                cohort = [r for r in jobs if (r["policy"], r["tenant"], r["job_class"]) == (p, t, c)]
+                ok = [r for r in cohort if r["state"] == "SUCCEEDED"]
+                xs = [r["wait_total_v"] for r in ok]
+                per_seed = []
+                for seed in seeds:
+                    waits = [r["wait_total_v"] for r in ok if r["seed"] == seed]
+                    per_seed.append({"seed": seed, "p95": q(waits, 95), "n": len(waits)})
+                groups.append({"policy": p, "tenant": t, "job_class": c, "n": len(xs),
+                               "p50": q(xs, 50), "p95": q(xs, 95), "max": max(xs, default=None),
+                               "per_seed": per_seed, "admitted": len(cohort),
+                               "n_succeeded": len(ok), "e2e_p50": q([r["e2e_v"] for r in ok], 50),
+                               "expired": sum(r["state"] == "TIMED_OUT" for r in cohort)})
     per_policy = []
     burst = next((ph for ph in meta.get("phases", []) if ph[0].startswith("P2")), ["P2", 150, 240])
     b0, b1 = burst[1], burst[2]
@@ -149,9 +150,8 @@ def load(base: str = RAW, prefix: str = "load_"):
         fin_burst = len(fin_burst_jobs)
         pts = [x for x in ts if x["policy"] == p]
         # age of the oldest queued JOB (from created_at): a job last leaves the queue when its last step starts,
-        # or, if it expired while QUEUED, at its deadline. (The time series column oldest_queued_age_v is measured
+        # or, if it expired while QUEUED, at its actual terminal timestamp. (The time series column oldest_queued_age_v is measured
         # from ready_at, i.e. the wait of the oldest ready STEP, which resets after every step.)
-        dl = meta.get("deadlines_v", {})
         last_start, slot_all, slot_expired = {}, 0.0, 0.0
         state_of = {(r["seed"], r["job_id"]): r["state"] for r in pj}
         for r in pr:
@@ -164,8 +164,8 @@ def load(base: str = RAW, prefix: str = "load_"):
         ages = []
         for r in pj:
             k = (r["seed"], r["job_id"])
-            if r["state"] == "TIMED_OUT" and r.get("expired_in") == "QUEUED" and r["job_class"] in dl:
-                ages.append(dl[r["job_class"]])
+            if r["state"] == "TIMED_OUT" and r.get("expired_in") == "QUEUED":
+                ages.append(r["e2e_v"])
             elif k in last_start:
                 ages.append(last_start[k] - r["created_v"])
         per_policy.append({
@@ -177,7 +177,7 @@ def load(base: str = RAW, prefix: str = "load_"):
             "expired_in_queue": sum(1 for r in pj if r.get("expired_in") == "QUEUED"),
             "throughput": succ / len(mk) / makespan if makespan else None,
             "burst_throughput": fin_burst / len(mk) / (b1 - b0),
-            "max_wait": max(r["wait_total_v"] for r in pj),
+            "max_wait": max((r["wait_total_v"] for r in pj if r["state"] == "SUCCEEDED"), default=None),
             "max_oldest_age": max(x["oldest_queued_age_v"] for x in pts) if pts else None,
             "max_oldest_job_age": max(ages) if ages else None,
             "expired_after_steps": sum(1 for r in pj if r["state"] == "TIMED_OUT" and (r.get("steps") or 0) > 0),
@@ -210,7 +210,7 @@ def load(base: str = RAW, prefix: str = "load_"):
     return {"meta": meta, "jobs": jobs, "runs": runs, "ts": ts, "rej": rej, "policies": policies, "seeds": seeds,
             "groups": groups, "per_policy": per_policy, "burst": (b0, b1),
             "demand_share": {t: demand[t] / dtot for t in TENANTS},
-            "step_overhead_p50": q(over, 50), "step_overhead_p95": q(over, 95)}
+            "steps_measured": len(over), "step_overhead_p50": q(over, 50), "step_overhead_p95": q(over, 95)}
 
 
 def real_llm(path=REAL):

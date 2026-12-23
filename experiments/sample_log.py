@@ -1,17 +1,22 @@
-"""Produce a sample of the structured JSON log (results/raw/sample_structured_log.jsonl):
+"""Produce a sample of the structured JSON log (--out NEW_DIRECTORY):
 one job with approval, a duplicate event, a late event and a transient LLM error."""
 from __future__ import annotations
 
+import argparse
 import os
 import time
 
-from experiments.common import RAW, fresh_dir
+from experiments.common import NEW_RAW, fresh_dir, wait_for
 
 
-def main():
-    path = os.path.join(RAW, "sample_structured_log.jsonl")
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default=NEW_RAW)
+    args = parser.parse_args(argv)
+    os.makedirs(args.out, exist_ok=True)
+    path = os.path.join(args.out, "sample_structured_log.jsonl")
     if os.path.exists(path):
-        os.remove(path)
+        parser.error("log exists, choose another --out")
     os.environ["AGENTRT_LOG_LEVEL"] = "INFO"
     from agentrt.config import Config
     from agentrt.harness import ThreadWorker
@@ -26,15 +31,14 @@ def main():
     j, _ = s.create_job("tenant-demo", "demo-key")
     jid = j["job_id"]
     with ThreadWorker(db, cfg, publisher_db=os.path.join(d, "pub.db")):
-        while s.get_job(jid)["state"] != "WAITING_EVENT":
-            time.sleep(0.01)
+        wait_for(lambda: s.get_job(jid)["state"] == "WAITING_EVENT")
         apr = s.get_job(jid)["approval_id"]
         s.submit_event(jid, "evt-demo-1", "approval", {"approval_id": apr, "decision": "approve"})
         s.submit_event(jid, "evt-demo-1", "approval", {"approval_id": apr, "decision": "approve"})  # duplicate
-        while s.get_job(jid)["state"] != "SUCCEEDED":
-            time.sleep(0.01)
+        wait_for(lambda: s.get_job(jid)["state"] == "SUCCEEDED")
         s.submit_event(jid, "evt-demo-2", "approval", {"approval_id": apr})  # late
         time.sleep(0.2)
+    s.close()
     print(path)
 
 

@@ -1,8 +1,8 @@
 """Real-LLM run (OpenAI-compatible endpoint: OpenAI / Ollama / LM Studio / vLLM).
 
 Reads OPENAI_API_KEY, OPENAI_BASE_URL, MODEL (and optional PRICE_PER_1K_PROMPT /
-PRICE_PER_1K_COMPLETION) from the environment or from ./.env.  Writes ONLY to
-results/real_llm/ - never mixes with the simulated results in results/raw/.
+PRICE_PER_1K_COMPLETION) from the environment or from ./.env. The default destination
+is a new results/work/<run>/real_llm folder, separate from historical and simulated data.
 
   A) happy path: N jobs (approval sent automatically) -> per-call latency, tokens, cost
   B) recovery: kill the worker process during the real LLM call (s2b) and after the
@@ -13,14 +13,24 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 import time
 import uuid
 
-from experiments.common import ROOT, environment, fresh_dir, write_jsonl
+from experiments.common import ROOT, RUN_ID, WORK, environment, fresh_dir, write_jsonl
 
-OUT = os.path.join(ROOT, "results", "real_llm")
+OUT = os.path.join(WORK, RUN_ID, "real_llm")
+
+
+def public_model_name():
+    model = os.environ.get("MODEL") or "gpt-4o-mini"
+    if model in (os.environ.get("OPENAI_API_KEY"), os.environ.get("OPENAI_BASE_URL")):
+        return "redacted"
+    if re.fullmatch(r"[a-zA-Z0-9._:/-]{1,128}", model) and "://" not in model and not model.startswith(("sk-", "/", "ghp_")):
+        return model
+    return "redacted"
 
 
 def load_dotenv(path: str) -> None:
@@ -40,15 +50,20 @@ def main(argv=None):
     ap.add_argument("--recovery-reps", type=int, default=5, help="repetitions per recovery scenario")
     ap.add_argument("--decide-mode", default="llm", choices=["llm", "rules"],
                     help="llm: the model chooses the next action (with code guardrails)")
-    ap.add_argument("--out", default=OUT, help="output dir (default results/real_llm)")
+    ap.add_argument("--out", default=OUT, help="empty output directory for this real model only")
     a = ap.parse_args(argv)
+    if a.jobs < 1 or a.recovery_reps < 1:
+        ap.error("positive sample sizes required")
     out = a.out
+    if os.path.isdir(out) and os.listdir(out):
+        ap.error("--out must be empty to avoid mixing experiments or overwriting archived logs")
     load_dotenv(os.path.join(ROOT, ".env"))
     if not (os.environ.get("OPENAI_API_KEY") or os.environ.get("OPENAI_BASE_URL")):
         print("Set OPENAI_API_KEY (and optionally OPENAI_BASE_URL, MODEL) or create .env from .env.example",
               file=sys.stderr)
         return 2
     os.makedirs(out, exist_ok=True)
+    print(f"Output directory: {out}")
     from agentrt.config import Config
     from agentrt.harness import ThreadWorker
     from agentrt.ledger import CallLedger
@@ -83,22 +98,25 @@ def main(argv=None):
                     pending.discard(jid)
             time.sleep(0.2)
     calls = [c for c in CallLedger(ledger).rows() if c["provider"] == "llm"]
+    for call in calls:
+        call["model"] = public_model_name()
     lat = [c["ended_at"] - c["started_at"] for c in calls if c["outcome"] == "ok"]
     ptok = sum(c["prompt_tokens"] for c in calls if c["outcome"] == "ok")
     ctok = sum(c["completion_tokens"] for c in calls if c["outcome"] == "ok")
     job_rows = []
     for jid in jobs:
         j = store.get_job(jid)
-        job_rows.append({"job_id": jid, "state": j["state"], "error": j["error"], "tokens_used": j["tokens_used"],
+        job_rows.append({"job_id": jid, "state": j["state"], "error": "redacted" if j["error"] else None,
+                         "tokens_used": j["tokens_used"],
                          "e2e_s": round((j["finished_at"] or time.time()) - j["created_at"], 3),
                          "steps": list(store.step_results(jid).keys()),
                          "decisions": [{k: v for k, v in r.items() if k in ("action", "decision_source", "llm_choice",
-                                                                             "llm_raw", "n_docs")}
+                                                                             "n_docs")}
                                        for r in store.step_results(jid, "decide#").values()]})
     summary = {
-        "kind": "REAL LLM RUN", "model": os.environ.get("MODEL", "gpt-4o-mini"), "decide_mode": a.decide_mode,
+        "kind": "REAL LLM RUN", "model": public_model_name(), "decide_mode": a.decide_mode,
         "recovery_reps": 0 if a.skip_recovery else a.recovery_reps,
-        "base_url": os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+        "base_url": "redacted",
         "env": environment(), "jobs": job_rows,
         "llm_calls": len(calls), "llm_calls_ok": len(lat),
         "llm_latency_s": {"n": len(lat), "p50": statistics.median(lat) if lat else None,
@@ -116,7 +134,7 @@ def main(argv=None):
 
         exp_recovery.main(["--reps", str(a.recovery_reps), "--llm", "real", "--out", out,
                            "--cases", "baseline,s2b_kill_during_llm_restart,s3a_crash_after_publish"])
-    return 0
+    return 0 if all(r["state"] == "SUCCEEDED" for r in job_rows) else 1
 
 
 if __name__ == "__main__":

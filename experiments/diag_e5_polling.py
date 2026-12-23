@@ -1,8 +1,8 @@
 """Diagnostic for the E5 harness fix: time from job creation to WAITING_EVENT with the worker in a thread of this
 process, (a) alone and (b) with 20 threads polling the DB every 3 ms (the old E5 actor pattern).
 
-  python -m experiments.diag_e5_polling --out results/raw            # Windows
-  scripts/run_linux.ps1 -Parts diag                                   # Linux container -> results/raw_linux
+  python -m experiments.diag_e5_polling --out NEW_DIRECTORY
+  scripts/run_linux.ps1 -Parts diag    # Linux container, isolated run folder
 Writes diag_e5_polling.json into --out.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import time
 
 from agentrt.harness import ThreadWorker
 from agentrt.store import Store
-from experiments.common import RAW, environment, wait_for
+from experiments.common import NEW_RAW, environment, wait_for
 from experiments.exp_events import TERMINAL, cfg_fast
 
 
@@ -54,7 +54,7 @@ def run(with_pollers: bool, n_jobs: int = 10, pollers_per_job: int = 2) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=RAW)
+    ap.add_argument("--out", default=NEW_RAW)
     a = ap.parse_args(argv)
     sys.setswitchinterval(0.0005)  # same as exp_events
     res = {"env": environment(), "without_pollers": run(False), "with_20_pollers": run(True)}

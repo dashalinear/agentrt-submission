@@ -2,23 +2,25 @@
 
 Worker = separate OS process (``python -m agentrt.cli worker``), killed with
 Popen.kill() (SIGKILL on POSIX, TerminateProcess on Windows).
-FakePublisherService = separate HTTP process with its own SQLite file.
+HTTP publisher by default. Offline --publisher local uses the same service with a separate
+SQLite file inside each worker process (no network or real HTTP 503).
 
-Usage: python -m experiments.exp_recovery [--reps 10] [--llm sim|real] [--out results/raw]
+Usage: python -m experiments.exp_recovery [--reps 10] [--llm sim|real] [--out NEW_DIRECTORY] [--publisher http|local]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import shutil
+from contextlib import closing
 import time
 
-from experiments.common import (RAW, WORK, environment, fresh_dir, hard_kill, ro, spawn_worker, start_publisher, wait_for,
+from experiments.common import (NEW_RAW, WORK, environment, fresh_dir, hard_kill, ro, spawn_worker, start_publisher, wait_for,
                                 write_csv, write_jsonl)
 
 from agentrt.config import Config
 from agentrt.store import Store
+from agentrt.publisher import FakePublisherService
 
 TERMINAL = ("SUCCEEDED", "FAILED", "CANCELLED", "TIMED_OUT")
 
@@ -34,11 +36,11 @@ CASES = {
                               "faults": {"pause_after_step": {"extract": 1.0}}, "restart_name": "w1"},
     "s2a_kill_during_llm_lease": {"desc": "kill during LLM call (draft#0.0); recovery by another worker after lease "
                                           "expiry", "faults": {}, "restart_name": "w2"},
-    "s2b_kill_during_llm_restart": {"desc": "kill during LLM call; same worker name restarts (immediate reclaim)",
+    "s2b_kill_during_llm_restart": {"desc": "kill during LLM call; same worker name restarts (wait for lease expiry)",
                                     "faults": {}, "restart_name": "w1"},
     "s3a_crash_after_publish": {"desc": "worker crashes right after publisher committed (ack never checkpointed)",
                                 "faults": {"crash_after_publish_response": True}, "restart_name": "w1"},
-    "s3b_ack_lost_network": {"desc": "publisher commits but answers 503 (ack lost); retry with same key",
+    "s3b_ack_lost_network": {"desc": "publisher commits then loses ACK (HTTP 503 or local AckLost), retry with the same key",
                              "faults": {}, "publisher_lose_ack": True},
     "s4_transient_repeated": {"desc": "LLM always returns transient 503 on draft; max_attempts=4",
                               "faults": {"llm_fail": {"draft": -1}}},
@@ -46,12 +48,12 @@ CASES = {
 
 
 def job_terminal(db, job_id):
-    with ro(db) as c:
+    with closing(ro(db)) as c:
         r = c.execute("SELECT state FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         return r and r[0] in TERMINAL and r[0]
 
 
-def run_case(case: str, rep: int, pub_url: str, pub_db: str, llm: str, seed: int) -> tuple[dict, list, list]:
+def run_case(case: str, rep: int, pub_url: str | None, pub_db: str, llm: str, seed: int) -> tuple[dict, list, list]:
     spec = CASES[case]
     d = fresh_dir("recovery", f"{case}_{rep}")
     db, ledger, cfg_path = os.path.join(d, "state.db"), os.path.join(d, "ledger.db"), os.path.join(d, "cfg.json")
@@ -62,51 +64,63 @@ def run_case(case: str, rep: int, pub_url: str, pub_db: str, llm: str, seed: int
     cfg.dump(cfg_path)
     store = Store(db, cfg)
     if spec.get("publisher_lose_ack"):
-        import httpx
+        if pub_url:
+            import httpx
 
-        lost = httpx.get(pub_url + "/v1/stats").json()["acks_lost"]
-        httpx.post(pub_url + "/admin/faults", json={"lose_ack_first_n": lost + 1})
+            lost = httpx.get(pub_url + "/v1/stats").raise_for_status().json()["acks_lost"]
+            httpx.post(pub_url + "/admin/faults", json={"lose_ack_first_n": lost + 1}).raise_for_status()
+        else:
+            publisher = FakePublisherService(pub_db)
+            with closing(publisher.conn):
+                publisher.set_faults(lose_ack_first_n=publisher.stats()["acks_lost"] + 1)
     procs = []
-    w = spawn_worker(db, cfg_path, "w1", ledger=ledger, publisher_url=pub_url, log_file=os.path.join(d, "worker.log"),
-                     llm=llm)
-    procs.append(w)
-    wait_for(lambda: ro(db).execute("SELECT ready_at FROM workers WHERE ready_at IS NOT NULL").fetchone())
-    job, _ = store.create_job("tenant-a", f"rec-{case}-{rep}", "short",
-                              params={"require_approval": False, "collection_id": f"col-{rep}"},
-                              limits={"max_attempts": 4, "deadline_s": 120})
-    jid = job["job_id"]
-    t_kill = t_spawn = None
-    restart = spec.get("restart_name")
-    if case == "s1_kill_between_steps":
-        wait_for(lambda: ro(db).execute("SELECT 1 FROM step_results WHERE job_id=? AND step_key='extract#0'",
-                                        (jid,)).fetchone())
-        time.sleep(0.2)  # inside the injected 1.0 s pause between steps
-        t_kill = hard_kill(w)
-    elif case.startswith("s2"):
-        wait_for(lambda: os.path.exists(ledger) and ro(ledger).execute(
-            "SELECT 1 FROM calls WHERE provider='llm' AND ended_at IS NULL").fetchone())
-        time.sleep(0.3)  # mid-call
-        t_kill = hard_kill(w)
-    elif case == "s3a_crash_after_publish":
-        wait_for(lambda: w.poll() is not None, timeout=300)
-        t_kill = time.time()
-    if restart:
-        t_spawn = time.time()
-        w2 = spawn_worker(db, cfg_path, restart, ledger=ledger, publisher_url=pub_url,
-                          log_file=os.path.join(d, "worker2.log"), llm=llm)
-        procs.append(w2)
-    final = wait_for(lambda: job_terminal(db, jid), timeout=180)
-    time.sleep(0.3)  # let outbox relay deliver terminal notification
-    for p in procs:
-        if p.poll() is None:
-            hard_kill(p)
+    try:
+        w = spawn_worker(db, cfg_path, "w1", ledger=ledger, publisher_url=pub_url, publisher_db=pub_db,
+                         log_file=os.path.join(d, "worker.log"), llm=llm)
+        procs.append(w)
+        wait_for(lambda: store.conn.execute("SELECT ready_at FROM workers WHERE ready_at IS NOT NULL").fetchone())
+        job, _ = store.create_job("tenant-a", f"rec-{case}-{rep}", "short",
+                                  params={"require_approval": False, "collection_id": f"col-{rep}"},
+                                  limits={"max_attempts": 4, "deadline_s": 120})
+        jid = job["job_id"]
+        t_kill = t_spawn = None
+        restart = spec.get("restart_name")
+        if case == "s1_kill_between_steps":
+            wait_for(lambda: store.conn.execute("SELECT 1 FROM step_results WHERE job_id=? AND step_key='extract#0'",
+                                            (jid,)).fetchone())
+            time.sleep(0.2)  # inside the injected 1.0 s pause between steps
+            t_kill = hard_kill(w)
+        elif case.startswith("s2"):
+            def llm_in_flight():
+                if not os.path.exists(ledger):
+                    return False
+                with closing(ro(ledger)) as c:
+                    return c.execute("SELECT 1 FROM calls WHERE provider='llm' AND ended_at IS NULL").fetchone()
+            wait_for(llm_in_flight)
+            time.sleep(0.3)  # mid-call
+            t_kill = hard_kill(w)
+        elif case == "s3a_crash_after_publish":
+            wait_for(lambda: w.poll() is not None, timeout=300)
+            t_kill = time.time()
+        if restart:
+            t_spawn = time.time()
+            w2 = spawn_worker(db, cfg_path, restart, ledger=ledger, publisher_url=pub_url, publisher_db=pub_db,
+                              log_file=os.path.join(d, "worker2.log"), llm=llm)
+            procs.append(w2)
+        final = wait_for(lambda: job_terminal(db, jid), timeout=180)
+        wait_for(lambda: not store.conn.execute("SELECT 1 FROM outbox WHERE delivered_at IS NULL").fetchone())
+    finally:
+        for p in procs:
+            if p.poll() is None:
+                hard_kill(p)
 
-    c = ro(db)
+    c = store.conn
     j = dict(c.execute("SELECT * FROM jobs WHERE job_id=?", (jid,)).fetchone())
     runs = [dict(r) for r in c.execute("SELECT * FROM step_runs WHERE job_id=? ORDER BY id", (jid,))]
     results = {r["step_key"]: dict(r) for r in c.execute("SELECT * FROM step_results WHERE job_id=?", (jid,))}
     workers = [dict(r) for r in c.execute("SELECT * FROM workers ORDER BY started_at")]
-    calls = [dict(r) for r in ro(ledger).execute("SELECT * FROM calls ORDER BY id")] if os.path.exists(ledger) else []
+    with closing(ro(ledger)) as call_db:
+        calls = [dict(r) for r in call_db.execute("SELECT * FROM calls ORDER BY id")]
     pc = ro(pub_db)
     key = f"{jid}:publish"
     phys = pc.execute("SELECT COUNT(*) FROM requests WHERE kind='publish' AND idempotency_key=?", (key,)).fetchone()[0]
@@ -127,7 +141,8 @@ def run_case(case: str, rep: int, pub_url: str, pub_db: str, llm: str, seed: int
     unknown = [cl for cl in calls if cl["ended_at"] is None]
     extra_tokens = sum(cl["prompt_tokens"] + cl["completion_tokens"] for cl in extra_ok)
     # an LLM call cut off by the crash may still have been processed and billed by the provider:
-    # upper bound = its prompt tokens + max_output_tokens (200, agent default)
+    # Scenario estimate only. The prompt length is estimated until an answer arrives.
+    # Keep historical field names as aliases to avoid breaking comparisons.
     extra_tokens_upper = extra_tokens + sum(cl["prompt_tokens"] + 200 for cl in unknown if cl["provider"] == "llm")
     price = lambda p, cpl: p / 1000 * cfg.price_per_1k_prompt + cpl / 1000 * cfg.price_per_1k_completion  # noqa: E731
     cost_total = sum(price(cl["prompt_tokens"], cl["completion_tokens"]) for cl in ok_calls)
@@ -145,7 +160,8 @@ def run_case(case: str, rep: int, pub_url: str, pub_db: str, llm: str, seed: int
               if a["outcome"] == "transient_error"]
     row = {
         "case": case, "rep": rep, "seed": seed, "llm": llm, "job_id": jid, "final_state": final,
-        "error": j["error"], "total_time_s": round(j["finished_at"] - j["created_at"], 3),
+        "error": j["error"] if llm == "sim" else ("redacted" if j["error"] else None),
+        "total_time_s": round(j["finished_at"] - j["created_at"], 3),
         "kill_ts": t_kill, "restart_spawn_ts": t_spawn,
         "worker_ready_after_spawn_s": round(w_new["ready_at"] - t_spawn, 3) if w_new else None,
         "resume_after_spawn_s": round(resume_ts - t_spawn, 3) if resume_ts and t_spawn else None,
@@ -157,13 +173,21 @@ def run_case(case: str, rep: int, pub_url: str, pub_db: str, llm: str, seed: int
         "unknown_outcome_calls": len(unknown), "checkpointed_step_reexecuted": violations,
         "tokens_total_ok": tokens_total, "extra_tokens_ok": extra_tokens, "extra_tokens_upper_bound": extra_tokens_upper,
         "cost_total_usd": round(cost_total, 8), "cost_extra_usd": round(cost_extra, 8), "cost_extra_upper_usd": round(cost_extra_upper, 8),
+        "extra_tokens_estimate": extra_tokens_upper, "cost_extra_estimate_usd": round(cost_extra_upper, 8),
         "publish_physical": phys, "publish_logical": logical, "logical_duplicates": max(0, logical - 1),
         "transient_attempts": len(transient_runs), "retry_pauses_s": json.dumps(pauses),
     }
     for r in runs:
+        r.pop("lease_token", None)
+        if llm != "sim" and r["detail"]:
+            r["detail"] = "redacted"
         r["case"], r["rep"] = case, rep
     for cl in calls:
         cl["case"], cl["rep"] = case, rep
+        if llm != "sim":
+            cl.pop("model", None)
+    pc.close()
+    store.close()
     return row, runs, calls
 
 
@@ -171,13 +195,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--llm", default="sim", choices=["sim", "real"])
-    ap.add_argument("--out", default=RAW)
+    ap.add_argument("--publisher", choices=("http", "local"), default="http")
+    ap.add_argument("--out")
     ap.add_argument("--cases", default=",".join(CASES))
     a = ap.parse_args(argv)
+    if a.reps < 1 or any(c not in CASES for c in a.cases.split(",")):
+        ap.error("select known cases and positive --reps")
+    if a.out is None:
+        a.out = NEW_RAW if a.llm == "sim" else os.path.join(os.path.dirname(NEW_RAW), "real_llm")
+    print(f"Output directory: {a.out}", flush=True)
     os.makedirs(WORK, exist_ok=True)
     pub_dir = fresh_dir("recovery_publisher")
     pub_db = os.path.join(pub_dir, "publisher.db")
-    pub, url = start_publisher(pub_db)
+    pub, url = start_publisher(pub_db) if a.publisher == "http" else (None, None)
     rows, all_runs, all_calls = [], [], []
     try:
         for case in a.cases.split(","):
@@ -191,13 +221,16 @@ def main(argv=None):
                 all_runs += runs
                 all_calls += calls
     finally:
-        hard_kill(pub)
+        if pub and pub.poll() is None:
+            hard_kill(pub)
     suffix = "" if a.llm == "sim" else "_real"
     write_csv(os.path.join(a.out, f"recovery_runs{suffix}.csv"), rows)
     write_jsonl(os.path.join(a.out, f"recovery_step_runs{suffix}.jsonl"), all_runs)
     write_jsonl(os.path.join(a.out, f"recovery_calls{suffix}.jsonl"), all_calls)
     with open(os.path.join(a.out, f"recovery_meta{suffix}.json"), "w") as fh:
-        json.dump({"env": environment(), "config": BASE, "cases": CASES, "reps": a.reps,
+        json.dump({"env": environment(), "publisher": a.publisher, "config": BASE,
+                   "cases": {k: CASES[k] for k in a.cases.split(",")}, "reps": a.reps,
+                   "estimate_note": "Legacy upper fields are estimates only: prompt length heuristic + 200 completion tokens per interrupted LLM call.",
                    "seeds": [1000 + r for r in range(a.reps)], "time_scale": 1.0}, fh, indent=2)
 
 

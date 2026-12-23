@@ -9,13 +9,14 @@ import argparse
 import json
 import os
 import random
-import shutil
+from pathlib import Path
+from contextlib import closing
 import threading
 import time
 import uuid
 from collections import Counter
 
-from experiments.common import (RAW, WORK, environment, fresh_dir, hard_kill, pct, ro, spawn_worker, wait_for, write_csv,
+from experiments.common import (NEW_RAW, RUN_ID, WORK, environment, fresh_dir, hard_kill, pct, ro, spawn_worker, wait_for, write_csv,
                                 write_jsonl)
 
 from agentrt.config import Config
@@ -47,11 +48,12 @@ def wait_state(store, jid, states, timeout=30):
     return wait_for(lambda: state(store, jid) in states and state(store, jid), timeout=timeout, interval=0.001)
 
 
-def approve(store, jid, event_id=None, decision="approve"):
-    j = store.get_job(jid)
+def approve(store, jid, event_id=None, decision="approve", approval_id=None):
+    if approval_id is None:
+        approval_id = store.get_job(jid)["approval_id"]
     t_send = time.time()
     r = store.submit_event(jid, event_id or "evt-" + uuid.uuid4().hex[:12], "approval",
-                           {"approval_id": j["approval_id"], "decision": decision})
+                           {"approval_id": approval_id, "decision": decision})
     r["t_send"] = t_send
     r["t_return"] = time.time()
     return r
@@ -86,7 +88,8 @@ def e1_approval_on_time(n, rng):
                                  "ORDER BY id LIMIT 1", (jid,)).fetchone()
         out.append({"exp": "e1", "job_id": jid, "outcome": r["outcome"], "final": state(store, jid),
                     "event_to_transition_ms": (t_q - r["received_at"]) * 1000 if t_q else None,
-                    "event_to_commit_ms": (r["committed_at"] - r["received_at"]) * 1000,
+                    "event_to_receipt_marker_ms": (r["committed_at"] - r["received_at"]) * 1000,
+                    "event_to_commit_return_ms": (r["returned_at"] - r["received_at"]) * 1000,
                     "client_roundtrip_ms": (r["t_return"] - r["t_send"]) * 1000,
                     "event_to_next_step_start_ms": (nxt[0] - r["received_at"]) * 1000 if nxt else None})
     return out, check_invariants(store.conn)
@@ -133,8 +136,11 @@ def e3_duplicates(n):
 
             def send():
                 s2 = Store(db, cfg, init=False)
-                barrier.wait()
-                res.append(s2.submit_event(jid, eid, "approval", {"approval_id": j["approval_id"]})["outcome"])
+                try:
+                    barrier.wait(timeout=10)
+                    res.append(s2.submit_event(jid, eid, "approval", {"approval_id": j["approval_id"]})["outcome"])
+                finally:
+                    s2.close()
 
             ths = [threading.Thread(target=send) for _ in range(3)]  # 3 concurrent copies
             [t.start() for t in ths]
@@ -148,8 +154,16 @@ def e3_duplicates(n):
                             (jid,)).fetchone()[0]})
         for jid in jobs:
             wait_state(store, jid, TERMINAL)
-    for r in out:
-        r["final"] = state(store, r["job_id"])
+    with closing(ro(os.path.join(d, "pub.db"))) as receiver:
+        for r in out:
+            key = f"{r['job_id']}:publish"
+            r["final"] = state(store, r["job_id"])
+            r["logical_publications"] = receiver.execute(
+                "SELECT COUNT(*) FROM publications WHERE idempotency_key=? AND retracted_at IS NULL", (key,)
+            ).fetchone()[0]
+            r["publish_requests"] = receiver.execute(
+                "SELECT COUNT(*) FROM requests WHERE idempotency_key=? AND kind='publish'", (key,)
+            ).fetchone()[0]
     return out, check_invariants(store.conn)
 
 
@@ -210,6 +224,7 @@ def e5_races(reps, rng, batch=10):
                         if not ev.is_set() and s3.get_job(jid)["state"] in ("WAITING_EVENT",) + TERMINAL:
                             ev.set()
                     time.sleep(0.003)
+                s3.close()
 
             mon = threading.Thread(target=monitor)
             mon.start()
@@ -221,7 +236,7 @@ def e5_races(reps, rng, batch=10):
                 ready[jid].wait(timeout=10)
                 t_target = dl + p[f"{kind}_off"]
                 if t_target - time.time() > 0.003:
-                    time.sleep(t_target - time.time() - 0.002)
+                    time.sleep(max(0.0, t_target - time.time() - 0.002))
                 while time.time() < t_target:
                     pass
                 t_send = time.time()
@@ -230,8 +245,8 @@ def e5_races(reps, rng, batch=10):
                     r = s2.submit_event(jid, "evt-race-a-" + jid, "approval", {"approval_id": apr})
                 else:
                     r = s2.cancel(jid)
-                    r["committed_at"] = time.time()
                 results[(jid, kind)] = (t_send, r)
+                s2.close()
 
             ths = [threading.Thread(target=actor, args=(p, k)) for p in plan for k in ("approve", "cancel")]
             [t.start() for t in ths]
@@ -240,6 +255,10 @@ def e5_races(reps, rng, batch=10):
             mon.join()
             for p in plan:
                 wait_state(store, p["job_id"], TERMINAL)
+            # A terminal job can still have a local in-flight call. Wait for close_run,
+            # then measure from jobs.finished_at, independently of the attempt outcome.
+            wait_for(lambda: not store.conn.execute(
+                "SELECT 1 FROM step_runs WHERE ended_at IS NULL LIMIT 1").fetchone())
             for p in plan:
                 jid = p["job_id"]
                 j = store.get_job(jid)
@@ -250,23 +269,28 @@ def e5_races(reps, rng, batch=10):
                 cancel_run = store.conn.execute("SELECT step_key, outcome, ended_at FROM step_runs WHERE job_id=? "
                                                 "AND outcome LIKE 'aborted%' OR (job_id=? AND outcome='discarded_late_result')",
                                                 (jid, jid)).fetchall()
+                last_end = store.conn.execute("SELECT MAX(ended_at) FROM step_runs WHERE job_id=?", (jid,)).fetchone()[0]
                 t_w = transition_ts(store, jid, "RUNNING", "WAITING_EVENT")
                 out.append({"exp": "e5", "rep": p["i"], "job_id": jid, "final": j["state"],
                             "reached_waiting_before_deadline_ms": round((j["deadline"] - t_w) * 1000, 2) if t_w else None,
                             "terminal_from": term[0][1] if term else None, "n_terminal_transitions": len(term),
                             "approve_offset_ms": round(p["approve_off"] * 1000, 2),
                             "cancel_offset_ms": round(p["cancel_off"] * 1000, 2),
-                            "approve_sent_ms": round((ta - j["deadline"]) * 1000, 2),
-                            "cancel_sent_ms": round((tc - j["deadline"]) * 1000, 2),
+                            "approve_sent_ms": (ta - j["deadline"]) * 1000,
+                            "cancel_sent_ms": (tc - j["deadline"]) * 1000,
                             "approval_outcome": ra["outcome"], "cancel_outcome": rc["outcome"],
                             "cancel_was": rc.get("was"),
-                            "terminal_ts_minus_deadline_ms": round((term[0][0] - j["deadline"]) * 1000, 2) if term else None,
+                            "terminal_ts_minus_deadline_ms": (term[0][0] - j["deadline"]) * 1000 if term else None,
                             "aborted_or_discarded_steps": json.dumps([tuple(x[:2]) for x in cancel_run]),
-                            "cancel_stop_ms": round((cancel_run[0][2] - j["finished_at"]) * 1000, 2)
-                            if (cancel_run and j["state"] == "CANCELLED" and rc.get("was") == "RUNNING") else None})
-        time.sleep(0.3)
-        _ = tw
-    pubs = FakePublisherService(pub_db).publications_by_key()
+                            "cancel_stop_ms": round((last_end - j["finished_at"]) * 1000, 2)
+                            if (last_end and j["state"] == "CANCELLED" and rc.get("was") == "RUNNING") else None})
+        wait_for(lambda: not store.conn.execute(
+            "SELECT 1 FROM outbox WHERE delivered_at IS NULL LIMIT 1").fetchone())
+        if tw.error:
+            raise RuntimeError("E5 worker failed") from tw.error
+    receiver = FakePublisherService(pub_db)
+    with closing(receiver.conn):
+        pubs = receiver.publications_by_key()
     for r in out:
         p = pubs.get(f"{r['job_id']}:publish")
         r["published"] = p is not None
@@ -290,39 +314,49 @@ def e6_restart_while_waiting(reps):
             cfg_path = os.path.join(d, "cfg.json")
             cfg.dump(cfg_path)
             store = Store(db, cfg)
-            pub_db = os.path.join(d, "pub.db")
             w = spawn_worker(db, cfg_path, "w1", log_file=os.path.join(d, "w1.log"))
-            dl = 2.0 if variant == "deadline_while_down" else 60.0
-            jid = store.create_job("tenant-a", f"e6-{rep}", limits={"deadline_s": dl})[0]["job_id"]
-            wait_state(store, jid, ("WAITING_EVENT",))
-            open_runs = store.conn.execute("SELECT COUNT(*) FROM step_runs WHERE ended_at IS NULL").fetchone()[0]
-            t_kill = hard_kill(w)
+            try:
+                dl = 2.0 if variant == "deadline_while_down" else 60.0
+                jid = store.create_job("tenant-a", f"e6-{rep}", limits={"deadline_s": dl})[0]["job_id"]
+                wait_state(store, jid, ("WAITING_EVENT",))
+                open_runs = store.conn.execute("SELECT COUNT(*) FROM step_runs WHERE ended_at IS NULL").fetchone()[0]
+                before = store.get_job(jid)
+            finally:
+                t_kill = hard_kill(w)
+            persisted = store.get_job(jid)
             ev = None
             if variant == "approval_while_down":
-                ev = approve(store, jid)
+                ev = approve(store, jid, approval_id=before["approval_id"])
             elif variant == "deadline_while_down":
                 time.sleep(max(0.0, store.get_job(jid)["deadline"] - time.time()) + 0.3)
             time.sleep(0.5)
             state_while_down = state(store, jid)
             t_spawn = time.time()
             w2 = spawn_worker(db, cfg_path, "w1", log_file=os.path.join(d, "w2.log"))
-            ready = wait_for(lambda: ro(db).execute("SELECT ready_at FROM workers WHERE started_at>=? AND ready_at "
-                                                    "IS NOT NULL", (t_spawn,)).fetchone())[0]
-            if variant == "approval_after_restart":
-                ev = approve(store, jid)
-            final = wait_state(store, jid, TERMINAL)
-            hard_kill(w2)
+            try:
+                ready = wait_for(lambda: store.conn.execute("SELECT ready_at FROM workers WHERE started_at>=? AND ready_at "
+                                                        "IS NOT NULL", (t_spawn,)).fetchone())[0]
+                after = store.get_job(jid)
+                if variant == "approval_after_restart":
+                    ev = approve(store, jid, approval_id=before["approval_id"])
+                final = wait_state(store, jid, TERMINAL)
+            finally:
+                hard_kill(w2)
             j = store.get_job(jid)
             first_after = store.conn.execute("SELECT MIN(started_at) FROM step_runs WHERE job_id=? AND started_at>?",
                                              (jid, t_spawn)).fetchone()[0]
             out.append({"exp": "e6", "rep": rep, "variant": variant, "job_id": jid, "final": final,
-                        "open_step_runs_while_waiting": open_runs, "state_while_worker_down": state_while_down,
+                        "approval_id_before": before["approval_id"], "approval_id_persisted": persisted["approval_id"],
+                        "approval_id_after": after["approval_id"], "deadline_before": before["deadline"],
+                        "deadline_after": after["deadline"], "open_step_runs_while_waiting": open_runs,
+                        "state_while_worker_down": state_while_down,
                         "event_outcome": ev["outcome"] if ev else None,
                         "worker_ready_to_first_step_ms": round((first_after - ready) * 1000, 2) if first_after else None,
                         "worker_ready_to_terminal_ms": round((j["finished_at"] - ready) * 1000, 2),
                         "timeout_lateness_ms": round((j["finished_at"] - j["deadline"]) * 1000, 2)
                         if final == "TIMED_OUT" else None,
                         "downtime_s": round(t_spawn - t_kill, 3)})
+            store.close()
     return out
 
 
@@ -365,13 +399,15 @@ def e7_cancel_stop(n, rng):
                         "last_step": last[0] if last else None, "last_run_outcome": last[1] if last else None,
                         "stop_latency_ms": stop_ms})
         time.sleep(0.3)
-    calls = [dict(c) for c in ro(ledger).execute("SELECT step_key, outcome FROM calls WHERE provider='llm'")]
+    with closing(ro(ledger)) as c:
+        calls = [dict(row) for row in c.execute("SELECT step_key, outcome FROM calls WHERE provider='llm'")]
     return out, check_invariants(store.conn), Counter(c["outcome"] for c in calls)
 
 
 def summarize(name, vals):
     v = [x for x in vals if x is not None]
-    return {"metric": name, "n": len(v), "p50": round(pct(v, 50), 3), "p95": round(pct(v, 95), 3),
+    return {"metric": name, "n": len(v), "p50": round(pct(v, 50), 3) if v else None,
+            "p95": round(pct(v, 95), 3) if v else None,
             "max": round(max(v), 3) if v else None}
 
 
@@ -380,8 +416,11 @@ def main(argv=None):
     ap.add_argument("--race-reps", type=int, default=300)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--n", type=int, default=100)
-    ap.add_argument("--out", default=RAW)
+    ap.add_argument("--out", default=NEW_RAW)
     a = ap.parse_args(argv)
+    if a.n < 1 or a.race_reps < 1:
+        ap.error("positive sample sizes required")
+    print(f"Output directory: {a.out}", flush=True)
     rng = random.Random(a.seed)
     # worker and event senders are threads of ONE process here: shorten the GIL switch interval
     # (default 5 ms) so that measured latencies are not dominated by GIL hand-offs
@@ -391,7 +430,7 @@ def main(argv=None):
     from agentrt.logs import setup_logging
     os.makedirs(WORK, exist_ok=True)
     setup_logging(path=os.path.join(WORK, "events_experiment.log"))
-    summary = {"seed": a.seed, "env": environment(), "time_scale": 1.0, "gil_switch_interval_s": 0.0005}
+    summary = {"schema": 2, "e1_n": a.n, "e5_n": a.race_reps, "seed": a.seed, "env": environment(), "time_scale": 1.0, "gil_switch_interval_s": 0.0005}
 
     e1, inv1 = e1_approval_on_time(a.n, rng)
     e2, inv2 = e2_no_approval_timeout(40)
@@ -412,8 +451,17 @@ def main(argv=None):
     write_csv(os.path.join(a.out, "events_e6_restart_wait.csv"), e6)
     write_csv(os.path.join(a.out, "events_e7_cancel_stop.csv"), e7)
 
+    # No payloads, errors, worker names or lease tokens in the exported transition history.
+    def history():
+        for db in sorted((Path(WORK) / RUN_ID / "events").glob("*/s.db")):
+            with closing(ro(str(db))) as c:
+                for t in c.execute("SELECT job_id, src, dst, version, ts FROM transitions ORDER BY id"):
+                    yield {"exp": db.parent.name.split("_")[0], **dict(t)}
+
+    write_jsonl(os.path.join(a.out, "events_transitions.jsonl"), history())
     summary["e1"] = {"final": Counter(r["final"] for r in e1), "outcomes": Counter(r["outcome"] for r in e1),
                      "latency": [summarize("event_to_transition_ms", [r["event_to_transition_ms"] for r in e1]),
+                                 summarize("event_to_commit_return_ms", [r["event_to_commit_return_ms"] for r in e1]),
                                  summarize("client_roundtrip_ms", [r["client_roundtrip_ms"] for r in e1]),
                                  summarize("event_to_next_step_start_ms", [r["event_to_next_step_start_ms"] for r in e1])],
                      "invariants": inv1}
@@ -421,6 +469,7 @@ def main(argv=None):
                      "lateness": summarize("timeout_lateness_ms", [r["timeout_lateness_ms"] for r in e2]),
                      "step_runs_during_wait_total": sum(r["step_runs_during_wait"] for r in e2), "invariants": inv2}
     summary["e3"] = {"events_sent": sum(r["copies"] for r in e3), "applied": sum(r["applied"] for r in e3),
+                     "logical_publications": sum(r["logical_publications"] for r in e3),
                      "duplicates_detected": sum(r["duplicates"] for r in e3),
                      "jobs_with_more_than_one_transition": sum(1 for r in e3 if r["waiting_to_queued_transitions"] != 1),
                      "final": Counter(r["final"] for r in e3), "invariants": inv3}

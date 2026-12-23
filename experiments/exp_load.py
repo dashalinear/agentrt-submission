@@ -16,10 +16,9 @@ import asyncio
 import json
 import os
 import random
-import shutil
 import time
 
-from experiments.common import RAW, WORK, environment, fresh_dir, high_res_timer, write_csv
+from experiments.common import NEW_RAW, WORK, environment, fresh_dir, high_res_timer, write_csv
 
 from agentrt.config import DEFAULT_SIM, Config
 from agentrt.runtime import build_worker
@@ -89,6 +88,9 @@ async def run_once(policy: str, seed: int, trace: list[dict], scale: float, samp
     worker = build_worker(db, cfg, "w1", publisher_db=os.path.join(d, "pub.db"))
     wtask = asyncio.create_task(worker.run())
     while worker.ready_at is None:
+        if wtask.done():
+            await wtask
+            raise RuntimeError("load worker exited before ready")
         await asyncio.sleep(0.001)
     t0 = time.time()
     samples, created, rejected, approvals = [], {}, [], []
@@ -102,7 +104,8 @@ async def run_once(policy: str, seed: int, trace: list[dict], scale: float, samp
             try:
                 job, _ = store.create_job(a["tenant"], f"arr-{a['arrival_id']}", a["job_class"], a["priority"],
                                           params={"require_approval": needs_approval(seed, a["arrival_id"], approval_share),
-                                                  "collection_id": f"c{a['arrival_id']}"},
+                                                  "collection_id": f"c{a['arrival_id']}",
+                                                  "simulation_key": f"arr-{a['arrival_id']}"},
                                           limits={"deadline_s": DEADLINE_V[a["job_class"]], "step_timeout_s": 60})
                 created[job["job_id"]] = a
                 worker.wake()
@@ -113,18 +116,29 @@ async def run_once(policy: str, seed: int, trace: list[dict], scale: float, samp
         while not done.is_set():
             now = time.time()
             row = {"t_v": round((now - t0) / scale, 3)}
-            q = dict(store.conn.execute("SELECT tenant_id, COUNT(*) FROM jobs WHERE state='QUEUED' AND run_after<=? "
-                                        "GROUP BY tenant_id", (now,)).fetchall())
-            r = dict(store.conn.execute("SELECT tenant_id, COUNT(*) FROM step_runs WHERE ended_at IS NULL "
-                                        "GROUP BY tenant_id").fetchall())
-            oldest = store.conn.execute("SELECT MIN(ready_at) FROM jobs WHERE state='QUEUED'").fetchone()[0]
+            # Keep the original ready-queue metric and record the per-class data
+            # directly. Job age starts at creation and ready age at the last enqueue.
+            q = {(t, c): (n, created, ready) for t, c, n, created, ready in store.conn.execute(
+                "SELECT tenant_id, job_class, COUNT(*), MIN(created_at), MIN(MAX(ready_at, run_after)) "
+                "FROM jobs WHERE state='QUEUED' AND run_after<=? GROUP BY tenant_id, job_class", (now,))}
+            r = {(t, c): n for t, c, n in store.conn.execute(
+                "SELECT tenant_id, job_class, COUNT(*) FROM step_runs WHERE ended_at IS NULL "
+                "GROUP BY tenant_id, job_class")}
             for t in TENANTS:
-                row[f"queued_{t}"] = q.get(t, 0)
-                row[f"active_{t}"] = r.get(t, 0)
-            row["queued_total"] = sum(q.values())
+                for c in DEADLINE_V:
+                    count, created_at, _ = q.get((t, c), (0, now, now))
+                    row[f"queued_{t}_{c}"] = count
+                    row[f"active_{t}_{c}"] = r.get((t, c), 0)
+                    row[f"oldest_job_age_{t}_{c}_v"] = round((now - created_at) / scale, 4)
+                row[f"queued_{t}"] = sum(row[f"queued_{t}_{c}"] for c in DEADLINE_V)
+                row[f"active_{t}"] = sum(row[f"active_{t}_{c}"] for c in DEADLINE_V)
+            row["queued_total"] = sum(a[0] for a in q.values())
             row["active_total"] = sum(r.values())
-            row["waiting_total"] = store.conn.execute("SELECT COUNT(*) FROM jobs WHERE state='WAITING_EVENT'").fetchone()[0]
-            row["oldest_queued_age_v"] = round((now - oldest) / scale, 3) if oldest else 0.0
+            row["admitted_total"], row["waiting_total"] = store.conn.execute(
+                "SELECT COUNT(*), COUNT(CASE WHEN state='WAITING_EVENT' THEN 1 END) "
+                "FROM jobs WHERE state IN ('QUEUED','RUNNING','WAITING_EVENT')").fetchone()
+            oldest = min((a[2] for a in q.values()), default=now)
+            row["oldest_queued_age_v"] = round((now - oldest) / scale, 3)
             samples.append(row)
             await asyncio.sleep(sample_v * scale)
 
@@ -144,6 +158,10 @@ async def run_once(policy: str, seed: int, trace: list[dict], scale: float, samp
     ap_task = asyncio.create_task(approver()) if approval_share > 0 else None
     await arrivals()
     while store.conn.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('QUEUED','RUNNING','WAITING_EVENT')").fetchone()[0]:
+        for task in (wtask, st, ap_task):
+            if task is not None and task.done():
+                await task
+                raise RuntimeError("worker, sampler or approver exited while jobs were active")
         await asyncio.sleep(0.05)
     t_end = time.time()
     done.set()
@@ -163,7 +181,8 @@ async def run_once(policy: str, seed: int, trace: list[dict], scale: float, samp
         a = created[r["job_id"]]
         # a job that expired while queued: its last queued interval is never closed by a claim
         tail = (r["finished_at"] - max(r["ready_at"], r["run_after"])) if last_src.get(r["job_id"]) == "QUEUED" else 0.0
-        jobs.append({"policy": policy, "seed": seed, "job_id": r["job_id"], "tenant": r["tenant_id"],
+        jobs.append({"policy": policy, "seed": seed, "job_id": r["job_id"], "arrival_id": a["arrival_id"],
+                     "tenant": r["tenant_id"],
                      "job_class": r["job_class"], "priority": r["priority"], "phase": a["phase"],
                      "arrival_v": a["t_v"], "created_v": round((r["created_at"] - t0) / scale, 4), "state": r["state"],
                      "wait_total_v": round((r["queue_wait_total"] + max(0.0, tail)) / scale, 4),
@@ -206,11 +225,14 @@ def main(argv=None):
     ap.add_argument("--seeds", default="11,12,13,14,15")
     ap.add_argument("--policies", default=",".join(POLICIES))
     ap.add_argument("--scale", type=float, default=0.1)
-    ap.add_argument("--out", default=RAW)
+    ap.add_argument("--out", default=NEW_RAW)
     ap.add_argument("--approval-share", type=float, default=0.0)
     ap.add_argument("--approval-delay", type=float, default=20.0, help="virtual seconds until the approver answers")
     ap.add_argument("--prefix", default="load_")
     a = ap.parse_args(argv)
+    if a.scale <= 0 or not 0 <= a.approval_share <= 1:
+        ap.error("use positive --scale and --approval-share in [0,1]")
+    print(f"Output directory: {a.out}", flush=True)
     P = a.prefix
     high_res_timer()
     from agentrt.logs import setup_logging
