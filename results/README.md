@@ -1,21 +1,21 @@
-# Как читать результаты
+# Guide to the results
 
-| Данные | Роль и границы |
+| Dataset | Scope and limitations |
 |---|---|
-| [verified](verified/) | Новые локальные измерения на macOS с Python 3.12.16 и SQLite 3.55.0. Симуляторы, процессные сбои, отдельная БД публикаций с локальным клиентом. В HTTP-сериях прошлых версий был другой транспорт. |
-| [smoke](smoke/) | Независимая короткая серия на seed 11. Не входит в оценку распределений. |
-| [tables/current](tables/current/) | 15 запусков, пять парных потоков, по одному измерению на SUCCEEDED. |
-| [tables/current_approval](tables/current_approval/) | Отдельный опыт DRR, пять потоков с вероятностью approval 0,5. |
-| [real_llm](real_llm/) и [real_llm_server](real_llm_server/) | Архив двух разных моделей. Обычная серия соответствует summary.json и calls.jsonl. Сценарии recovery_*_real считаются отдельно. |
-| [raw](raw/), [raw_linux](raw_linux/), [figures](figures/), [final_run_log.txt](final_run_log.txt), [pytest_output.txt](pytest_output.txt) | Historical. Предыдущий код, включая прежнее восстановление по имени. Старые графики учитывали другое множество задач. Данные и подписи сохранены для проверки прежних выводов. |
-| [tables/windows](tables/windows/), [tables/linux](tables/linux/), [tables/approval](tables/approval/) | Пересчёт архивных raw с отбором успешных job. Ряды по классам здесь реконструированы. Для новой версии это прямые замеры. |
-| [historical_actions.json](historical_actions.json) | Исторические результаты Actions для SHA 43fdfc0. |
-| `work/` | Исключённая из Git рабочая папка для повторных прогонов и локальных баз. |
+| [verified](verified/) | Current local measurements on macOS, Python 3.12.16 and SQLite 3.55.0. The simulator used real process crashes and a local client with a separate publication database. Earlier HTTP studies used a different transport. |
+| [smoke](smoke/) | Independent short run with seed 11, excluded from the distribution estimates. |
+| [tables/current](tables/current/) | 15 runs across five arrival traces shared by three policies. Each `SUCCEEDED` job contributes one wait. |
+| [tables/current_approval](tables/current_approval/) | Separate DRR experiment with five traces and a 0.5 probability of requiring approval. |
+| [real_llm](real_llm/) and [real_llm_server](real_llm_server/) | Two archived model runs. Use `summary.json` and `calls.jsonl` for ordinary jobs. Count `recovery_*_real` scenarios separately. |
+| [raw](raw/), [raw_linux](raw_linux/), [figures](figures/), [final_run_log.txt](final_run_log.txt), [pytest_output.txt](pytest_output.txt) | Historical evidence for earlier code, including recovery by worker name. Earlier figures used a different job population. Machine-specific paths and localized diagnostics in historical transcripts were normalized to English. The recorded numbers were retained. |
+| [tables/windows](tables/windows/), [tables/linux](tables/linux/), [tables/approval](tables/approval/) | Recalculation from archived raw files using successful jobs for waits. Class time series were reconstructed for these archives. Current runs record them directly. |
+| [historical_actions.json](historical_actions.json) | Historical GitHub Actions results for commit `43fdfc0`. |
+| `work/` | Git-ignored directory for new runs and local databases. |
 
-## Единицы и фильтры
+## Units and filters
 
-В `groups.csv` и `by_seed.csv` суффикс `_v` означает виртуальные секунды. В `N_wait` посчитаны успешные job, которые дали по одному значению `wait_total_v`. В `N_admitted` входят и задачи с истёкшим сроком. В `ecdf.csv` есть все ранги. `runs.csv` сверяет нагрузку и пики активных попыток. В `matched.csv` одинаковые успешные поступления сопоставлены попарно. В `by_priority.csv` пустое значение при N=0 означает отсутствие оценки.
+In `groups.csv` and `by_seed.csv`, `_v` means virtual seconds. `N_wait` counts successful jobs, each contributing one `wait_total_v` value. `N_admitted` also includes jobs that expired. `ecdf.csv` lists every rank. `runs.csv` checks arrivals and peak concurrent attempts. `matched.csv` pairs identical arrivals that succeeded under both policies. A blank value at N=0 in `by_priority.csv` means there is no estimate.
 
-`timeseries.csv` хранит очередь, возраст и занятость по каждой группе. `threshold_cases.csv` выделяет для диагностики снимки со значительной очередью при свободных слотах и снимки около лимита. Удержание слота проверяется по открытым попыткам отдельно. При закрытии job ещё может завершаться вызов. Сумма числа попыток и размеров очередей не обязана равняться числу принятых незавершённых job.
+`timeseries.csv` records queue length, age and occupancy for each group. `threshold_cases.csv` flags snapshots with a substantial queue and free slots, or counts near a limit. Check slot usage separately against open attempts. A call can still be closing after its job terminates, so queue lengths and open attempts can sum to a different count from the unfinished admissions.
 
-Точные команды и определения метрик находятся в [отчёте](../REPORT.md). В [интерактивной версии](../charts/part3.html) раскройте нужный набор и seed в локальном браузере. GitHub показывает исходный HTML.
+See the [report](../REPORT.md) for commands and metric definitions. Open the [interactive charts](../charts/part3.html) in a local browser to select a dataset and seed. GitHub displays the HTML source.

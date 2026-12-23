@@ -1,629 +1,629 @@
-﻿Источник заявления,Выборка,Показатель,Заявлено,Пересчёт или сверка,Совпадение,Основание,Тип проверки
-recovery_runs.csv,raw,"несовпадения по job, повторам, времени после spawn, шагам, токенам и модельным ценам",{},{},да,recovery_calls.jsonl + recovery_step_runs.jsonl,JSONL ↔ CSV
-recovery_meta.json,raw,baseline seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,baseline N,10,10,да,recovery_runs.csv,raw
-REPORT.md:125,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:125,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:125,raw,"p50 [min–max], с",2.96 [2.89–3.00],2.96 [2.89–3.00],да,recovery_runs.csv,raw
-REPORT.md:125,raw,"Δ p50, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:125,raw,"spawn → готов, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:125,raw,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:125,raw,"spawn → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:137,raw,LLM,20,20,да,recovery_runs.csv,raw
-REPORT.md:137,raw,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Неизвестный исход,0,0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Доп. токены модели,0 / ≤0,0 / ≤0,да,recovery_runs.csv,raw
-REPORT.md:137,raw,Доп. цена модели,0.000000 / ≤0.000000,0.000000 / ≤0.000000,да,recovery_runs.csv,raw
-REPORT.md:424,raw,llm_calls / job,2.0,2.0,да,recovery_runs.csv,raw
-REPORT.md:425,raw,tokens_total_ok / job,348.2,348.2,да,recovery_runs.csv,raw
-REPORT.md:426,raw,cost_total_usd / job,0.000119,0.000119,да,recovery_runs.csv,raw
-REPORT.md:427,raw,Задержка симулятора,задана конфигом: 1.0 с (Part 1),задана конфигом: 1.0 с (Part 1),да,recovery_meta.json,metadata
-REPORT.md:428,raw,"p50 job, с",2.96,2.96,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s1_kill_between_steps seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s1_kill_between_steps N,10,10,да,recovery_runs.csv,raw
-REPORT.md:126,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:126,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:126,raw,"p50 [min–max], с",4.95 [4.85–5.00],4.95 [4.85–5.00],да,recovery_runs.csv,raw
-REPORT.md:126,raw,"Δ p50, с",1.99,1.99,да,recovery_runs.csv,raw
-REPORT.md:126,raw,"spawn → готов, с",1.77,1.77,да,recovery_runs.csv,raw
-REPORT.md:126,raw,"готов → первый шаг, с",0.001,0.001,да,recovery_runs.csv,raw
-REPORT.md:126,raw,"spawn → первый шаг, с",1.77,1.77,да,recovery_runs.csv,raw
-REPORT.md:138,raw,LLM,20,20,да,recovery_runs.csv,raw
-REPORT.md:138,raw,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Неизвестный исход,0,0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Доп. токены модели,0 / ≤0,0 / ≤0,да,recovery_runs.csv,raw
-REPORT.md:138,raw,Доп. цена модели,0.000000 / ≤0.000000,0.000000 / ≤0.000000,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s2a_kill_during_llm_lease seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s2a_kill_during_llm_lease N,10,10,да,recovery_runs.csv,raw
-REPORT.md:127,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:127,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:127,raw,"p50 [min–max], с",5.35 [5.19–5.43],5.35 [5.19–5.43],да,recovery_runs.csv,raw
-REPORT.md:127,raw,"Δ p50, с",2.39,2.39,да,recovery_runs.csv,raw
-REPORT.md:127,raw,"spawn → готов, с",1.73,1.73,да,recovery_runs.csv,raw
-REPORT.md:127,raw,"готов → первый шаг, с",0.409,0.409,да,recovery_runs.csv,raw
-REPORT.md:127,raw,"spawn → первый шаг, с",2.09,2.09,да,recovery_runs.csv,raw
-REPORT.md:139,raw,LLM,30,30,да,recovery_runs.csv,raw
-REPORT.md:139,raw,LLM повтор,10,10,да,recovery_runs.csv,raw
-REPORT.md:139,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Неизвестный исход,10,10,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Доп. токены модели,0 / ≤2994,0 / ≤2994,да,recovery_runs.csv,raw
-REPORT.md:139,raw,Доп. цена модели,0.000000 / ≤0.001349,0.000000 / ≤0.001349,да,recovery_runs.csv,raw
-REPORT.md:170,raw,worker_ready_after_spawn_s,1.73,1.73,да,recovery_runs.csv,raw
-REPORT.md:170,raw,resume_after_ready_s,0.41,0.41,да,recovery_runs.csv,raw
-REPORT.md:170,raw,resume_after_spawn_s,2.09,2.09,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s2b_kill_during_llm_restart N,10,10,да,recovery_runs.csv,raw
-REPORT.md:128,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:128,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:128,raw,"p50 [min–max], с",4.96 [4.87–5.11],4.96 [4.87–5.11],да,recovery_runs.csv,raw
-REPORT.md:128,raw,"Δ p50, с",2.00,2.00,да,recovery_runs.csv,raw
-REPORT.md:128,raw,"spawn → готов, с",1.71,1.71,да,recovery_runs.csv,raw
-REPORT.md:128,raw,"готов → первый шаг, с",0.022,0.022,да,recovery_runs.csv,raw
-REPORT.md:128,raw,"spawn → первый шаг, с",1.71,1.71,да,recovery_runs.csv,raw
-REPORT.md:140,raw,LLM,30,30,да,recovery_runs.csv,raw
-REPORT.md:140,raw,LLM повтор,10,10,да,recovery_runs.csv,raw
-REPORT.md:140,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Неизвестный исход,10,10,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Доп. токены модели,0 / ≤2994,0 / ≤2994,да,recovery_runs.csv,raw
-REPORT.md:140,raw,Доп. цена модели,0.000000 / ≤0.001349,0.000000 / ≤0.001349,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s3a_crash_after_publish N,10,10,да,recovery_runs.csv,raw
-REPORT.md:129,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:129,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:129,raw,"p50 [min–max], с",5.00 [4.93–5.15],5.00 [4.93–5.15],да,recovery_runs.csv,raw
-REPORT.md:129,raw,"Δ p50, с",2.05,2.05,да,recovery_runs.csv,raw
-REPORT.md:129,raw,"spawn → готов, с",1.81,1.81,да,recovery_runs.csv,raw
-REPORT.md:129,raw,"готов → первый шаг, с",0.022,0.022,да,recovery_runs.csv,raw
-REPORT.md:129,raw,"spawn → первый шаг, с",1.83,1.83,да,recovery_runs.csv,raw
-REPORT.md:141,raw,LLM,20,20,да,recovery_runs.csv,raw
-REPORT.md:141,raw,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Неизвестный исход,0,0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Физ. / лог. публикации,20 / 10,20 / 10,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Доп. токены модели,0 / ≤0,0 / ≤0,да,recovery_runs.csv,raw
-REPORT.md:141,raw,Доп. цена модели,0.000000 / ≤0.000000,0.000000 / ≤0.000000,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s3b_ack_lost_network seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s3b_ack_lost_network N,10,10,да,recovery_runs.csv,raw
-REPORT.md:130,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:130,raw,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:130,raw,"p50 [min–max], с",3.41 [3.32–3.51],3.41 [3.32–3.51],да,recovery_runs.csv,raw
-REPORT.md:130,raw,"Δ p50, с",0.45,0.45,да,recovery_runs.csv,raw
-REPORT.md:130,raw,"spawn → готов, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:130,raw,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:130,raw,"spawn → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:142,raw,LLM,20,20,да,recovery_runs.csv,raw
-REPORT.md:142,raw,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Неизвестный исход,0,0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Физ. / лог. публикации,20 / 10,20 / 10,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Доп. токены модели,0 / ≤0,0 / ≤0,да,recovery_runs.csv,raw
-REPORT.md:142,raw,Доп. цена модели,0.000000 / ≤0.000000,0.000000 / ≤0.000000,да,recovery_runs.csv,raw
-recovery_meta.json,raw,s4_transient_repeated seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw,s4_transient_repeated N,10,10,да,recovery_runs.csv,raw
-REPORT.md:131,raw,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:131,raw,Итог,FAILED: 10,FAILED: 10,да,recovery_runs.csv,raw
-REPORT.md:131,raw,"p50 [min–max], с",7.41 [6.72–7.99],7.41 [6.72–7.99],да,recovery_runs.csv,raw
-REPORT.md:131,raw,"Δ p50, с",4.45,4.45,да,recovery_runs.csv,raw
-REPORT.md:131,raw,"spawn → готов, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:131,raw,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:131,raw,"spawn → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:143,raw,LLM,40,40,да,recovery_runs.csv,raw
-REPORT.md:143,raw,LLM повтор,30,30,да,recovery_runs.csv,raw
-REPORT.md:143,raw,tool повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Неизвестный исход,0,0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Физ. / лог. публикации,0 / 0,0 / 0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Доп. токены модели,0 / ≤0,0 / ≤0,да,recovery_runs.csv,raw
-REPORT.md:143,raw,Доп. цена модели,0.000000 / ≤0.000000,0.000000 / ≤0.000000,да,recovery_runs.csv,raw
-REPORT.md:154,raw,"Паузы всех повторов, с","[0.28, 0.77, 1.68]; [0.34, 0.70, 1.51]; [0.27, 0.55, 1.96]; [0.33, 0.68, 1.64]; [0.50, 0.76, 1.98]; [0.48, 0.81, 1.37]; [0.33, 0.77, 1.82]; [0.34, 0.56, 1.17]; [0.41, 0.77, 1.36]; [0.26, 0.57, 1.14]","[0.28, 0.77, 1.68]; [0.34, 0.70, 1.51]; [0.27, 0.55, 1.96]; [0.33, 0.68, 1.64]; [0.50, 0.76, 1.98]; [0.48, 0.81, 1.37]; [0.33, 0.77, 1.82]; [0.34, 0.56, 1.17]; [0.41, 0.77, 1.36]; [0.26, 0.57, 1.14]",да,recovery_runs.csv,raw
-REPORT.md:154,raw,Сумма transient попыток,всего 40 неудачных попыток в 10 прогонах,всего 40 неудачных попыток в 10 прогонах,да,recovery_runs.csv,raw
-REPORT.md:154,raw,Причина сбоя,step draft#0.0 failed after 4 attempts (max_attempts=4); last error: TransientError: simulated transient LLM error (503) on draft#0.0,step draft#0.0 failed after 4 attempts (max_attempts=4); last error: TransientError: simulated transient LLM error (503) on draft#0.0,да,recovery_runs.csv,raw
-recovery_meta.json,raw,параметры среды Part 1 vs Part 2,"{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""AMD64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Windows-10-10.0.19045-SP0"", ""processor"": ""AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.7"", ""ram_gb"": 15.2, ""sqlite"": ""3.50.4"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}","{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""AMD64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Windows-10-10.0.19045-SP0"", ""processor"": ""AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.7"", ""ram_gb"": 15.2, ""sqlite"": ""3.50.4"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}",да,events_summary.json,metadata
-REPORT.md:13,raw,os,Windows-10-10.0.19045-SP0,Windows-10-10.0.19045-SP0,да,recovery_meta.json,metadata
-REPORT.md:14,raw,processor,"AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD","AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",да,recovery_meta.json,metadata
-REPORT.md:15,raw,ram_gb,15.2,15.2,да,recovery_meta.json,metadata
-REPORT.md:16,raw,python,3.13.7,3.13.7,да,recovery_meta.json,metadata
-REPORT.md:17,raw,sqlite,3.50.4,3.50.4,да,recovery_meta.json,metadata
-REPORT.md:18,raw,fastapi,0.162.0,0.162.0,да,recovery_meta.json,metadata
-REPORT.md:19,raw,starlette,1.10.0,1.10.0,да,recovery_meta.json,metadata
-REPORT.md:20,raw,uvicorn,0.54.0,0.54.0,да,recovery_meta.json,metadata
-REPORT.md:21,raw,httpx,0.28.1,0.28.1,да,recovery_meta.json,metadata
-REPORT.md:22,raw,pydantic,2.14.3,2.14.3,да,recovery_meta.json,metadata
-REPORT.md:23,raw,pytest,9.2.0,9.2.0,да,recovery_meta.json,metadata
-REPORT.md:24,raw,matplotlib,3.11.2,3.11.2,да,recovery_meta.json,metadata
-REPORT.md:25,raw,numpy,2.5.4,2.5.4,да,recovery_meta.json,metadata
-REPORT.md:26,raw,Markdown,3.11.3,3.11.3,да,recovery_meta.json,metadata
-REPORT.md:29,raw,seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_meta.json,metadata
-REPORT.md:29,raw,seed E5,Part 2: 7,Part 2: 7,да,events_summary.json,metadata
-REPORT.md:145,raw,lease_timeout_s,lease_timeout = 2.0 с,lease_timeout = 2.0 с,да,recovery_meta.json,metadata
-REPORT.md:145,raw,heartbeat_interval_s,heartbeat = 0.25 с,heartbeat = 0.25 с,да,recovery_meta.json,metadata
-REPORT.md:145,raw,backoff_base_s,backoff base = 0.5 с,backoff base = 0.5 с,да,recovery_meta.json,metadata
-REPORT.md:145,raw,backoff_cap_s,cap = 4.0 с,cap = 4.0 с,да,recovery_meta.json,metadata
-REPORT.md:108,raw,строк,34 строки,34 строки,да,sample_structured_log.jsonl,raw
-REPORT.md:36,raw,Архив тестов,"65 passed, 1 warning in 31.25s","65 passed, 1 warning in 31.25s",да,results/pytest_output.txt,архивный лог
-REPORT.md:41–105,raw,"Успешные тесты, совпадение имён",65,65,да,results/pytest_output.txt,архивный лог
-REPORT.md:236,raw,without_pollers,0.19,0.19,да,diag_e5_polling.json,только агрегат
-REPORT.md:236,raw,with_20_pollers,0.23,0.23,да,diag_e5_polling.json,только агрегат
-events_summary.json,raw,E1.final,"{""SUCCEEDED"": 100}","{""SUCCEEDED"": 100}",да,events_e1_approval.csv,CSV ↔ JSON
-events_summary.json,raw,E2.final,"{""TIMED_OUT"": 40}","{""TIMED_OUT"": 40}",да,events_e2_timeout.csv,CSV ↔ JSON
-events_summary.json,raw,E3.final,"{""SUCCEEDED"": 50}","{""SUCCEEDED"": 50}",да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw,E5.final,"{""CANCELLED"": 128, ""SUCCEEDED"": 83, ""TIMED_OUT"": 89}","{""CANCELLED"": 128, ""SUCCEEDED"": 83, ""TIMED_OUT"": 89}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E1.outcomes,"{""applied"": 100}","{""applied"": 100}",да,events_e1_approval.csv,CSV ↔ JSON
-REPORT.md:178,raw,E1,"100 job, итог: SUCCEEDED: 100","100 job, итог: SUCCEEDED: 100",да,events_e1_approval.csv,raw
-REPORT.md:178,raw,исходы,applied: 100,applied: 100,да,events_e1_approval.csv,raw
-events_summary.json,raw,E1.event_to_transition_ms,"[100, 0.157, 32.009, 45.894]","[100, 0.157, 32.009, 45.894]",да,events_e1_approval.csv,CSV ↔ JSON
-REPORT.md:182,raw,N,100,100,да,events_e1_approval.csv,raw
-REPORT.md:182,raw,"p50, мс",0.16,0.16,да,events_e1_approval.csv,raw
-REPORT.md:182,raw,"p95, мс",32.01,32.01,да,events_e1_approval.csv,raw
-REPORT.md:182,raw,"max, мс",45.89,45.89,да,events_e1_approval.csv,raw
-events_summary.json,raw,E1.client_roundtrip_ms,"[100, 0.898, 32.526, 46.739]","[100, 0.898, 32.526, 46.739]",да,events_e1_approval.csv,CSV ↔ JSON
-REPORT.md:183,raw,N,100,100,да,events_e1_approval.csv,raw
-REPORT.md:183,raw,"p50, мс",0.90,0.90,да,events_e1_approval.csv,raw
-REPORT.md:183,raw,"p95, мс",32.53,32.53,да,events_e1_approval.csv,raw
-REPORT.md:183,raw,"max, мс",46.74,46.74,да,events_e1_approval.csv,raw
-events_summary.json,raw,E1.event_to_next_step_start_ms,"[100, 12.816, 48.497, 90.181]","[100, 12.816, 48.497, 90.181]",да,events_e1_approval.csv,CSV ↔ JSON
-REPORT.md:184,raw,N,100,100,да,events_e1_approval.csv,raw
-REPORT.md:184,raw,"p50, мс",12.82,12.82,да,events_e1_approval.csv,raw
-REPORT.md:184,raw,"p95, мс",48.50,48.50,да,events_e1_approval.csv,raw
-REPORT.md:184,raw,"max, мс",90.18,90.18,да,events_e1_approval.csv,raw
-events_summary.json,raw,E2.timeout_lateness_ms,"[40, 4.074, 13.33, 14.136]","[40, 4.074, 13.33, 14.136]",да,events_e2_timeout.csv,CSV ↔ JSON
-events_summary.json,raw,E2.step_runs_during_wait_total,0,0,да,events_e2_timeout.csv,CSV ↔ JSON
-REPORT.md:192,raw,E2,"итог TIMED_OUT: 40. Запаздывание перехода относительно дедлайна: p50 = 4.074 мс, p95 = 13.33 мс, max = 14.136 мс (N = 40). Шагов, исполнявшихся во время ожидания: 0.","итог TIMED_OUT: 40. Запаздывание перехода относительно дедлайна: p50 = 4.074 мс, p95 = 13.33 мс, max = 14.136 мс (N = 40). Шагов, исполнявшихся во время ожидания: 0.",да,events_e2_timeout.csv,raw
-events_summary.json,raw,E3.events_sent,250,250,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw,E3.applied,50,50,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw,E3.duplicates_detected,200,200,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw,E3.jobs_with_more_than_one_transition,0,0,да,events_e3_duplicates.csv,CSV ↔ JSON
-REPORT.md:196,raw,copies,Отправлено 250,Отправлено 250,да,events_e3_duplicates.csv,raw
-REPORT.md:196,raw,applied,применено 50,применено 50,да,events_e3_duplicates.csv,raw
-REPORT.md:196,raw,duplicates,как дубли 200,как дубли 200,да,events_e3_duplicates.csv,raw
-events_summary.json,raw,E4.late_events,40,40,да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw,E4.event_outcomes,"{""ignored_terminal"": 40}","{""ignored_terminal"": 40}",да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw,E4.cancel_outcomes,"{""already_terminal"": 40}","{""already_terminal"": 40}",да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw,E4.state_changed,0,0,да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw,E4.version_changed,0,0,да,events_e4_late.csv,CSV ↔ JSON
-REPORT.md:200,raw,E4,ignored_terminal: 40,ignored_terminal: 40,да,events_e4_late.csv,raw
-REPORT.md:200,raw,cancel,already_terminal: 40,already_terminal: 40,да,events_e4_late.csv,raw
-events_summary.json,raw,E5.reps,300,300,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.terminal_from,"{""QUEUED->CANCELLED"": 8, ""QUEUED->TIMED_OUT"": 14, ""RUNNING->CANCELLED"": 82, ""RUNNING->SUCCEEDED"": 83, ""RUNNING->TIMED_OUT"": 46, ""WAITING_EVENT->CANCELLED"": 38, ""WAITING_EVENT->TIMED_OUT"": 29}","{""QUEUED->CANCELLED"": 8, ""QUEUED->TIMED_OUT"": 14, ""RUNNING->CANCELLED"": 82, ""RUNNING->SUCCEEDED"": 83, ""RUNNING->TIMED_OUT"": 46, ""WAITING_EVENT->CANCELLED"": 38, ""WAITING_EVENT->TIMED_OUT"": 29}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.approval_outcomes,"{""applied"": 233, ""deadline_won"": 12, ""ignored_terminal"": 55}","{""applied"": 233, ""deadline_won"": 12, ""ignored_terminal"": 55}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.cancel_outcomes,"{""already_terminal"": 172, ""cancelled"": 128}","{""already_terminal"": 172, ""cancelled"": 128}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.multi_terminal_jobs,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.orphan_publications,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.succeeded_without_publication,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.published_then_retracted,64,64,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw,E5.cancel_stop_ms,"[75, 31.14, 81.253, 92.65]","[75, 31.14, 81.253, 92.65]",да,events_e5_races.csv,CSV ↔ JSON
-"experiments/exp_events.py:77,196–197",raw,"E5 seed 7, плановые пары сдвигов",300,300,да,events_e5_races.csv,random.Random(seed) ↔ CSV
-REPORT.md:204,raw,"E5 границы U, мс","−60, +60","−50, +50",НЕТ,experiments/exp_events.py:196–197 + events_e5_races.csv,код + восстановление плана
-REPORT.md:208,raw,CANCELLED,128,128,да,events_e5_races.csv,raw
-REPORT.md:209,raw,SUCCEEDED,83,83,да,events_e5_races.csv,raw
-REPORT.md:210,raw,TIMED_OUT,89,89,да,events_e5_races.csv,raw
-REPORT.md:212,raw,terminal_from,"QUEUED->CANCELLED: 8, QUEUED->TIMED_OUT: 14, RUNNING->CANCELLED: 82, RUNNING->SUCCEEDED: 83, RUNNING->TIMED_OUT: 46, WAITING_EVENT->CANCELLED: 38, WAITING_EVENT->TIMED_OUT: 29","QUEUED->CANCELLED: 8, QUEUED->TIMED_OUT: 14, RUNNING->CANCELLED: 82, RUNNING->SUCCEEDED: 83, RUNNING->TIMED_OUT: 46, WAITING_EVENT->CANCELLED: 38, WAITING_EVENT->TIMED_OUT: 29",да,events_e5_races.csv,raw
-REPORT.md:212,raw,approval_outcomes,"applied: 233, deadline_won: 12, ignored_terminal: 55","applied: 233, deadline_won: 12, ignored_terminal: 55",да,events_e5_races.csv,raw
-REPORT.md:212,raw,cancel_outcomes,"already_terminal: 172, cancelled: 128","already_terminal: 172, cancelled: 128",да,events_e5_races.csv,raw
-REPORT.md:212,raw,runtime counters,"cancel_after_terminal: 172, events_late: 55, late_results_discarded: 55","cancel_after_terminal: 172, events_late: 55, late_results_discarded: 55",да,events_summary.json,только агрегат
-REPORT.md:214,raw,отозвано,отозванных компенсацией — 64,отозванных компенсацией — 64,да,events_e5_races.csv,raw
-REPORT.md:222,raw,SUCCEEDED закоммичен не раньше дедлайна (запрещено: шаг проверяет now ≥ deadline),0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:223,raw,TIMED_OUT раньше дедлайна,0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:224,raw,CANCELLED без успешного cancel,0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:225,raw,"cancel успешен, а итог не CANCELLED",0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:226,raw,"approval `deadline_won`, а итог не TIMED_OUT",0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:227,raw,"approval применён, хотя отправлен после дедлайна",0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:228,raw,больше одного терминального перехода,0,0,да,events_e5_races.csv,по временным меткам приложения
-REPORT.md:230,raw,E5 cancel после дедлайна,31 job получили CANCELLED позже дедлайна (до 45.84 мс),31 job получили CANCELLED позже дедлайна (до 45.84 мс),да,events_e5_races.csv,raw
-REPORT.md:242,raw,variant,approval_while_down,approval_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,rep,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,state_while_worker_down,QUEUED,QUEUED,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,worker_ready_to_first_step_ms,0.49,0.49,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,worker_ready_to_terminal_ms,66.53,66.53,да,events_e6_restart_wait.csv,raw
-REPORT.md:242,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,variant,deadline_while_down,deadline_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,rep,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,final,TIMED_OUT,TIMED_OUT,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,event_outcome,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,worker_ready_to_first_step_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,worker_ready_to_terminal_ms,-1.49,-1.49,да,events_e6_restart_wait.csv,raw
-REPORT.md:243,raw,timeout_lateness_ms,1217.56,1217.56,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,variant,approval_after_restart,approval_after_restart,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,rep,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,worker_ready_to_first_step_ms,7.82,7.82,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,worker_ready_to_terminal_ms,66.06,66.06,да,events_e6_restart_wait.csv,raw
-REPORT.md:244,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,variant,approval_while_down,approval_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,rep,1,1,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,state_while_worker_down,QUEUED,QUEUED,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,worker_ready_to_first_step_ms,0.49,0.49,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,worker_ready_to_terminal_ms,52.69,52.69,да,events_e6_restart_wait.csv,raw
-REPORT.md:245,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,variant,deadline_while_down,deadline_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,rep,1,1,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,final,TIMED_OUT,TIMED_OUT,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,event_outcome,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,worker_ready_to_first_step_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,worker_ready_to_terminal_ms,-1.22,-1.22,да,events_e6_restart_wait.csv,raw
-REPORT.md:246,raw,timeout_lateness_ms,1218.91,1218.91,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,variant,approval_after_restart,approval_after_restart,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,rep,1,1,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,worker_ready_to_first_step_ms,7.66,7.66,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,worker_ready_to_terminal_ms,64.49,64.49,да,events_e6_restart_wait.csv,raw
-REPORT.md:247,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,variant,approval_while_down,approval_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,rep,2,2,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,state_while_worker_down,QUEUED,QUEUED,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,worker_ready_to_first_step_ms,0.60,0.60,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,worker_ready_to_terminal_ms,58.76,58.76,да,events_e6_restart_wait.csv,raw
-REPORT.md:248,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,variant,deadline_while_down,deadline_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,rep,2,2,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,final,TIMED_OUT,TIMED_OUT,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,event_outcome,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,worker_ready_to_first_step_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,worker_ready_to_terminal_ms,-1.31,-1.31,да,events_e6_restart_wait.csv,raw
-REPORT.md:249,raw,timeout_lateness_ms,1210.25,1210.25,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,variant,approval_after_restart,approval_after_restart,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,rep,2,2,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,worker_ready_to_first_step_ms,8.34,8.34,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,worker_ready_to_terminal_ms,59.58,59.58,да,events_e6_restart_wait.csv,raw
-REPORT.md:250,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,variant,approval_while_down,approval_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,rep,3,3,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,state_while_worker_down,QUEUED,QUEUED,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,worker_ready_to_first_step_ms,0.53,0.53,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,worker_ready_to_terminal_ms,58.02,58.02,да,events_e6_restart_wait.csv,raw
-REPORT.md:251,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,variant,deadline_while_down,deadline_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,rep,3,3,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,final,TIMED_OUT,TIMED_OUT,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,event_outcome,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,worker_ready_to_first_step_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,worker_ready_to_terminal_ms,-1.26,-1.26,да,events_e6_restart_wait.csv,raw
-REPORT.md:252,raw,timeout_lateness_ms,1182.62,1182.62,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,variant,approval_after_restart,approval_after_restart,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,rep,3,3,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,worker_ready_to_first_step_ms,21.54,21.54,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,worker_ready_to_terminal_ms,71.75,71.75,да,events_e6_restart_wait.csv,raw
-REPORT.md:253,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,variant,approval_while_down,approval_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,rep,4,4,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,state_while_worker_down,QUEUED,QUEUED,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,worker_ready_to_first_step_ms,0.58,0.58,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,worker_ready_to_terminal_ms,62.02,62.02,да,events_e6_restart_wait.csv,raw
-REPORT.md:254,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,variant,deadline_while_down,deadline_while_down,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,rep,4,4,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,final,TIMED_OUT,TIMED_OUT,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,event_outcome,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,worker_ready_to_first_step_ms,–,–,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,worker_ready_to_terminal_ms,-1.35,-1.35,да,events_e6_restart_wait.csv,raw
-REPORT.md:255,raw,timeout_lateness_ms,1209.58,1209.58,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,variant,approval_after_restart,approval_after_restart,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,rep,4,4,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,final,SUCCEEDED,SUCCEEDED,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,open_step_runs_while_waiting,0,0,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,event_outcome,applied,applied,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,worker_ready_to_first_step_ms,13.94,13.94,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,worker_ready_to_terminal_ms,63.50,63.50,да,events_e6_restart_wait.csv,raw
-REPORT.md:256,raw,timeout_lateness_ms,–,–,да,events_e6_restart_wait.csv,raw
-events_summary.json,raw,E7.cancel_in,"{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}","{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-events_summary.json,raw,E7.stop_latency_ms[QUEUED],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-REPORT.md:264,raw,N,15,15,да,events_e7_cancel_stop.csv,raw
-REPORT.md:264,raw,"p50, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-REPORT.md:264,raw,"p95, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-REPORT.md:264,raw,"max, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-events_summary.json,raw,E7.stop_latency_ms[RUNNING],"[15, 70.28, 101.6, 107.27]","[15, 70.28, 101.6, 107.27]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-REPORT.md:265,raw,N,15,15,да,events_e7_cancel_stop.csv,raw
-REPORT.md:265,raw,"p50, мс",70.28,70.28,да,events_e7_cancel_stop.csv,raw
-REPORT.md:265,raw,"p95, мс",101.60,101.60,да,events_e7_cancel_stop.csv,raw
-REPORT.md:265,raw,"max, мс",107.27,107.27,да,events_e7_cancel_stop.csv,raw
-events_summary.json,raw,E7.stop_latency_ms[WAITING_EVENT],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-REPORT.md:266,raw,N,15,15,да,events_e7_cancel_stop.csv,raw
-REPORT.md:266,raw,"p50, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-REPORT.md:266,raw,"p95, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-REPORT.md:266,raw,"max, мс",0.00,0.00,да,events_e7_cancel_stop.csv,raw
-REPORT.md:268,raw,LLM E7,"cancelled: 15, ok: 15","cancelled: 15, ok: 15",да,events_summary.json,только агрегат
-REPORT.md:274,raw,transitions_checked,1400,1400,да,events_summary.json,только агрегат
-REPORT.md:274,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:274,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:274,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:274,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:274,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-REPORT.md:275,raw,transitions_checked,400,400,да,events_summary.json,только агрегат
-REPORT.md:275,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:275,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:275,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:275,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:275,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-REPORT.md:276,raw,transitions_checked,700,700,да,events_summary.json,только агрегат
-REPORT.md:276,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:276,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:276,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:276,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:276,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-REPORT.md:277,raw,transitions_checked,400,400,да,events_summary.json,только агрегат
-REPORT.md:277,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:277,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:277,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:277,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:277,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-REPORT.md:278,raw,transitions_checked,3778,3778,да,events_summary.json,только агрегат
-REPORT.md:278,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:278,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:278,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:278,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:278,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-REPORT.md:279,raw,transitions_checked,285,285,да,events_summary.json,только агрегат
-REPORT.md:279,raw,invalid_transitions,0,0,да,events_summary.json,только агрегат
-REPORT.md:279,raw,terminal_changes,0,0,да,events_summary.json,только агрегат
-REPORT.md:279,raw,version_gaps,0,0,да,events_summary.json,только агрегат
-REPORT.md:279,raw,multiple_terminal,0,0,да,events_summary.json,только агрегат
-REPORT.md:279,raw,log_state_mismatch,0,0,да,events_summary.json,только агрегат
-recovery_runs.csv,raw_linux,"несовпадения по job, повторам, времени после spawn, шагам, токенам и модельным ценам",{},{},да,recovery_calls.jsonl + recovery_step_runs.jsonl,JSONL ↔ CSV
-recovery_meta.json,raw_linux,baseline seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,baseline N,10,10,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,"p50 [min–max], с",2.78 [2.77–2.83],2.78 [2.77–2.83],да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:162,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s1_kill_between_steps seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s1_kill_between_steps N,10,10,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,"p50 [min–max], с",3.72 [3.65–3.80],3.72 [3.65–3.80],да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,"готов → первый шаг, с",0.000,0.000,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:163,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s2a_kill_during_llm_lease seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s2a_kill_during_llm_lease N,10,10,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,"p50 [min–max], с",5.12 [5.06–5.23],5.12 [5.06–5.23],да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,"готов → первый шаг, с",1.308,1.308,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,LLM повтор,10,10,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:164,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-REPORT.md:170,raw_linux,worker_ready_after_spawn_s,0.74,0.74,да,recovery_runs.csv,raw
-REPORT.md:170,raw_linux,resume_after_ready_s,1.31,1.31,да,recovery_runs.csv,raw
-REPORT.md:170,raw_linux,resume_after_spawn_s,2.02,2.02,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s2b_kill_during_llm_restart N,10,10,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,"p50 [min–max], с",3.86 [3.80–3.89],3.86 [3.80–3.89],да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,"готов → первый шаг, с",0.000,0.000,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,LLM повтор,10,10,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,Физ. / лог. публикации,10 / 10,10 / 10,да,recovery_runs.csv,raw
-REPORT.md:165,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s3a_crash_after_publish N,10,10,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,"p50 [min–max], с",3.74 [3.72–3.78],3.74 [3.72–3.78],да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,"готов → первый шаг, с",0.000,0.000,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,Физ. / лог. публикации,20 / 10,20 / 10,да,recovery_runs.csv,raw
-REPORT.md:166,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s3b_ack_lost_network seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s3b_ack_lost_network N,10,10,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,Итог,SUCCEEDED: 10,SUCCEEDED: 10,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,"p50 [min–max], с",3.33 [3.18–3.40],3.33 [3.18–3.40],да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,LLM повтор,0,0,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,Физ. / лог. публикации,20 / 10,20 / 10,да,recovery_runs.csv,raw
-REPORT.md:167,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s4_transient_repeated seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,s4_transient_repeated N,10,10,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,N,10,10,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,Итог,FAILED: 10,FAILED: 10,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,"p50 [min–max], с",7.23 [6.49–7.78],7.23 [6.49–7.78],да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,"готов → первый шаг, с",–,–,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,LLM повтор,30,30,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,Повтор после checkpoint,0,0,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,Физ. / лог. публикации,0 / 0,0 / 0,да,recovery_runs.csv,raw
-REPORT.md:168,raw_linux,Дубли,0,0,да,recovery_runs.csv,raw
-recovery_meta.json,raw_linux,параметры среды Part 1 vs Part 2,"{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""x86_64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"", ""processor"": """", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.18"", ""ram_gb"": 7.4, ""sqlite"": ""3.46.1"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}","{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""x86_64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"", ""processor"": """", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.18"", ""ram_gb"": 7.4, ""sqlite"": ""3.46.1"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}",да,events_summary.json,metadata
-REPORT.md:158,raw_linux,os,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,да,recovery_meta.json,metadata
-REPORT.md:158,raw_linux,python,3.13.18,3.13.18,да,recovery_meta.json,metadata
-REPORT.md:283,raw_linux,os,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,да,recovery_meta.json,metadata
-REPORT.md:283,raw_linux,python,3.13.18,3.13.18,да,recovery_meta.json,metadata
-REPORT.md:38,raw_linux,Архив тестов,"65 passed, 1 warning in 32.58s","65 passed, 1 warning in 32.58s",да,results/raw_linux/pytest_output.txt,архивный лог
-REPORT.md:41–105,raw_linux,"Успешные тесты, совпадение имён",65,65,да,results/raw_linux/pytest_output.txt,архивный лог
-REPORT.md:236,raw_linux,without_pollers,0.14,0.14,да,diag_e5_polling.json,только агрегат
-REPORT.md:236,raw_linux,with_20_pollers,7.21,7.21,да,diag_e5_polling.json,только агрегат
-events_summary.json,raw_linux,E1.final,"{""SUCCEEDED"": 100}","{""SUCCEEDED"": 100}",да,events_e1_approval.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E2.final,"{""TIMED_OUT"": 40}","{""TIMED_OUT"": 40}",да,events_e2_timeout.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E3.final,"{""SUCCEEDED"": 50}","{""SUCCEEDED"": 50}",да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.final,"{""CANCELLED"": 63, ""SUCCEEDED"": 175, ""TIMED_OUT"": 62}","{""CANCELLED"": 63, ""SUCCEEDED"": 175, ""TIMED_OUT"": 62}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E1.outcomes,"{""applied"": 100}","{""applied"": 100}",да,events_e1_approval.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E1.event_to_transition_ms,"[100, 0.43, 8.981, 54.027]","[100, 0.43, 8.981, 54.027]",да,events_e1_approval.csv,CSV ↔ JSON
-REPORT.md:287,raw_linux,E1,SUCCEEDED: 100; event → transition p50 0.43 / p95 8.981 мс (N = 100),SUCCEEDED: 100; event → transition p50 0.43 / p95 8.981 мс (N = 100),да,events_e1_approval.csv,raw
-events_summary.json,raw_linux,E1.client_roundtrip_ms,"[100, 1.051, 9.64, 54.714]","[100, 1.051, 9.64, 54.714]",да,events_e1_approval.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E1.event_to_next_step_start_ms,"[100, 3.065, 57.154, 96.39]","[100, 3.065, 57.154, 96.39]",да,events_e1_approval.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E2.timeout_lateness_ms,"[40, 3.54, 6.789, 7.3]","[40, 3.54, 6.789, 7.3]",да,events_e2_timeout.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E2.step_runs_during_wait_total,0,0,да,events_e2_timeout.csv,CSV ↔ JSON
-REPORT.md:288,raw_linux,E2,TIMED_OUT: 40; опоздание таймаута p50 3.54 / p95 6.789 мс (N = 40); шагов во время ожидания: 0,TIMED_OUT: 40; опоздание таймаута p50 3.54 / p95 6.789 мс (N = 40); шагов во время ожидания: 0,да,events_e2_timeout.csv,raw
-events_summary.json,raw_linux,E3.events_sent,250,250,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E3.applied,50,50,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E3.duplicates_detected,200,200,да,events_e3_duplicates.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E3.jobs_with_more_than_one_transition,0,0,да,events_e3_duplicates.csv,CSV ↔ JSON
-REPORT.md:289,raw_linux,copies,отправлено 250,отправлено 250,да,events_e3_duplicates.csv,raw
-REPORT.md:289,raw_linux,applied,применено 50,применено 50,да,events_e3_duplicates.csv,raw
-REPORT.md:289,raw_linux,duplicates,дублей 200,дублей 200,да,events_e3_duplicates.csv,raw
-events_summary.json,raw_linux,E4.late_events,40,40,да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E4.event_outcomes,"{""ignored_terminal"": 40}","{""ignored_terminal"": 40}",да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E4.cancel_outcomes,"{""already_terminal"": 40}","{""already_terminal"": 40}",да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E4.state_changed,0,0,да,events_e4_late.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E4.version_changed,0,0,да,events_e4_late.csv,CSV ↔ JSON
-REPORT.md:290,raw_linux,E4,ignored_terminal: 40,ignored_terminal: 40,да,events_e4_late.csv,raw
-events_summary.json,raw_linux,E5.reps,300,300,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.terminal_from,"{""QUEUED->CANCELLED"": 5, ""QUEUED->TIMED_OUT"": 2, ""RUNNING->CANCELLED"": 26, ""RUNNING->SUCCEEDED"": 175, ""RUNNING->TIMED_OUT"": 31, ""WAITING_EVENT->CANCELLED"": 32, ""WAITING_EVENT->TIMED_OUT"": 29}","{""QUEUED->CANCELLED"": 5, ""QUEUED->TIMED_OUT"": 2, ""RUNNING->CANCELLED"": 26, ""RUNNING->SUCCEEDED"": 175, ""RUNNING->TIMED_OUT"": 31, ""WAITING_EVENT->CANCELLED"": 32, ""WAITING_EVENT->TIMED_OUT"": 29}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.approval_outcomes,"{""applied"": 239, ""deadline_won"": 4, ""ignored_terminal"": 57}","{""applied"": 239, ""deadline_won"": 4, ""ignored_terminal"": 57}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.cancel_outcomes,"{""already_terminal"": 237, ""cancelled"": 63}","{""already_terminal"": 237, ""cancelled"": 63}",да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.multi_terminal_jobs,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.orphan_publications,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.succeeded_without_publication,0,0,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.published_then_retracted,19,19,да,events_e5_races.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E5.cancel_stop_ms,"[26, 10.42, 24.363, 31.86]","[26, 10.42, 24.363, 31.86]",да,events_e5_races.csv,CSV ↔ JSON
-"experiments/exp_events.py:77,196–197",raw_linux,"E5 seed 7, плановые пары сдвигов",300,300,да,events_e5_races.csv,random.Random(seed) ↔ CSV
-REPORT.md:291,raw_linux,E5,"CANCELLED: 63, SUCCEEDED: 175, TIMED_OUT: 62","CANCELLED: 63, SUCCEEDED: 175, TIMED_OUT: 62",да,events_e5_races.csv,raw
-REPORT.md:291,raw_linux,E5 cancel после дедлайна,нарушений правила гонок по каждой job: 0; CANCELLED позже дедлайна (допустимо): 4,нарушений правила гонок по каждой job: 0; CANCELLED позже дедлайна (допустимо): 4,да,events_e5_races.csv,raw
-REPORT.md:292,raw_linux,E6,15 из 15,15 из 15,да,events_e6_restart_wait.csv,raw
-events_summary.json,raw_linux,E7.cancel_in,"{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}","{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E7.stop_latency_ms[QUEUED],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-events_summary.json,raw_linux,E7.stop_latency_ms[RUNNING],"[15, 55.16, 76.224, 87.69]","[15, 55.16, 76.224, 87.69]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-REPORT.md:293,raw_linux,E7,p50 55.16 / p95 76.224 мс (N = 15),p50 55.16 / p95 76.224 мс (N = 15),да,events_e7_cancel_stop.csv,raw
-events_summary.json,raw_linux,E7.stop_latency_ms[WAITING_EVENT],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",да,events_e7_cancel_stop.csv,CSV ↔ JSON
-REPORT.md:294,raw_linux,Сумма проверок,"проверено переходов 7072, нарушений 0","проверено переходов 7072, нарушений 0",да,events_summary.json,только агрегат
-recovery_runs_real.csv,real_llm,"несовпадения по job, повторам, времени после spawn, шагам, токенам и модельным ценам",{},{},да,recovery_calls_real.jsonl + recovery_step_runs_real.jsonl,JSONL ↔ CSV
-recovery_meta_real.json,real_llm,baseline seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm,baseline N,5,5,да,recovery_runs_real.csv,raw
-REPORT.md:445,real_llm,baseline,5 / SUCCEEDED: 5 / 23.75 / 1,5 / SUCCEEDED: 5 / 23.75 / 1,да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm,s2b_kill_during_llm_restart N,5,5,да,recovery_runs_real.csv,raw
-REPORT.md:446,real_llm,kill,5 / SUCCEEDED: 5 / 2.62,5 / SUCCEEDED: 5 / 2.62,да,recovery_runs_real.csv,raw
-REPORT.md:447,real_llm,"kill, модель токенов",5 / 0 / ≤1498 / 0,5 / 0 / ≤1498 / 0,да,recovery_runs_real.csv,"арифметика, не подтверждение границы"
-recovery_meta_real.json,real_llm,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm,s3a_crash_after_publish N,5,5,да,recovery_runs_real.csv,raw
-REPORT.md:448,real_llm,publish crash,5 / SUCCEEDED: 5 / 10 / 5 / 0 / 2.60,5 / SUCCEEDED: 5 / 10 / 5 / 0 / 2.60,да,recovery_runs_real.csv,raw
-summary.json,real_llm,model,qwen3.5:4b,qwen3.5:4b,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,llm_calls,9,9,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,llm_calls_ok,9,9,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,prompt_tokens,1382,1382,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,completion_tokens,931,931,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,cost_usd,0.000766,0.000766,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm,llm_latency_s,"{""max"": 35.06983160972595, ""n"": 9, ""p50"": 21.080333471298218}","{""max"": 35.06983160972595, ""n"": 9, ""p50"": 21.080333471298218}",да,calls.jsonl,JSONL ↔ JSON
-REPORT.md:436,real_llm,Модель,qwen3.5:4b,qwen3.5:4b,да,calls.jsonl,raw
-REPORT.md:437,real_llm,Состояние,SUCCEEDED: 3,SUCCEEDED: 3,да,summary.json → jobs,построчный JSON
-REPORT.md:438,real_llm,"min–max job, с",91.76–95.39 (N = 3),91.76–95.39 (N = 3),да,summary.json → jobs,построчный JSON
-REPORT.md:439,real_llm,ok / всего,9 / 9,9 / 9,да,calls.jsonl,raw
-REPORT.md:440,real_llm,"p50 / max, с",21.08 / 35.07 (N = 9),21.08 / 35.07 (N = 9),да,calls.jsonl,raw
-REPORT.md:441,real_llm,prompt / completion,1382 / 931,1382 / 931,да,calls.jsonl,raw
-REPORT.md:442,real_llm,Условные USD,0.000766,0.000766,да,calls.jsonl + summary.json → price_per_1k,raw
-REPORT.md:443,real_llm,Решения,request_approval/llm: 3,request_approval/llm: 3,да,summary.json → jobs.decisions,построчный JSON
-REPORT.md:444,real_llm,Уникальные ответы,«REQUEST_APPROVAL»,«REQUEST_APPROVAL»,да,summary.json → jobs.decisions,построчный JSON
-REPORT.md:452,real_llm,TransientError,1 вызов LLM завершился,1 вызов LLM завершился,да,recovery_calls_real.jsonl,raw
-recovery_runs_real.csv,real_llm_server,"несовпадения по job, повторам, времени после spawn, шагам, токенам и модельным ценам",{},{},да,recovery_calls_real.jsonl + recovery_step_runs_real.jsonl,JSONL ↔ CSV
-recovery_meta_real.json,real_llm_server,baseline seeds,[1000],[1000],да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm_server,baseline N,1,1,да,recovery_runs_real.csv,raw
-REPORT.md:473,real_llm_server,baseline,1 / SUCCEEDED: 1 / 3.06 / 0,1 / SUCCEEDED: 1 / 3.06 / 0,да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm_server,s2b_kill_during_llm_restart seeds,[1000],[1000],да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm_server,s2b_kill_during_llm_restart N,1,1,да,recovery_runs_real.csv,raw
-REPORT.md:474,real_llm_server,kill,1 / SUCCEEDED: 1 / 1.31,1 / SUCCEEDED: 1 / 1.31,да,recovery_runs_real.csv,raw
-REPORT.md:475,real_llm_server,"kill, модель токенов",1 / 0 / ≤299 / 0,1 / 0 / ≤299 / 0,да,recovery_runs_real.csv,"арифметика, не подтверждение границы"
-recovery_meta_real.json,real_llm_server,s3a_crash_after_publish seeds,[1000],[1000],да,recovery_runs_real.csv,raw
-recovery_meta_real.json,real_llm_server,s3a_crash_after_publish N,1,1,да,recovery_runs_real.csv,raw
-REPORT.md:476,real_llm_server,publish crash,1 / SUCCEEDED: 1 / 2 / 1 / 0 / 1.37,1 / SUCCEEDED: 1 / 2 / 1 / 0 / 1.37,да,recovery_runs_real.csv,raw
-summary.json,real_llm_server,model,qwen3.8-27b,qwen3.8-27b,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,llm_calls,6,6,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,llm_calls_ok,6,6,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,prompt_tokens,702,702,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,completion_tokens,910,910,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,cost_usd,0.0,0.0,да,calls.jsonl,JSONL ↔ JSON
-summary.json,real_llm_server,llm_latency_s,"{""max"": 1.9775030612945557, ""n"": 6, ""p50"": 1.720188021659851}","{""max"": 1.9775030612945557, ""n"": 6, ""p50"": 1.720188021659851}",да,calls.jsonl,JSONL ↔ JSON
-REPORT.md:466,real_llm_server,Модель,qwen3.8-27b,qwen3.8-27b,да,calls.jsonl,raw
-REPORT.md:467,real_llm_server,Состояние,SUCCEEDED: 3,SUCCEEDED: 3,да,summary.json → jobs,построчный JSON
-REPORT.md:468,real_llm_server,"min–max job, с",6.24–6.36 (N = 3),6.24–6.36 (N = 3),да,summary.json → jobs,построчный JSON
-REPORT.md:469,real_llm_server,ok / всего,6 / 6,6 / 6,да,calls.jsonl,raw
-REPORT.md:470,real_llm_server,"p50 / max, с",1.72 / 1.98 (N = 6),1.72 / 1.98 (N = 6),да,calls.jsonl,raw
-REPORT.md:471,real_llm_server,prompt / completion,702 / 910,702 / 910,да,calls.jsonl,raw
-REPORT.md:472,real_llm_server,Нулевой тариф модели,цены в прогоне = 0,цены в прогоне = 0,да,summary.json → price_per_1k,условный тариф
-README.md:200,defaults,max_steps,30.0,30.0,да,src/agentrt/config.py,код / metadata
-README.md:201,defaults,max_tokens,20000.0,20000.0,да,src/agentrt/config.py,код / metadata
-README.md:202,defaults,max_attempts,4.0,4.0,да,src/agentrt/config.py,код / metadata
-README.md:203,defaults,step_timeout_s,30.0,30.0,да,src/agentrt/config.py,код / metadata
-README.md:204,defaults,deadline_s,600.0,600.0,да,src/agentrt/config.py,код / metadata
-README.md:205,defaults,max_tool_calls,3.0,3.0,да,src/agentrt/config.py,код / metadata
-README.md:206,defaults,max_revisions,1.0,1.0,да,src/agentrt/config.py,код / metadata
-README.md:327,defaults,lease_timeout_s,3.0,3.0,да,src/agentrt/config.py,код / metadata
-README.md:328,defaults,heartbeat_interval_s,0.25,0.25,да,src/agentrt/config.py,код / metadata
-README.md:329,defaults,reaper_interval_s,0.5,0.5,да,src/agentrt/config.py,код / metadata
-README.md:330,defaults,poll_interval_s,0.02,0.02,да,src/agentrt/config.py,код / metadata
-README.md:331,defaults,max_attempts,4.0,4.0,да,src/agentrt/config.py,код / metadata
-README.md:333,defaults,step_timeout_s,30.0,30.0,да,src/agentrt/config.py,код / metadata
-README.md:332,defaults,"backoff base / cap, s","[0.5, 8.0]","[0.5, 8.0]",да,src/agentrt/config.py,код / metadata
-README.md:334,defaults,"HTTP timeout, s",120.0,120.0,да,src/agentrt/llm.py,код / metadata
-README.md:334,defaults,"HTTP timeout, s",10.0,10.0,да,src/agentrt/publisher.py,код / metadata
-README.md:338,defaults,"busy_timeout, s",60,60,да,src/agentrt/db.py:221,код / metadata
-README.md:335,defaults,HTTP status,202,202,да,"src/agentrt/api.py:39,55",код / metadata
-README.md:291,defaults,HTTP status,429,429,да,"src/agentrt/api.py:39,55",код / metadata
-README.md:23,defaults,CI recovery reps,5,5,да,.github/workflows/ci.yml:37,код / metadata
-README.md:24,defaults,CI E5 reps,300,300,да,.github/workflows/ci.yml:39,код / metadata
-README.md:15,defaults,Python,3.13.7,3.13.7,да,results/raw/recovery_meta.json,код / metadata
-README.md:16,defaults,Python,3.13.18,3.13.18,да,results/raw_linux/recovery_meta.json,код / metadata
-README.md:341,defaults,lease_timeout_s,2.0,2.0,да,results/raw/recovery_meta.json,код / metadata
-README.md:341,defaults,heartbeat_interval_s,0.25,0.25,да,results/raw/recovery_meta.json,код / metadata
-README.md:341,defaults,"backoff base / cap, s","[0.5, 4.0]","[0.5, 4.0]",да,results/raw/recovery_meta.json,код / metadata
-README.md:341,defaults,"E1–E6 / E7 heartbeat, s","[0.05, 0.1]","[0.05, 0.1]",да,"experiments/exp_events.py:32,334",код / metadata
-README.md:342,defaults,E1–E7 lease s / poll ms,"[2.0, 3.0]","[2.0, 3.0]",да,experiments/exp_events.py:32,код / metadata
-README.md:123,defaults,MODEL,qwen3.5:4b,qwen3.5:4b,да,results/real_llm/summary.json,код / metadata
-README.md:125,defaults,MODEL,qwen3.8-27b,qwen3.8-27b,да,results/real_llm_server/summary.json,код / metadata
+﻿Claim source,Sample,Metric,Reported,Recomputed or verified,Match,Evidence,Check type
+recovery_runs.csv,raw,"Discrepancies in jobs, retries, post-spawn times, steps, tokens and model pricing",{},{},yes,recovery_calls.jsonl + recovery_step_runs.jsonl,JSONL ↔ CSV
+recovery_meta.json,raw,baseline seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,baseline N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,"p50 [min–max], s",2.96 [2.89–3.00],2.96 [2.89–3.00],yes,recovery_runs.csv,raw
+REPORT.md:125,raw,"Δ p50, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,"spawn → ready, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:125,raw,"spawn → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,LLM,20,20,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Unknown outcome,0,0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Additional model tokens,0 / ≤0,0 / ≤0,yes,recovery_runs.csv,raw
+REPORT.md:137,raw,Additional model cost,0.000000 / ≤0.000000,0.000000 / ≤0.000000,yes,recovery_runs.csv,raw
+REPORT.md:424,raw,llm_calls / job,2.0,2.0,yes,recovery_runs.csv,raw
+REPORT.md:425,raw,tokens_total_ok / job,348.2,348.2,yes,recovery_runs.csv,raw
+REPORT.md:426,raw,cost_total_usd / job,0.000119,0.000119,yes,recovery_runs.csv,raw
+REPORT.md:427,raw,Simulator delay,Configured as 1.0 s (Part 1),Configured as 1.0 s (Part 1),yes,recovery_meta.json,metadata
+REPORT.md:428,raw,"p50 job duration, s",2.96,2.96,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s1_kill_between_steps seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s1_kill_between_steps N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,"p50 [min–max], s",4.95 [4.85–5.00],4.95 [4.85–5.00],yes,recovery_runs.csv,raw
+REPORT.md:126,raw,"Δ p50, s",1.99,1.99,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,"spawn → ready, s",1.77,1.77,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,"ready → first step, s",0.001,0.001,yes,recovery_runs.csv,raw
+REPORT.md:126,raw,"spawn → first step, s",1.77,1.77,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,LLM,20,20,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Unknown outcome,0,0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Additional model tokens,0 / ≤0,0 / ≤0,yes,recovery_runs.csv,raw
+REPORT.md:138,raw,Additional model cost,0.000000 / ≤0.000000,0.000000 / ≤0.000000,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s2a_kill_during_llm_lease seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s2a_kill_during_llm_lease N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,"p50 [min–max], s",5.35 [5.19–5.43],5.35 [5.19–5.43],yes,recovery_runs.csv,raw
+REPORT.md:127,raw,"Δ p50, s",2.39,2.39,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,"spawn → ready, s",1.73,1.73,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,"ready → first step, s",0.409,0.409,yes,recovery_runs.csv,raw
+REPORT.md:127,raw,"spawn → first step, s",2.09,2.09,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,LLM,30,30,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Repeated LLM calls,10,10,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Unknown outcome,10,10,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Additional model tokens,0 / ≤2994,0 / ≤2994,yes,recovery_runs.csv,raw
+REPORT.md:139,raw,Additional model cost,0.000000 / ≤0.001349,0.000000 / ≤0.001349,yes,recovery_runs.csv,raw
+REPORT.md:170,raw,worker_ready_after_spawn_s,1.73,1.73,yes,recovery_runs.csv,raw
+REPORT.md:170,raw,resume_after_ready_s,0.41,0.41,yes,recovery_runs.csv,raw
+REPORT.md:170,raw,resume_after_spawn_s,2.09,2.09,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s2b_kill_during_llm_restart N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,"p50 [min–max], s",4.96 [4.87–5.11],4.96 [4.87–5.11],yes,recovery_runs.csv,raw
+REPORT.md:128,raw,"Δ p50, s",2.00,2.00,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,"spawn → ready, s",1.71,1.71,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,"ready → first step, s",0.022,0.022,yes,recovery_runs.csv,raw
+REPORT.md:128,raw,"spawn → first step, s",1.71,1.71,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,LLM,30,30,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Repeated LLM calls,10,10,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Unknown outcome,10,10,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Additional model tokens,0 / ≤2994,0 / ≤2994,yes,recovery_runs.csv,raw
+REPORT.md:140,raw,Additional model cost,0.000000 / ≤0.001349,0.000000 / ≤0.001349,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s3a_crash_after_publish N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,"p50 [min–max], s",5.00 [4.93–5.15],5.00 [4.93–5.15],yes,recovery_runs.csv,raw
+REPORT.md:129,raw,"Δ p50, s",2.05,2.05,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,"spawn → ready, s",1.81,1.81,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,"ready → first step, s",0.022,0.022,yes,recovery_runs.csv,raw
+REPORT.md:129,raw,"spawn → first step, s",1.83,1.83,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,LLM,20,20,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Unknown outcome,0,0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Physical / logical publications,20 / 10,20 / 10,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Additional model tokens,0 / ≤0,0 / ≤0,yes,recovery_runs.csv,raw
+REPORT.md:141,raw,Additional model cost,0.000000 / ≤0.000000,0.000000 / ≤0.000000,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s3b_ack_lost_network seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s3b_ack_lost_network N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,"p50 [min–max], s",3.41 [3.32–3.51],3.41 [3.32–3.51],yes,recovery_runs.csv,raw
+REPORT.md:130,raw,"Δ p50, s",0.45,0.45,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,"spawn → ready, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:130,raw,"spawn → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,LLM,20,20,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Unknown outcome,0,0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Physical / logical publications,20 / 10,20 / 10,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Additional model tokens,0 / ≤0,0 / ≤0,yes,recovery_runs.csv,raw
+REPORT.md:142,raw,Additional model cost,0.000000 / ≤0.000000,0.000000 / ≤0.000000,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s4_transient_repeated seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw,s4_transient_repeated N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,Outcome,FAILED: 10,FAILED: 10,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,"p50 [min–max], s",7.41 [6.72–7.99],7.41 [6.72–7.99],yes,recovery_runs.csv,raw
+REPORT.md:131,raw,"Δ p50, s",4.45,4.45,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,"spawn → ready, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:131,raw,"spawn → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,LLM,40,40,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Repeated LLM calls,30,30,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Repeated tool calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Unknown outcome,0,0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Physical / logical publications,0 / 0,0 / 0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Additional model tokens,0 / ≤0,0 / ≤0,yes,recovery_runs.csv,raw
+REPORT.md:143,raw,Additional model cost,0.000000 / ≤0.000000,0.000000 / ≤0.000000,yes,recovery_runs.csv,raw
+REPORT.md:154,raw,"All retry delays, s","[0.28, 0.77, 1.68]; [0.34, 0.70, 1.51]; [0.27, 0.55, 1.96]; [0.33, 0.68, 1.64]; [0.50, 0.76, 1.98]; [0.48, 0.81, 1.37]; [0.33, 0.77, 1.82]; [0.34, 0.56, 1.17]; [0.41, 0.77, 1.36]; [0.26, 0.57, 1.14]","[0.28, 0.77, 1.68]; [0.34, 0.70, 1.51]; [0.27, 0.55, 1.96]; [0.33, 0.68, 1.64]; [0.50, 0.76, 1.98]; [0.48, 0.81, 1.37]; [0.33, 0.77, 1.82]; [0.34, 0.56, 1.17]; [0.41, 0.77, 1.36]; [0.26, 0.57, 1.14]",yes,recovery_runs.csv,raw
+REPORT.md:154,raw,Total transient attempts,40 failed attempts in 10 runs,40 failed attempts in 10 runs,yes,recovery_runs.csv,raw
+REPORT.md:154,raw,Failure reason,step draft#0.0 failed after 4 attempts (max_attempts=4); last error: TransientError: simulated transient LLM error (503) on draft#0.0,step draft#0.0 failed after 4 attempts (max_attempts=4); last error: TransientError: simulated transient LLM error (503) on draft#0.0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw,Environment settings for Part 1 vs Part 2,"{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""AMD64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Windows-10-10.0.19045-SP0"", ""processor"": ""AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.7"", ""ram_gb"": 15.2, ""sqlite"": ""3.50.4"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}","{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""AMD64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Windows-10-10.0.19045-SP0"", ""processor"": ""AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.7"", ""ram_gb"": 15.2, ""sqlite"": ""3.50.4"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}",yes,events_summary.json,metadata
+REPORT.md:13,raw,os,Windows-10-10.0.19045-SP0,Windows-10-10.0.19045-SP0,yes,recovery_meta.json,metadata
+REPORT.md:14,raw,processor,"AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD","AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",yes,recovery_meta.json,metadata
+REPORT.md:15,raw,ram_gb,15.2,15.2,yes,recovery_meta.json,metadata
+REPORT.md:16,raw,python,3.13.7,3.13.7,yes,recovery_meta.json,metadata
+REPORT.md:17,raw,sqlite,3.50.4,3.50.4,yes,recovery_meta.json,metadata
+REPORT.md:18,raw,fastapi,0.162.0,0.162.0,yes,recovery_meta.json,metadata
+REPORT.md:19,raw,starlette,1.10.0,1.10.0,yes,recovery_meta.json,metadata
+REPORT.md:20,raw,uvicorn,0.54.0,0.54.0,yes,recovery_meta.json,metadata
+REPORT.md:21,raw,httpx,0.28.1,0.28.1,yes,recovery_meta.json,metadata
+REPORT.md:22,raw,pydantic,2.14.3,2.14.3,yes,recovery_meta.json,metadata
+REPORT.md:23,raw,pytest,9.2.0,9.2.0,yes,recovery_meta.json,metadata
+REPORT.md:24,raw,matplotlib,3.11.2,3.11.2,yes,recovery_meta.json,metadata
+REPORT.md:25,raw,numpy,2.5.4,2.5.4,yes,recovery_meta.json,metadata
+REPORT.md:26,raw,Markdown,3.11.3,3.11.3,yes,recovery_meta.json,metadata
+REPORT.md:29,raw,seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_meta.json,metadata
+REPORT.md:29,raw,seed E5,Part 2: 7,Part 2: 7,yes,events_summary.json,metadata
+REPORT.md:145,raw,lease_timeout_s,lease_timeout = 2.0 s,lease_timeout = 2.0 s,yes,recovery_meta.json,metadata
+REPORT.md:145,raw,heartbeat_interval_s,heartbeat = 0.25 s,heartbeat = 0.25 s,yes,recovery_meta.json,metadata
+REPORT.md:145,raw,backoff_base_s,backoff base = 0.5 s,backoff base = 0.5 s,yes,recovery_meta.json,metadata
+REPORT.md:145,raw,backoff_cap_s,cap = 4.0 s,cap = 4.0 s,yes,recovery_meta.json,metadata
+REPORT.md:108,raw,rows,34 rows,34 rows,yes,sample_structured_log.jsonl,raw
+REPORT.md:36,raw,Test archive,"65 passed, 1 warning in 31.25s","65 passed, 1 warning in 31.25s",yes,results/pytest_output.txt,Archived log
+REPORT.md:41–105,raw,"Passing tests, matching names",65,65,yes,results/pytest_output.txt,Archived log
+REPORT.md:236,raw,without_pollers,0.19,0.19,yes,diag_e5_polling.json,Aggregate only
+REPORT.md:236,raw,with_20_pollers,0.23,0.23,yes,diag_e5_polling.json,Aggregate only
+events_summary.json,raw,E1.final,"{""SUCCEEDED"": 100}","{""SUCCEEDED"": 100}",yes,events_e1_approval.csv,CSV ↔ JSON
+events_summary.json,raw,E2.final,"{""TIMED_OUT"": 40}","{""TIMED_OUT"": 40}",yes,events_e2_timeout.csv,CSV ↔ JSON
+events_summary.json,raw,E3.final,"{""SUCCEEDED"": 50}","{""SUCCEEDED"": 50}",yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw,E5.final,"{""CANCELLED"": 128, ""SUCCEEDED"": 83, ""TIMED_OUT"": 89}","{""CANCELLED"": 128, ""SUCCEEDED"": 83, ""TIMED_OUT"": 89}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E1.outcomes,"{""applied"": 100}","{""applied"": 100}",yes,events_e1_approval.csv,CSV ↔ JSON
+REPORT.md:178,raw,E1,"100 jobs, final status SUCCEEDED for all 100","100 jobs, final status SUCCEEDED for all 100",yes,events_e1_approval.csv,raw
+REPORT.md:178,raw,Outcomes,applied: 100,applied: 100,yes,events_e1_approval.csv,raw
+events_summary.json,raw,E1.event_to_transition_ms,"[100, 0.157, 32.009, 45.894]","[100, 0.157, 32.009, 45.894]",yes,events_e1_approval.csv,CSV ↔ JSON
+REPORT.md:182,raw,N,100,100,yes,events_e1_approval.csv,raw
+REPORT.md:182,raw,"p50, ms",0.16,0.16,yes,events_e1_approval.csv,raw
+REPORT.md:182,raw,"p95, ms",32.01,32.01,yes,events_e1_approval.csv,raw
+REPORT.md:182,raw,"max, ms",45.89,45.89,yes,events_e1_approval.csv,raw
+events_summary.json,raw,E1.client_roundtrip_ms,"[100, 0.898, 32.526, 46.739]","[100, 0.898, 32.526, 46.739]",yes,events_e1_approval.csv,CSV ↔ JSON
+REPORT.md:183,raw,N,100,100,yes,events_e1_approval.csv,raw
+REPORT.md:183,raw,"p50, ms",0.90,0.90,yes,events_e1_approval.csv,raw
+REPORT.md:183,raw,"p95, ms",32.53,32.53,yes,events_e1_approval.csv,raw
+REPORT.md:183,raw,"max, ms",46.74,46.74,yes,events_e1_approval.csv,raw
+events_summary.json,raw,E1.event_to_next_step_start_ms,"[100, 12.816, 48.497, 90.181]","[100, 12.816, 48.497, 90.181]",yes,events_e1_approval.csv,CSV ↔ JSON
+REPORT.md:184,raw,N,100,100,yes,events_e1_approval.csv,raw
+REPORT.md:184,raw,"p50, ms",12.82,12.82,yes,events_e1_approval.csv,raw
+REPORT.md:184,raw,"p95, ms",48.50,48.50,yes,events_e1_approval.csv,raw
+REPORT.md:184,raw,"max, ms",90.18,90.18,yes,events_e1_approval.csv,raw
+events_summary.json,raw,E2.timeout_lateness_ms,"[40, 4.074, 13.33, 14.136]","[40, 4.074, 13.33, 14.136]",yes,events_e2_timeout.csv,CSV ↔ JSON
+events_summary.json,raw,E2.step_runs_during_wait_total,0,0,yes,events_e2_timeout.csv,CSV ↔ JSON
+REPORT.md:192,raw,E2,"Final TIMED_OUT count 40. Transition lag after deadline p50 = 4.074 ms, p95 = 13.33 ms, max = 14.136 ms (N = 40). Steps running while waiting 0.","Final TIMED_OUT count 40. Transition lag after deadline p50 = 4.074 ms, p95 = 13.33 ms, max = 14.136 ms (N = 40). Steps running while waiting 0.",yes,events_e2_timeout.csv,raw
+events_summary.json,raw,E3.events_sent,250,250,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw,E3.applied,50,50,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw,E3.duplicates_detected,200,200,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw,E3.jobs_with_more_than_one_transition,0,0,yes,events_e3_duplicates.csv,CSV ↔ JSON
+REPORT.md:196,raw,copies,Sent 250,Sent 250,yes,events_e3_duplicates.csv,raw
+REPORT.md:196,raw,applied,Applied 50,Applied 50,yes,events_e3_duplicates.csv,raw
+REPORT.md:196,raw,duplicates,200 classified as duplicates,200 classified as duplicates,yes,events_e3_duplicates.csv,raw
+events_summary.json,raw,E4.late_events,40,40,yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw,E4.event_outcomes,"{""ignored_terminal"": 40}","{""ignored_terminal"": 40}",yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw,E4.cancel_outcomes,"{""already_terminal"": 40}","{""already_terminal"": 40}",yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw,E4.state_changed,0,0,yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw,E4.version_changed,0,0,yes,events_e4_late.csv,CSV ↔ JSON
+REPORT.md:200,raw,E4,ignored_terminal: 40,ignored_terminal: 40,yes,events_e4_late.csv,raw
+REPORT.md:200,raw,cancel,already_terminal: 40,already_terminal: 40,yes,events_e4_late.csv,raw
+events_summary.json,raw,E5.reps,300,300,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.terminal_from,"{""QUEUED->CANCELLED"": 8, ""QUEUED->TIMED_OUT"": 14, ""RUNNING->CANCELLED"": 82, ""RUNNING->SUCCEEDED"": 83, ""RUNNING->TIMED_OUT"": 46, ""WAITING_EVENT->CANCELLED"": 38, ""WAITING_EVENT->TIMED_OUT"": 29}","{""QUEUED->CANCELLED"": 8, ""QUEUED->TIMED_OUT"": 14, ""RUNNING->CANCELLED"": 82, ""RUNNING->SUCCEEDED"": 83, ""RUNNING->TIMED_OUT"": 46, ""WAITING_EVENT->CANCELLED"": 38, ""WAITING_EVENT->TIMED_OUT"": 29}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.approval_outcomes,"{""applied"": 233, ""deadline_won"": 12, ""ignored_terminal"": 55}","{""applied"": 233, ""deadline_won"": 12, ""ignored_terminal"": 55}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.cancel_outcomes,"{""already_terminal"": 172, ""cancelled"": 128}","{""already_terminal"": 172, ""cancelled"": 128}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.multi_terminal_jobs,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.orphan_publications,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.succeeded_without_publication,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.published_then_retracted,64,64,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw,E5.cancel_stop_ms,"[75, 31.14, 81.253, 92.65]","[75, 31.14, 81.253, 92.65]",yes,events_e5_races.csv,CSV ↔ JSON
+"experiments/exp_events.py:77,196–197",raw,"E5 seed 7, planned offset pairs",300,300,yes,events_e5_races.csv,random.Random(seed) ↔ CSV
+REPORT.md:204,raw,"E5 uniform jitter bounds, ms","−60, +60","−50, +50",NO,experiments/exp_events.py:196–197 + events_e5_races.csv,Code and reconstructed schedule
+REPORT.md:208,raw,CANCELLED,128,128,yes,events_e5_races.csv,raw
+REPORT.md:209,raw,SUCCEEDED,83,83,yes,events_e5_races.csv,raw
+REPORT.md:210,raw,TIMED_OUT,89,89,yes,events_e5_races.csv,raw
+REPORT.md:212,raw,terminal_from,"QUEUED->CANCELLED: 8, QUEUED->TIMED_OUT: 14, RUNNING->CANCELLED: 82, RUNNING->SUCCEEDED: 83, RUNNING->TIMED_OUT: 46, WAITING_EVENT->CANCELLED: 38, WAITING_EVENT->TIMED_OUT: 29","QUEUED->CANCELLED: 8, QUEUED->TIMED_OUT: 14, RUNNING->CANCELLED: 82, RUNNING->SUCCEEDED: 83, RUNNING->TIMED_OUT: 46, WAITING_EVENT->CANCELLED: 38, WAITING_EVENT->TIMED_OUT: 29",yes,events_e5_races.csv,raw
+REPORT.md:212,raw,approval_outcomes,"applied: 233, deadline_won: 12, ignored_terminal: 55","applied: 233, deadline_won: 12, ignored_terminal: 55",yes,events_e5_races.csv,raw
+REPORT.md:212,raw,cancel_outcomes,"already_terminal: 172, cancelled: 128","already_terminal: 172, cancelled: 128",yes,events_e5_races.csv,raw
+REPORT.md:212,raw,runtime counters,"cancel_after_terminal: 172, events_late: 55, late_results_discarded: 55","cancel_after_terminal: 172, events_late: 55, late_results_discarded: 55",yes,events_summary.json,Aggregate only
+REPORT.md:214,raw,Retracted,64 retracted through compensation,64 retracted through compensation,yes,events_e5_races.csv,raw
+REPORT.md:222,raw,SUCCEEDED recorded at or after deadline (prohibited by the step check for now ≥ deadline),0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:223,raw,TIMED_OUT before deadline,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:224,raw,CANCELLED without a successful cancel,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:225,raw,Successful cancel without a CANCELLED outcome,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:226,raw,Approval returned `deadline_won` with a final state other than TIMED_OUT,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:227,raw,Approval applied despite being sent after deadline,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:228,raw,More than one terminal transition,0,0,yes,events_e5_races.csv,Application timestamps
+REPORT.md:230,raw,E5 cancel after deadline,31 jobs reached CANCELLED after the deadline (up to 45.84 ms),31 jobs reached CANCELLED after the deadline (up to 45.84 ms),yes,events_e5_races.csv,raw
+REPORT.md:242,raw,variant,approval_while_down,approval_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,rep,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,state_while_worker_down,QUEUED,QUEUED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,worker_ready_to_first_step_ms,0.49,0.49,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,worker_ready_to_terminal_ms,66.53,66.53,yes,events_e6_restart_wait.csv,raw
+REPORT.md:242,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,variant,deadline_while_down,deadline_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,rep,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,final,TIMED_OUT,TIMED_OUT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,event_outcome,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,worker_ready_to_first_step_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,worker_ready_to_terminal_ms,-1.49,-1.49,yes,events_e6_restart_wait.csv,raw
+REPORT.md:243,raw,timeout_lateness_ms,1217.56,1217.56,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,variant,approval_after_restart,approval_after_restart,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,rep,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,worker_ready_to_first_step_ms,7.82,7.82,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,worker_ready_to_terminal_ms,66.06,66.06,yes,events_e6_restart_wait.csv,raw
+REPORT.md:244,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,variant,approval_while_down,approval_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,rep,1,1,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,state_while_worker_down,QUEUED,QUEUED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,worker_ready_to_first_step_ms,0.49,0.49,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,worker_ready_to_terminal_ms,52.69,52.69,yes,events_e6_restart_wait.csv,raw
+REPORT.md:245,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,variant,deadline_while_down,deadline_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,rep,1,1,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,final,TIMED_OUT,TIMED_OUT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,event_outcome,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,worker_ready_to_first_step_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,worker_ready_to_terminal_ms,-1.22,-1.22,yes,events_e6_restart_wait.csv,raw
+REPORT.md:246,raw,timeout_lateness_ms,1218.91,1218.91,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,variant,approval_after_restart,approval_after_restart,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,rep,1,1,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,worker_ready_to_first_step_ms,7.66,7.66,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,worker_ready_to_terminal_ms,64.49,64.49,yes,events_e6_restart_wait.csv,raw
+REPORT.md:247,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,variant,approval_while_down,approval_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,rep,2,2,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,state_while_worker_down,QUEUED,QUEUED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,worker_ready_to_first_step_ms,0.60,0.60,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,worker_ready_to_terminal_ms,58.76,58.76,yes,events_e6_restart_wait.csv,raw
+REPORT.md:248,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,variant,deadline_while_down,deadline_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,rep,2,2,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,final,TIMED_OUT,TIMED_OUT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,event_outcome,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,worker_ready_to_first_step_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,worker_ready_to_terminal_ms,-1.31,-1.31,yes,events_e6_restart_wait.csv,raw
+REPORT.md:249,raw,timeout_lateness_ms,1210.25,1210.25,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,variant,approval_after_restart,approval_after_restart,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,rep,2,2,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,worker_ready_to_first_step_ms,8.34,8.34,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,worker_ready_to_terminal_ms,59.58,59.58,yes,events_e6_restart_wait.csv,raw
+REPORT.md:250,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,variant,approval_while_down,approval_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,rep,3,3,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,state_while_worker_down,QUEUED,QUEUED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,worker_ready_to_first_step_ms,0.53,0.53,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,worker_ready_to_terminal_ms,58.02,58.02,yes,events_e6_restart_wait.csv,raw
+REPORT.md:251,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,variant,deadline_while_down,deadline_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,rep,3,3,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,final,TIMED_OUT,TIMED_OUT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,event_outcome,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,worker_ready_to_first_step_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,worker_ready_to_terminal_ms,-1.26,-1.26,yes,events_e6_restart_wait.csv,raw
+REPORT.md:252,raw,timeout_lateness_ms,1182.62,1182.62,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,variant,approval_after_restart,approval_after_restart,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,rep,3,3,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,worker_ready_to_first_step_ms,21.54,21.54,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,worker_ready_to_terminal_ms,71.75,71.75,yes,events_e6_restart_wait.csv,raw
+REPORT.md:253,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,variant,approval_while_down,approval_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,rep,4,4,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,state_while_worker_down,QUEUED,QUEUED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,worker_ready_to_first_step_ms,0.58,0.58,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,worker_ready_to_terminal_ms,62.02,62.02,yes,events_e6_restart_wait.csv,raw
+REPORT.md:254,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,variant,deadline_while_down,deadline_while_down,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,rep,4,4,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,final,TIMED_OUT,TIMED_OUT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,event_outcome,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,worker_ready_to_first_step_ms,–,–,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,worker_ready_to_terminal_ms,-1.35,-1.35,yes,events_e6_restart_wait.csv,raw
+REPORT.md:255,raw,timeout_lateness_ms,1209.58,1209.58,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,variant,approval_after_restart,approval_after_restart,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,rep,4,4,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,final,SUCCEEDED,SUCCEEDED,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,open_step_runs_while_waiting,0,0,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,state_while_worker_down,WAITING_EVENT,WAITING_EVENT,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,event_outcome,applied,applied,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,worker_ready_to_first_step_ms,13.94,13.94,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,worker_ready_to_terminal_ms,63.50,63.50,yes,events_e6_restart_wait.csv,raw
+REPORT.md:256,raw,timeout_lateness_ms,–,–,yes,events_e6_restart_wait.csv,raw
+events_summary.json,raw,E7.cancel_in,"{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}","{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+events_summary.json,raw,E7.stop_latency_ms[QUEUED],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+REPORT.md:264,raw,N,15,15,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:264,raw,"p50, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:264,raw,"p95, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:264,raw,"max, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+events_summary.json,raw,E7.stop_latency_ms[RUNNING],"[15, 70.28, 101.6, 107.27]","[15, 70.28, 101.6, 107.27]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+REPORT.md:265,raw,N,15,15,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:265,raw,"p50, ms",70.28,70.28,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:265,raw,"p95, ms",101.60,101.60,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:265,raw,"max, ms",107.27,107.27,yes,events_e7_cancel_stop.csv,raw
+events_summary.json,raw,E7.stop_latency_ms[WAITING_EVENT],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+REPORT.md:266,raw,N,15,15,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:266,raw,"p50, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:266,raw,"p95, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:266,raw,"max, ms",0.00,0.00,yes,events_e7_cancel_stop.csv,raw
+REPORT.md:268,raw,LLM E7,"cancelled: 15, ok: 15","cancelled: 15, ok: 15",yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,transitions_checked,1400,1400,yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:274,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,transitions_checked,400,400,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:275,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,transitions_checked,700,700,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:276,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,transitions_checked,400,400,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:277,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,transitions_checked,3778,3778,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:278,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,transitions_checked,285,285,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,invalid_transitions,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,terminal_changes,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,version_gaps,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,multiple_terminal,0,0,yes,events_summary.json,Aggregate only
+REPORT.md:279,raw,log_state_mismatch,0,0,yes,events_summary.json,Aggregate only
+recovery_runs.csv,raw_linux,"Discrepancies in jobs, retries, post-spawn times, steps, tokens and model pricing",{},{},yes,recovery_calls.jsonl + recovery_step_runs.jsonl,JSONL ↔ CSV
+recovery_meta.json,raw_linux,baseline seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,baseline N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,"p50 [min–max], s",2.78 [2.77–2.83],2.78 [2.77–2.83],yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:162,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s1_kill_between_steps seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s1_kill_between_steps N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,"p50 [min–max], s",3.72 [3.65–3.80],3.72 [3.65–3.80],yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,"ready → first step, s",0.000,0.000,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:163,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s2a_kill_during_llm_lease seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s2a_kill_during_llm_lease N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,"p50 [min–max], s",5.12 [5.06–5.23],5.12 [5.06–5.23],yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,"ready → first step, s",1.308,1.308,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,Repeated LLM calls,10,10,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:164,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+REPORT.md:170,raw_linux,worker_ready_after_spawn_s,0.74,0.74,yes,recovery_runs.csv,raw
+REPORT.md:170,raw_linux,resume_after_ready_s,1.31,1.31,yes,recovery_runs.csv,raw
+REPORT.md:170,raw_linux,resume_after_spawn_s,2.02,2.02,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s2b_kill_during_llm_restart N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,"p50 [min–max], s",3.86 [3.80–3.89],3.86 [3.80–3.89],yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,"ready → first step, s",0.000,0.000,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,Repeated LLM calls,10,10,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,Physical / logical publications,10 / 10,10 / 10,yes,recovery_runs.csv,raw
+REPORT.md:165,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s3a_crash_after_publish N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,"p50 [min–max], s",3.74 [3.72–3.78],3.74 [3.72–3.78],yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,"ready → first step, s",0.000,0.000,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,Physical / logical publications,20 / 10,20 / 10,yes,recovery_runs.csv,raw
+REPORT.md:166,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s3b_ack_lost_network seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s3b_ack_lost_network N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,Outcome,SUCCEEDED: 10,SUCCEEDED: 10,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,"p50 [min–max], s",3.33 [3.18–3.40],3.33 [3.18–3.40],yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,Repeated LLM calls,0,0,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,Physical / logical publications,20 / 10,20 / 10,yes,recovery_runs.csv,raw
+REPORT.md:167,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s4_transient_repeated seeds,"[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]","[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]",yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,s4_transient_repeated N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,N,10,10,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,Outcome,FAILED: 10,FAILED: 10,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,"p50 [min–max], s",7.23 [6.49–7.78],7.23 [6.49–7.78],yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,"ready → first step, s",–,–,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,Repeated LLM calls,30,30,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,Repetition after checkpoint,0,0,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,Physical / logical publications,0 / 0,0 / 0,yes,recovery_runs.csv,raw
+REPORT.md:168,raw_linux,Duplicates,0,0,yes,recovery_runs.csv,raw
+recovery_meta.json,raw_linux,Environment settings for Part 1 vs Part 2,"{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""x86_64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"", ""processor"": """", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.18"", ""ram_gb"": 7.4, ""sqlite"": ""3.46.1"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}","{""Markdown"": ""3.11.3"", ""cpu_count"": 16, ""fastapi"": ""0.162.0"", ""httpx"": ""0.28.1"", ""machine"": ""x86_64"", ""matplotlib"": ""3.11.2"", ""numpy"": ""2.5.4"", ""os"": ""Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"", ""processor"": """", ""pydantic"": ""2.14.3"", ""pytest"": ""9.2.0"", ""python"": ""3.13.18"", ""ram_gb"": 7.4, ""sqlite"": ""3.46.1"", ""starlette"": ""1.10.0"", ""uvicorn"": ""0.54.0""}",yes,events_summary.json,metadata
+REPORT.md:158,raw_linux,os,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,yes,recovery_meta.json,metadata
+REPORT.md:158,raw_linux,python,3.13.18,3.13.18,yes,recovery_meta.json,metadata
+REPORT.md:283,raw_linux,os,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41,yes,recovery_meta.json,metadata
+REPORT.md:283,raw_linux,python,3.13.18,3.13.18,yes,recovery_meta.json,metadata
+REPORT.md:38,raw_linux,Test archive,"65 passed, 1 warning in 32.58s","65 passed, 1 warning in 32.58s",yes,results/raw_linux/pytest_output.txt,Archived log
+REPORT.md:41–105,raw_linux,"Passing tests, matching names",65,65,yes,results/raw_linux/pytest_output.txt,Archived log
+REPORT.md:236,raw_linux,without_pollers,0.14,0.14,yes,diag_e5_polling.json,Aggregate only
+REPORT.md:236,raw_linux,with_20_pollers,7.21,7.21,yes,diag_e5_polling.json,Aggregate only
+events_summary.json,raw_linux,E1.final,"{""SUCCEEDED"": 100}","{""SUCCEEDED"": 100}",yes,events_e1_approval.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E2.final,"{""TIMED_OUT"": 40}","{""TIMED_OUT"": 40}",yes,events_e2_timeout.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E3.final,"{""SUCCEEDED"": 50}","{""SUCCEEDED"": 50}",yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.final,"{""CANCELLED"": 63, ""SUCCEEDED"": 175, ""TIMED_OUT"": 62}","{""CANCELLED"": 63, ""SUCCEEDED"": 175, ""TIMED_OUT"": 62}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E1.outcomes,"{""applied"": 100}","{""applied"": 100}",yes,events_e1_approval.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E1.event_to_transition_ms,"[100, 0.43, 8.981, 54.027]","[100, 0.43, 8.981, 54.027]",yes,events_e1_approval.csv,CSV ↔ JSON
+REPORT.md:287,raw_linux,E1,"SUCCEEDED 100, event → transition p50 0.43 / p95 8.981 ms (N = 100)","SUCCEEDED 100, event → transition p50 0.43 / p95 8.981 ms (N = 100)",yes,events_e1_approval.csv,raw
+events_summary.json,raw_linux,E1.client_roundtrip_ms,"[100, 1.051, 9.64, 54.714]","[100, 1.051, 9.64, 54.714]",yes,events_e1_approval.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E1.event_to_next_step_start_ms,"[100, 3.065, 57.154, 96.39]","[100, 3.065, 57.154, 96.39]",yes,events_e1_approval.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E2.timeout_lateness_ms,"[40, 3.54, 6.789, 7.3]","[40, 3.54, 6.789, 7.3]",yes,events_e2_timeout.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E2.step_runs_during_wait_total,0,0,yes,events_e2_timeout.csv,CSV ↔ JSON
+REPORT.md:288,raw_linux,E2,"TIMED_OUT 40, timeout lag p50 3.54 / p95 6.789 ms (N = 40), steps during wait 0","TIMED_OUT 40, timeout lag p50 3.54 / p95 6.789 ms (N = 40), steps during wait 0",yes,events_e2_timeout.csv,raw
+events_summary.json,raw_linux,E3.events_sent,250,250,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E3.applied,50,50,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E3.duplicates_detected,200,200,yes,events_e3_duplicates.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E3.jobs_with_more_than_one_transition,0,0,yes,events_e3_duplicates.csv,CSV ↔ JSON
+REPORT.md:289,raw_linux,copies,Sent 250,Sent 250,yes,events_e3_duplicates.csv,raw
+REPORT.md:289,raw_linux,applied,Applied 50,Applied 50,yes,events_e3_duplicates.csv,raw
+REPORT.md:289,raw_linux,duplicates,200 duplicates,200 duplicates,yes,events_e3_duplicates.csv,raw
+events_summary.json,raw_linux,E4.late_events,40,40,yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E4.event_outcomes,"{""ignored_terminal"": 40}","{""ignored_terminal"": 40}",yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E4.cancel_outcomes,"{""already_terminal"": 40}","{""already_terminal"": 40}",yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E4.state_changed,0,0,yes,events_e4_late.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E4.version_changed,0,0,yes,events_e4_late.csv,CSV ↔ JSON
+REPORT.md:290,raw_linux,E4,ignored_terminal: 40,ignored_terminal: 40,yes,events_e4_late.csv,raw
+events_summary.json,raw_linux,E5.reps,300,300,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.terminal_from,"{""QUEUED->CANCELLED"": 5, ""QUEUED->TIMED_OUT"": 2, ""RUNNING->CANCELLED"": 26, ""RUNNING->SUCCEEDED"": 175, ""RUNNING->TIMED_OUT"": 31, ""WAITING_EVENT->CANCELLED"": 32, ""WAITING_EVENT->TIMED_OUT"": 29}","{""QUEUED->CANCELLED"": 5, ""QUEUED->TIMED_OUT"": 2, ""RUNNING->CANCELLED"": 26, ""RUNNING->SUCCEEDED"": 175, ""RUNNING->TIMED_OUT"": 31, ""WAITING_EVENT->CANCELLED"": 32, ""WAITING_EVENT->TIMED_OUT"": 29}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.approval_outcomes,"{""applied"": 239, ""deadline_won"": 4, ""ignored_terminal"": 57}","{""applied"": 239, ""deadline_won"": 4, ""ignored_terminal"": 57}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.cancel_outcomes,"{""already_terminal"": 237, ""cancelled"": 63}","{""already_terminal"": 237, ""cancelled"": 63}",yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.multi_terminal_jobs,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.orphan_publications,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.succeeded_without_publication,0,0,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.published_then_retracted,19,19,yes,events_e5_races.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E5.cancel_stop_ms,"[26, 10.42, 24.363, 31.86]","[26, 10.42, 24.363, 31.86]",yes,events_e5_races.csv,CSV ↔ JSON
+"experiments/exp_events.py:77,196–197",raw_linux,"E5 seed 7, planned offset pairs",300,300,yes,events_e5_races.csv,random.Random(seed) ↔ CSV
+REPORT.md:291,raw_linux,E5,"CANCELLED: 63, SUCCEEDED: 175, TIMED_OUT: 62","CANCELLED: 63, SUCCEEDED: 175, TIMED_OUT: 62",yes,events_e5_races.csv,raw
+REPORT.md:291,raw_linux,E5 cancel after deadline,"Per-job race violations 0, CANCELLED after deadline (allowed) 4","Per-job race violations 0, CANCELLED after deadline (allowed) 4",yes,events_e5_races.csv,raw
+REPORT.md:292,raw_linux,E6,15 of 15,15 of 15,yes,events_e6_restart_wait.csv,raw
+events_summary.json,raw_linux,E7.cancel_in,"{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}","{""QUEUED"": 15, ""RUNNING"": 15, ""WAITING_EVENT"": 15}",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E7.stop_latency_ms[QUEUED],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+events_summary.json,raw_linux,E7.stop_latency_ms[RUNNING],"[15, 55.16, 76.224, 87.69]","[15, 55.16, 76.224, 87.69]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+REPORT.md:293,raw_linux,E7,p50 55.16 / p95 76.224 ms (N = 15),p50 55.16 / p95 76.224 ms (N = 15),yes,events_e7_cancel_stop.csv,raw
+events_summary.json,raw_linux,E7.stop_latency_ms[WAITING_EVENT],"[15, 0.0, 0.0, 0.0]","[15, 0.0, 0.0, 0.0]",yes,events_e7_cancel_stop.csv,CSV ↔ JSON
+REPORT.md:294,raw_linux,Total checks,"7072 transitions checked, 0 violations","7072 transitions checked, 0 violations",yes,events_summary.json,Aggregate only
+recovery_runs_real.csv,real_llm,"Discrepancies in jobs, retries, post-spawn times, steps, tokens and model pricing",{},{},yes,recovery_calls_real.jsonl + recovery_step_runs_real.jsonl,JSONL ↔ CSV
+recovery_meta_real.json,real_llm,baseline seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm,baseline N,5,5,yes,recovery_runs_real.csv,raw
+REPORT.md:445,real_llm,baseline,5 / SUCCEEDED: 5 / 23.75 / 1,5 / SUCCEEDED: 5 / 23.75 / 1,yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm,s2b_kill_during_llm_restart seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm,s2b_kill_during_llm_restart N,5,5,yes,recovery_runs_real.csv,raw
+REPORT.md:446,real_llm,kill,5 / SUCCEEDED: 5 / 2.62,5 / SUCCEEDED: 5 / 2.62,yes,recovery_runs_real.csv,raw
+REPORT.md:447,real_llm,"kill, token model",5 / 0 / ≤1498 / 0,5 / 0 / ≤1498 / 0,yes,recovery_runs_real.csv,"Arithmetic only, boundary unverified"
+recovery_meta_real.json,real_llm,s3a_crash_after_publish seeds,"[1000, 1001, 1002, 1003, 1004]","[1000, 1001, 1002, 1003, 1004]",yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm,s3a_crash_after_publish N,5,5,yes,recovery_runs_real.csv,raw
+REPORT.md:448,real_llm,publish crash,5 / SUCCEEDED: 5 / 10 / 5 / 0 / 2.60,5 / SUCCEEDED: 5 / 10 / 5 / 0 / 2.60,yes,recovery_runs_real.csv,raw
+summary.json,real_llm,model,qwen3.5:4b,qwen3.5:4b,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,llm_calls,9,9,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,llm_calls_ok,9,9,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,prompt_tokens,1382,1382,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,completion_tokens,931,931,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,cost_usd,0.000766,0.000766,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm,llm_latency_s,"{""max"": 35.06983160972595, ""n"": 9, ""p50"": 21.080333471298218}","{""max"": 35.06983160972595, ""n"": 9, ""p50"": 21.080333471298218}",yes,calls.jsonl,JSONL ↔ JSON
+REPORT.md:436,real_llm,Model,qwen3.5:4b,qwen3.5:4b,yes,calls.jsonl,raw
+REPORT.md:437,real_llm,State,SUCCEEDED: 3,SUCCEEDED: 3,yes,summary.json → jobs,One JSON record per line
+REPORT.md:438,real_llm,"min–max job duration, s",91.76–95.39 (N = 3),91.76–95.39 (N = 3),yes,summary.json → jobs,One JSON record per line
+REPORT.md:439,real_llm,ok / total,9 / 9,9 / 9,yes,calls.jsonl,raw
+REPORT.md:440,real_llm,"p50 / max, s",21.08 / 35.07 (N = 9),21.08 / 35.07 (N = 9),yes,calls.jsonl,raw
+REPORT.md:441,real_llm,prompt / completion,1382 / 931,1382 / 931,yes,calls.jsonl,raw
+REPORT.md:442,real_llm,Illustrative USD,0.000766,0.000766,yes,calls.jsonl + summary.json → price_per_1k,raw
+REPORT.md:443,real_llm,Decisions,request_approval/llm: 3,request_approval/llm: 3,yes,summary.json → jobs.decisions,One JSON record per line
+REPORT.md:444,real_llm,Unique responses,«REQUEST_APPROVAL»,«REQUEST_APPROVAL»,yes,summary.json → jobs.decisions,One JSON record per line
+REPORT.md:452,real_llm,TransientError,1 LLM call completed,1 LLM call completed,yes,recovery_calls_real.jsonl,raw
+recovery_runs_real.csv,real_llm_server,"Discrepancies in jobs, retries, post-spawn times, steps, tokens and model pricing",{},{},yes,recovery_calls_real.jsonl + recovery_step_runs_real.jsonl,JSONL ↔ CSV
+recovery_meta_real.json,real_llm_server,baseline seeds,[1000],[1000],yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm_server,baseline N,1,1,yes,recovery_runs_real.csv,raw
+REPORT.md:473,real_llm_server,baseline,1 / SUCCEEDED: 1 / 3.06 / 0,1 / SUCCEEDED: 1 / 3.06 / 0,yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm_server,s2b_kill_during_llm_restart seeds,[1000],[1000],yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm_server,s2b_kill_during_llm_restart N,1,1,yes,recovery_runs_real.csv,raw
+REPORT.md:474,real_llm_server,kill,1 / SUCCEEDED: 1 / 1.31,1 / SUCCEEDED: 1 / 1.31,yes,recovery_runs_real.csv,raw
+REPORT.md:475,real_llm_server,"kill, token model",1 / 0 / ≤299 / 0,1 / 0 / ≤299 / 0,yes,recovery_runs_real.csv,"Arithmetic only, boundary unverified"
+recovery_meta_real.json,real_llm_server,s3a_crash_after_publish seeds,[1000],[1000],yes,recovery_runs_real.csv,raw
+recovery_meta_real.json,real_llm_server,s3a_crash_after_publish N,1,1,yes,recovery_runs_real.csv,raw
+REPORT.md:476,real_llm_server,publish crash,1 / SUCCEEDED: 1 / 2 / 1 / 0 / 1.37,1 / SUCCEEDED: 1 / 2 / 1 / 0 / 1.37,yes,recovery_runs_real.csv,raw
+summary.json,real_llm_server,model,qwen3.8-27b,qwen3.8-27b,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,llm_calls,6,6,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,llm_calls_ok,6,6,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,prompt_tokens,702,702,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,completion_tokens,910,910,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,cost_usd,0.0,0.0,yes,calls.jsonl,JSONL ↔ JSON
+summary.json,real_llm_server,llm_latency_s,"{""max"": 1.9775030612945557, ""n"": 6, ""p50"": 1.720188021659851}","{""max"": 1.9775030612945557, ""n"": 6, ""p50"": 1.720188021659851}",yes,calls.jsonl,JSONL ↔ JSON
+REPORT.md:466,real_llm_server,Model,qwen3.8-27b,qwen3.8-27b,yes,calls.jsonl,raw
+REPORT.md:467,real_llm_server,State,SUCCEEDED: 3,SUCCEEDED: 3,yes,summary.json → jobs,One JSON record per line
+REPORT.md:468,real_llm_server,"min–max job duration, s",6.24–6.36 (N = 3),6.24–6.36 (N = 3),yes,summary.json → jobs,One JSON record per line
+REPORT.md:469,real_llm_server,ok / total,6 / 6,6 / 6,yes,calls.jsonl,raw
+REPORT.md:470,real_llm_server,"p50 / max, s",1.72 / 1.98 (N = 6),1.72 / 1.98 (N = 6),yes,calls.jsonl,raw
+REPORT.md:471,real_llm_server,prompt / completion,702 / 910,702 / 910,yes,calls.jsonl,raw
+REPORT.md:472,real_llm_server,Zero model price,Prices set to 0 in this run,Prices set to 0 in this run,yes,summary.json → price_per_1k,Illustrative rate
+README.md:200,defaults,max_steps,30.0,30.0,yes,src/agentrt/config.py,Code / metadata
+README.md:201,defaults,max_tokens,20000.0,20000.0,yes,src/agentrt/config.py,Code / metadata
+README.md:202,defaults,max_attempts,4.0,4.0,yes,src/agentrt/config.py,Code / metadata
+README.md:203,defaults,step_timeout_s,30.0,30.0,yes,src/agentrt/config.py,Code / metadata
+README.md:204,defaults,deadline_s,600.0,600.0,yes,src/agentrt/config.py,Code / metadata
+README.md:205,defaults,max_tool_calls,3.0,3.0,yes,src/agentrt/config.py,Code / metadata
+README.md:206,defaults,max_revisions,1.0,1.0,yes,src/agentrt/config.py,Code / metadata
+README.md:327,defaults,lease_timeout_s,3.0,3.0,yes,src/agentrt/config.py,Code / metadata
+README.md:328,defaults,heartbeat_interval_s,0.25,0.25,yes,src/agentrt/config.py,Code / metadata
+README.md:329,defaults,reaper_interval_s,0.5,0.5,yes,src/agentrt/config.py,Code / metadata
+README.md:330,defaults,poll_interval_s,0.02,0.02,yes,src/agentrt/config.py,Code / metadata
+README.md:331,defaults,max_attempts,4.0,4.0,yes,src/agentrt/config.py,Code / metadata
+README.md:333,defaults,step_timeout_s,30.0,30.0,yes,src/agentrt/config.py,Code / metadata
+README.md:332,defaults,"backoff base / cap, s","[0.5, 8.0]","[0.5, 8.0]",yes,src/agentrt/config.py,Code / metadata
+README.md:334,defaults,"HTTP timeout, s",120.0,120.0,yes,src/agentrt/llm.py,Code / metadata
+README.md:334,defaults,"HTTP timeout, s",10.0,10.0,yes,src/agentrt/publisher.py,Code / metadata
+README.md:338,defaults,"busy_timeout, s",60,60,yes,src/agentrt/db.py:221,Code / metadata
+README.md:335,defaults,HTTP status,202,202,yes,"src/agentrt/api.py:39,55",Code / metadata
+README.md:291,defaults,HTTP status,429,429,yes,"src/agentrt/api.py:39,55",Code / metadata
+README.md:23,defaults,CI recovery reps,5,5,yes,.github/workflows/ci.yml:37,Code / metadata
+README.md:24,defaults,CI E5 reps,300,300,yes,.github/workflows/ci.yml:39,Code / metadata
+README.md:15,defaults,Python,3.13.7,3.13.7,yes,results/raw/recovery_meta.json,Code / metadata
+README.md:16,defaults,Python,3.13.18,3.13.18,yes,results/raw_linux/recovery_meta.json,Code / metadata
+README.md:341,defaults,lease_timeout_s,2.0,2.0,yes,results/raw/recovery_meta.json,Code / metadata
+README.md:341,defaults,heartbeat_interval_s,0.25,0.25,yes,results/raw/recovery_meta.json,Code / metadata
+README.md:341,defaults,"backoff base / cap, s","[0.5, 4.0]","[0.5, 4.0]",yes,results/raw/recovery_meta.json,Code / metadata
+README.md:341,defaults,"E1–E6 / E7 heartbeat, s","[0.05, 0.1]","[0.05, 0.1]",yes,"experiments/exp_events.py:32,334",Code / metadata
+README.md:342,defaults,E1–E7 lease s / poll ms,"[2.0, 3.0]","[2.0, 3.0]",yes,experiments/exp_events.py:32,Code / metadata
+README.md:123,defaults,MODEL,qwen3.5:4b,qwen3.5:4b,yes,results/real_llm/summary.json,Code / metadata
+README.md:125,defaults,MODEL,qwen3.8-27b,qwen3.8-27b,yes,results/real_llm_server/summary.json,Code / metadata
