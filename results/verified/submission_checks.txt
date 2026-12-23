@@ -1,0 +1,12 @@
+test_evidence_checker_rejects_missing_age_and_truncated_run (test_submission.TestSubmission.test_evidence_checker_rejects_missing_age_and_truncated_run) ... ok
+test_evidence_checker_rejects_wrong_p95_and_population (test_submission.TestSubmission.test_evidence_checker_rejects_wrong_p95_and_population) ... ok
+test_one_admission_position_stays_reserved_during_approval (test_submission.TestSubmission.test_one_admission_position_stays_reserved_during_approval) ... job rejected
+job rejected
+ok
+test_parallel_request_connections_on_disk (test_submission.TestSubmission.test_parallel_request_connections_on_disk) ... ok
+test_test_target_propagates_exit_status (test_submission.TestSubmission.test_test_target_propagates_exit_status) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.802s
+
+OK

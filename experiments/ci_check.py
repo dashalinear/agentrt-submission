@@ -69,6 +69,9 @@ def validate_recovery(base, lines, reps):
             require(number(r["resume_after_ready_s"]) >= 0, f"{case} missing recovery")
         require(int(r["publish_logical"]) == int(not failure) and int(r["logical_duplicates"]) == 0,
                 f"{case} logical publication count")
+        for field in ("tokens_total_ok", "extra_tokens_ok", "extra_tokens_upper_bound",
+                      "cost_total_usd", "cost_extra_usd", "cost_extra_upper_usd"):
+            require(number(r[field]) >= 0, f"{case} missing token or cost metric")
         physical = 0 if failure else 2 if case.startswith("s3") else 1
         require(int(r["publish_physical"]) == physical, f"{case} physical request count")
         require(len(runs[jid]) == int(r["step_runs"]), f"{case} step count")
@@ -190,6 +193,8 @@ def validate_events(base, lines, race_reps, archived):
     for r in ev["e7"]:
         stop = number(r["stop_latency_ms"])
         require(r["outcome"] == "cancelled" and stop >= 0 and (r["cancel_in"] == "RUNNING" or stop == 0), "E7 stop time")
+    if strict:
+        validate_distributions(s, ev)
     lines += [f"Part 2 • E1–E7 jobs by scenario {sizes}", f"E5 final {s['e5']['final']}"]
     if not strict:
         lines.append("Historical data excludes direct E3 publication counts, E6 ID comparison and transition rows.")
@@ -231,6 +236,8 @@ def validate_load(base, lines, smoke=False, archived=False, approval=False):
             require(all(r["reason"] for r in reject), "rejection without reason")
             require(runs and samples and number(m["makespan_v"]) > 0, "missing step runs or samples")
             limits = POLICIES[policy]
+            if not archived:
+                validate_observations(jobs, runs, samples, m, limits)
             for t in (None, *TENANTS):
                 iv = [(number(r["start_v"]), number(r["end_v"])) for r in runs if t is None or t == r["tenant"]]
                 limit = 6 if t is None else limits["per_tenant_concurrency"]
@@ -253,6 +260,67 @@ def validate_load(base, lines, smoke=False, archived=False, approval=False):
             if approval:
                 require(any(int(r["waiting_total"]) > 0 for r in samples), "approval not exercised")
     lines.append(f"Part 3 • {len(keys)} runs with {prefix} data, matched arrivals and checked slot limits")
+
+
+def validate_distributions(summary, rows):
+    """Match the displayed population and quantiles to individual jobs."""
+    def distribution(item, values):
+        expected = {"n": len(values)}
+        for key, p in (("p50", 50), ("p95", 95), ("max", 100)):
+            expected[key] = round(pct(values, p), 3) if values else None
+        require(all(item[key] == value for key, value in expected.items()),
+                f"distribution mismatch for {item['metric']}")
+
+    latency = summary["e1"]["latency"]
+    metrics = {"event_to_transition_ms", "event_to_commit_return_ms",
+               "client_roundtrip_ms", "event_to_next_step_start_ms"}
+    require(len(metrics) == len(latency) and metrics == {m["metric"] for m in latency},
+            "E1 latency metric set")
+    for item in latency:
+        distribution(item, [number(r[item["metric"]]) for r in rows["e1"]])
+    distribution(summary["e2"]["lateness"], [number(r["timeout_lateness_ms"]) for r in rows["e2"]])
+    require(summary["e3"]["events_sent"] == 250 and summary["e3"]["logical_publications"] == 50,
+            "E3 publication summary")
+    require(summary["e4"]["late_events"] == 40 and summary["e4"]["state_changed"] == 0,
+            "E4 late-event summary")
+    require(all(abs(number(r["cancel_offset_ms"])) <= 50 for r in rows["e5"]), "E5 cancel jitter")
+    distribution(summary["e5"]["cancel_stop"], [number(r["cancel_stop_ms"]) for r in rows["e5"]
+                                                if r["cancel_stop_ms"]])
+    for state in ("QUEUED", "RUNNING", "WAITING_EVENT"):
+        distribution(summary["e7"]["by_state"][state],
+                     [number(r["stop_latency_ms"]) for r in rows["e7"] if r["cancel_in"] == state])
+
+
+def validate_observations(jobs, runs, samples, meta, limits):
+    """Check all three phases and distinguish successfully executed steps from jobs."""
+    stamps = [number(r["t_v"]) for r in samples]
+    require(stamps == sorted(stamps) and stamps[0] < 150 and any(150 <= v < 240 for v in stamps)
+            and stamps[-1] >= 240 and max(b - a for a, b in zip(stamps, stamps[1:] + [meta["makespan_v"]])) < 90,
+            "incomplete load time series")
+    require(meta["global_limit"] == 6 and meta["per_tenant_limit"] == limits["per_tenant_concurrency"],
+            "resource settings differ")
+    owner = {r["job_id"]: (r["tenant"], r["job_class"]) for r in jobs}
+    successes = Counter()
+    for r in runs:
+        require(owner.get(r["job_id"]) == (r["tenant"], r["job_class"]) and r["outcome"]
+                and number(r["start_v"]) <= number(r["end_v"]), "step interval or ownership")
+        if r["outcome"] == "ok":
+            successes[r["job_id"]] += 1
+    for r in jobs:
+        require(successes[r["job_id"]] == int(r["steps"]) and number(r["wait_total_v"]) >= 0
+                and number(r["e2e_v"]) >= 0, "job waits or successful step count")
+    for row in samples:
+        # A terminal job may have an open attempt until its worker stops.
+        # Admission is a direct count of unfinished jobs, not a sum of slot samples.
+        require(0 <= int(row["waiting_total"]) <= int(row["admitted_total"]) - int(row["queued_total"])
+                and 0 <= int(row["active_total"]) <= 6 and number(row["oldest_queued_age_v"]) >= 0,
+                "load totals or oldest ready age")
+        for t in TENANTS:
+            for c in ("short", "long"):
+                queued, active = (int(row[f"{kind}_{t}_{c}"]) for kind in ("queued", "active"))
+                age = number(row[f"oldest_job_age_{t}_{c}_v"])
+                require(queued >= 0 and active >= 0 and age >= 0 and (queued or not age),
+                        "invalid class counts or oldest queued job age")
 
 
 def check(base, *, archived=False, reps=None, race_reps=None, load_only=False, with_load=False,
