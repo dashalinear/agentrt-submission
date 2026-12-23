@@ -384,5 +384,19 @@ def build():
         ('current_approval', 'verified', 'loadappr_'), ('windows', 'raw', 'load_'),
         ('linux', 'raw_linux', 'load_'), ('approval', 'raw', 'loadappr_')]:
         analyze(label, location / group, prefix, location / 'tables')
+
+
 if __name__ == '__main__':
-    build()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    if not args.source and not args.output:
+        build()
+    elif args.source and args.output and not args.output.exists():
+        analyze('current', args.source, 'load_', args.output)
+        if (args.source/'loadappr_meta.json').is_file():
+            analyze('current_approval', args.source, 'loadappr_', args.output)
+    else:
+        parser.error('Provide both --source and a new --output folder.')

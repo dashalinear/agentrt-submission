@@ -1,0 +1,6 @@
+policy,seed,trace_matches,arrivals,admitted,rejected,expired,succeeded,jobs_per_v_s,makespan_v,wall_s,peak_global,limit,peak_tenant,tenant_limit,max_queue_sampled,tenant_sample_cells,queue_mismatches,active_mismatches
+drr,11,True,607,546,61,152,394,0.787718,500.179,50.25,6,6,6,6,145,2886,0,0
+drr,12,True,605,552,53,140,412,0.80635375,510.942,51.25,6,6,6,6,146,2952,0,0
+drr,13,True,599,559,40,141,418,0.83889924,498.272,49.92,6,6,6,6,146,2895,0,0
+drr,14,True,639,553,86,140,413,0.82398453,501.223,50.22,6,6,6,6,146,2913,0,0
+drr,15,True,544,533,11,119,414,0.81346501,508.934,51.01,6,6,6,6,145,2967,0,0

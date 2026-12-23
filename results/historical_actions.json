@@ -1,0 +1,144 @@
+[
+  {
+    "sha": "43fdfc0a67611ad653499a949ce4e925713354e1",
+    "url": "https://github.com/dashalinear/agentrt-submission/actions/runs/51165390855",
+    "branch": "main",
+    "job": 158021200741,
+    "conclusion": "success",
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        "Install pinned dependencies",
+        "success"
+      ],
+      [
+        "Environment",
+        "success"
+      ],
+      [
+        "Automated tests",
+        "success"
+      ],
+      [
+        "Part 1 - recovery experiment (worker killed with SIGKILL)",
+        "success"
+      ],
+      [
+        "Part 2 - event lifecycle experiments (E1-E7)",
+        "success"
+      ],
+      [
+        "Check guarantees (fails the job on any violation)",
+        "success"
+      ],
+      [
+        "Run actions/upload-artifact@v4",
+        "success"
+      ],
+      [
+        "Post Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        "Post Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "log_lines": [
+      "2026-12-22T20:45:19.2603785Z Python 3.13.18",
+      "2026-12-22T20:45:20.4594045Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+      "2026-12-22T20:45:42.6262564Z ======================== 65 passed, 1 warning in 22.13s ========================",
+      "2026-12-22T20:49:59.5479303Z - E1 final: {'SUCCEEDED': 100}",
+      "2026-12-22T20:49:59.5479892Z - E3: applied 50, duplicates 200, jobs with >1 transition 0",
+      "2026-12-22T20:49:59.5480215Z - E4: late events 40, state changed 0",
+      "2026-12-22T20:49:59.5480602Z - E5: final {'SUCCEEDED': 188, 'CANCELLED': 58, 'TIMED_OUT': 54}, orphan publications 0, race-rule violations 0",
+      "2026-12-22T20:49:59.5481476Z **All guarantee checks passed.**"
+    ]
+  },
+  {
+    "sha": "43fdfc0a67611ad653499a949ce4e925713354e1",
+    "url": "https://github.com/dashalinear/agentrt-submission/actions/runs/51203617344",
+    "branch": "verify-stats-43fdfc0",
+    "job": 158152519059,
+    "conclusion": "success",
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        "Install pinned dependencies",
+        "success"
+      ],
+      [
+        "Environment",
+        "success"
+      ],
+      [
+        "Automated tests",
+        "success"
+      ],
+      [
+        "Part 1 - recovery experiment (worker killed with SIGKILL)",
+        "success"
+      ],
+      [
+        "Part 2 - event lifecycle experiments (E1-E7)",
+        "success"
+      ],
+      [
+        "Check guarantees (fails the job on any violation)",
+        "success"
+      ],
+      [
+        "Run actions/upload-artifact@v4",
+        "success"
+      ],
+      [
+        "Post Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        "Post Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "log_lines": [
+      "2026-12-23T00:01:24.3566425Z Python 3.13.18",
+      "2026-12-23T00:01:25.2037736Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+      "2026-12-23T00:01:48.3509477Z ======================== 65 passed, 1 warning in 23.08s ========================",
+      "2026-12-23T00:06:05.9578370Z - E1 final: {'SUCCEEDED': 100}",
+      "2026-12-23T00:06:05.9579092Z - E3: applied 50, duplicates 200, jobs with >1 transition 0",
+      "2026-12-23T00:06:05.9579454Z - E4: late events 40, state changed 0",
+      "2026-12-23T00:06:05.9579899Z - E5: final {'SUCCEEDED': 185, 'CANCELLED': 61, 'TIMED_OUT': 54}, orphan publications 0, race-rule violations 0",
+      "2026-12-23T00:06:05.9580965Z **All guarantee checks passed.**"
+    ]
+  }
+]

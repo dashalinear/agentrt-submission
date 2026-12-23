@@ -1,0 +1,458 @@
+{
+  "env": {
+    "os": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.12.16",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "sqlite": "3.55.0",
+    "ram_gb": 8.0,
+    "pydantic": "2.14.3",
+    "numpy": "2.3.5"
+  },
+  "time_scale": 0.1,
+  "time_scale_note": "1 virtual second = 0.1 real seconds",
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "phases": [
+    [
+      "P1_below",
+      0,
+      150,
+      {
+        "heavy": 0.5,
+        "light1": 0.2,
+        "light2": 0.2
+      }
+    ],
+    [
+      "P2_burst",
+      150,
+      240,
+      {
+        "heavy": 3.0,
+        "light1": 0.2,
+        "light2": 0.2
+      }
+    ],
+    [
+      "P3_recovery",
+      240,
+      480,
+      {
+        "heavy": 0.3,
+        "light1": 0.2,
+        "light2": 0.2
+      }
+    ]
+  ],
+  "long_share": 0.3,
+  "priority_share": 0.1,
+  "deadlines_v": {
+    "short": 60.0,
+    "long": 200.0
+  },
+  "policies": {
+    "fifo": {
+      "policy": "fifo",
+      "per_tenant_concurrency": 6
+    },
+    "drr": {
+      "policy": "drr",
+      "per_tenant_concurrency": 6
+    },
+    "drr_iso": {
+      "policy": "drr",
+      "per_tenant_concurrency": 3,
+      "max_queue_per_tenant": 100
+    }
+  },
+  "global_concurrency": 6,
+  "approval_share": 0.0,
+  "approval_delay_v": 20.0,
+  "nominal_work_v": {
+    "short": 1.0000000000000002,
+    "long": 9.5
+  },
+  "config_example": {
+    "time_scale": 0.1,
+    "global_concurrency": 6,
+    "per_tenant_concurrency": 6,
+    "worker_concurrency": null,
+    "max_queue_size": 150,
+    "max_queue_per_tenant": null,
+    "policy": "drr",
+    "tenant_weights": {},
+    "drr_quantum_s": 1.0,
+    "aging_interval_s": 10.0,
+    "lease_timeout_s": 10.0,
+    "heartbeat_interval_s": 1.0,
+    "poll_interval_s": 0.002,
+    "reaper_interval_s": 5.0,
+    "backoff_base_s": 0.5,
+    "backoff_cap_s": 8.0,
+    "outbox_max_attempts": 8,
+    "price_per_1k_prompt": 0.00015,
+    "price_per_1k_completion": 0.0006,
+    "sim": {
+      "llm_jitter": 0.1
+    },
+    "faults": {},
+    "seed": 11,
+    "decide_mode": "rules"
+  },
+  "runs": [
+    {
+      "policy": "fifo",
+      "seed": 11,
+      "arrivals": 607,
+      "admitted": 526,
+      "rejected": 81,
+      "makespan_v": 480.178,
+      "real_seconds": 48.08,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 81
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr",
+      "seed": 11,
+      "arrivals": 607,
+      "admitted": 554,
+      "rejected": 53,
+      "makespan_v": 480.178,
+      "real_seconds": 48.05,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 5
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 53
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr_iso",
+      "seed": 11,
+      "arrivals": 607,
+      "admitted": 498,
+      "rejected": 109,
+      "makespan_v": 480.181,
+      "real_seconds": 48.07,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 3,
+        "light1": 3,
+        "light2": 3
+      },
+      "per_tenant_limit": 3,
+      "counters": {
+        "rejected_tenant_queue_full": 109
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "fifo",
+      "seed": 12,
+      "arrivals": 605,
+      "admitted": 536,
+      "rejected": 69,
+      "makespan_v": 489.91,
+      "real_seconds": 49.02,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 5,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 69
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr",
+      "seed": 12,
+      "arrivals": 605,
+      "admitted": 556,
+      "rejected": 49,
+      "makespan_v": 489.937,
+      "real_seconds": 49.06,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 5,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 49
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr_iso",
+      "seed": 12,
+      "arrivals": 605,
+      "admitted": 502,
+      "rejected": 103,
+      "makespan_v": 490.079,
+      "real_seconds": 49.07,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 3,
+        "light1": 3,
+        "light2": 3
+      },
+      "per_tenant_limit": 3,
+      "counters": {
+        "rejected_tenant_queue_full": 103
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "fifo",
+      "seed": 13,
+      "arrivals": 599,
+      "admitted": 542,
+      "rejected": 57,
+      "makespan_v": 479.528,
+      "real_seconds": 48.1,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 5
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 57
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr",
+      "seed": 13,
+      "arrivals": 599,
+      "admitted": 563,
+      "rejected": 36,
+      "makespan_v": 479.539,
+      "real_seconds": 48.02,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 3,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 36
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr_iso",
+      "seed": 13,
+      "arrivals": 599,
+      "admitted": 502,
+      "rejected": 97,
+      "makespan_v": 479.526,
+      "real_seconds": 47.99,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 3,
+        "light1": 3,
+        "light2": 3
+      },
+      "per_tenant_limit": 3,
+      "counters": {
+        "rejected_tenant_queue_full": 97
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "fifo",
+      "seed": 14,
+      "arrivals": 639,
+      "admitted": 528,
+      "rejected": 111,
+      "makespan_v": 482.771,
+      "real_seconds": 48.36,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 5,
+        "light2": 5
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 111
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr",
+      "seed": 14,
+      "arrivals": 639,
+      "admitted": 558,
+      "rejected": 81,
+      "makespan_v": 482.768,
+      "real_seconds": 48.34,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 5
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 81
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr_iso",
+      "seed": 14,
+      "arrivals": 639,
+      "admitted": 509,
+      "rejected": 130,
+      "makespan_v": 483.27,
+      "real_seconds": 48.42,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 3,
+        "light1": 3,
+        "light2": 3
+      },
+      "per_tenant_limit": 3,
+      "counters": {
+        "rejected_tenant_queue_full": 130
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "fifo",
+      "seed": 15,
+      "arrivals": 544,
+      "admitted": 508,
+      "rejected": 36,
+      "makespan_v": 489.502,
+      "real_seconds": 49.03,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 36,
+        "late_results_discarded": 1
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr",
+      "seed": 15,
+      "arrivals": 544,
+      "admitted": 535,
+      "rejected": 9,
+      "makespan_v": 489.452,
+      "real_seconds": 49.02,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 6,
+        "light1": 4,
+        "light2": 4
+      },
+      "per_tenant_limit": 6,
+      "counters": {
+        "rejected_queue_full": 9
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    },
+    {
+      "policy": "drr_iso",
+      "seed": 15,
+      "arrivals": 544,
+      "admitted": 478,
+      "rejected": 66,
+      "makespan_v": 489.471,
+      "real_seconds": 49.03,
+      "max_global_concurrency_observed": 6,
+      "global_limit": 6,
+      "max_per_tenant_observed": {
+        "heavy": 3,
+        "light1": 3,
+        "light2": 3
+      },
+      "per_tenant_limit": 3,
+      "counters": {
+        "rejected_tenant_queue_full": 66,
+        "late_results_discarded": 1
+      },
+      "approval_share": 0.0,
+      "approval_delay_v": 20.0,
+      "approval_outcomes": {}
+    }
+  ]
+}

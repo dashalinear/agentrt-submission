@@ -1,0 +1,7 @@
+## AgentRT evidence checks
+
+Part 3 • 3 runs with load_ data, matched arrivals and checked slot limits
+
+All requested evidence checks passed.
+
+Elapsed whole seconds 145

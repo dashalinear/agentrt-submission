@@ -1,0 +1,16 @@
+exp,rep,variant,job_id,final,approval_id_before,approval_id_persisted,approval_id_after,deadline_before,deadline_after,open_step_runs_while_waiting,state_while_worker_down,event_outcome,worker_ready_to_first_step_ms,worker_ready_to_terminal_ms,timeout_lateness_ms,downtime_s
+e6,0,approval_while_down,job-bf221b7fc1e742d4,SUCCEEDED,apr-95588bdbf750,apr-95588bdbf750,apr-95588bdbf750,1797986511.6176891,1797986511.6176891,0,QUEUED,applied,0.14,34.46,,0.507
+e6,0,deadline_while_down,job-aa825441a9ce4eb4,TIMED_OUT,apr-3cdefff44d9a,apr-3cdefff44d9a,apr-3cdefff44d9a,1797986454.44589,1797986454.44589,0,WAITING_EVENT,,,-0.27,890.99,2.65
+e6,0,approval_after_restart,job-1d66a3b665c14a30,SUCCEEDED,apr-70b11bd5e660,apr-70b11bd5e660,apr-70b11bd5e660,1797986515.342558,1797986515.342558,0,WAITING_EVENT,applied,6.96,39.09,,0.506
+e6,1,approval_while_down,job-c31395b212bf4166,SUCCEEDED,apr-74993b4f615b,apr-74993b4f615b,apr-74993b4f615b,1797986516.14878,1797986516.14878,0,QUEUED,applied,0.14,34.47,,0.507
+e6,1,deadline_while_down,job-1f32b5683cf24e79,TIMED_OUT,apr-5660e91eb2b2,apr-5660e91eb2b2,apr-5660e91eb2b2,1797986458.981566,1797986458.981566,0,WAITING_EVENT,,,-0.33,924.02,2.648
+e6,1,approval_after_restart,job-9ea6fc22dad943c0,SUCCEEDED,apr-3963e543cd74,apr-3963e543cd74,apr-3963e543cd74,1797986519.915221,1797986519.915221,0,WAITING_EVENT,applied,3.31,53.75,,0.504
+e6,2,approval_while_down,job-7877d7b90d4a4826,SUCCEEDED,apr-78906ccff452,apr-78906ccff452,apr-78906ccff452,1797986520.802304,1797986520.802304,0,QUEUED,applied,0.31,38.48,,0.505
+e6,2,deadline_while_down,job-b1b1aaed490645f2,TIMED_OUT,apr-40248913d39e,apr-40248913d39e,apr-40248913d39e,1797986463.64714,1797986463.64714,0,WAITING_EVENT,,,-0.31,906.58,2.632
+e6,2,approval_after_restart,job-b208b65c8f254228,SUCCEEDED,apr-504ba91e9a03,apr-504ba91e9a03,apr-504ba91e9a03,1797986524.560234,1797986524.560234,0,WAITING_EVENT,applied,3.35,35.84,,0.506
+e6,3,approval_while_down,job-f0f7cf74f9d74e35,SUCCEEDED,apr-a930ae3290a3,apr-a930ae3290a3,apr-a930ae3290a3,1797986525.375606,1797986525.375606,0,QUEUED,applied,0.15,34.73,,0.507
+e6,3,deadline_while_down,job-aaf74341e3ce4749,TIMED_OUT,apr-f1cd5ae704e5,apr-f1cd5ae704e5,apr-f1cd5ae704e5,1797986468.1895418,1797986468.1895418,0,WAITING_EVENT,,,-0.29,915.3,2.585
+e6,3,approval_after_restart,job-95fc14afbf6d499b,SUCCEEDED,apr-7242def0e2a4,apr-7242def0e2a4,apr-7242def0e2a4,1797986529.115083,1797986529.115083,0,WAITING_EVENT,applied,6.76,38.98,,0.504
+e6,4,approval_while_down,job-5b21ebf0a3a74b4a,SUCCEEDED,apr-f7db465b1c3d,apr-f7db465b1c3d,apr-f7db465b1c3d,1797986529.933985,1797986529.933985,0,QUEUED,applied,0.14,34.3,,0.507
+e6,4,deadline_while_down,job-3f7ff1bee10a4ee0,TIMED_OUT,apr-164485754872,apr-164485754872,apr-164485754872,1797986472.7591481,1797986472.7591481,0,WAITING_EVENT,,,-0.29,913.79,2.647
+e6,4,approval_after_restart,job-c1bcf7c00cfb4d5e,SUCCEEDED,apr-1b1a1e7c2bcb,apr-1b1a1e7c2bcb,apr-1b1a1e7c2bcb,1797986533.6839292,1797986533.6839292,0,WAITING_EVENT,applied,6.86,39.16,,0.504

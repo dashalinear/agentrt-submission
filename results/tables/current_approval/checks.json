@@ -1,0 +1,48 @@
+{
+  "label": "current_approval",
+  "direct_class_samples": true,
+  "environment": {
+    "os": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.12.16",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "sqlite": "3.55.0",
+    "ram_gb": 8.0,
+    "pydantic": "2.14.3",
+    "numpy": "2.3.5"
+  },
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "inputs_per_seed": [
+    607,
+    605,
+    599,
+    639,
+    544
+  ],
+  "long": 909,
+  "priority_one": 256,
+  "seed_trace_checks": 5,
+  "total_recorded_real_seconds": 252.17,
+  "sum_succeeded": 2073,
+  "group_count": 6,
+  "seed_group_count": 30,
+  "min_seed_N": 17,
+  "max_seed_N": 127,
+  "min_N": 130,
+  "max_N": 582,
+  "non_ok": {
+    "aborted_deadline": 10,
+    "deadline": 1
+  },
+  "mismatched_queue_cells": 0,
+  "mismatched_active_cells": 0,
+  "tenant_sample_cells": 14901,
+  "approval_shortfall": 18
+}
