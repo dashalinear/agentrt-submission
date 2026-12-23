@@ -120,6 +120,24 @@ class Scenario:
         logical = self.count("publications", publisher=True)
         return requests, logical
 
+    def check_terminal(self, waiting, final, proc):
+        """A new event ID exercises terminal handling, not the duplicate-event path."""
+        state, jid = final["state"], waiting["job_id"]
+        expected = 1 if state == "SUCCEEDED" else 0
+        self.drain(proc)
+        reply = self.event(waiting, "late-" + state)
+        cancel = self.cli("cancel", jid)
+        self.drain(proc)
+        after = self.cli("status", jid)
+        active = self.count("publications", "retracted_at IS NULL", publisher=True)
+        require(reply == "ignored_terminal" and cancel["outcome"] == "already_terminal"
+                and cancel["state"] == after["state"] == state
+                and after["version"] == final["version"]
+                and self.counts() == (expected, expected) and active == expected,
+                f"late event or cancel changed {state} or its publication")
+        print(f"  {state} -> approval={reply} cancel={cancel['outcome']}")
+        print(f"  {after['state']}  version={final['version']}->{after['version']}  active publications={active}")
+
 
 class Show:
     def __init__(self, base, stage, auto):
@@ -169,13 +187,14 @@ class Show:
             self.next("approval", "Same event_id, same approval_id")
             results = [s.event(job, "approval-1") for _ in range(2)]
             require(results == ["applied", "duplicate"], f"event receipts: {results}")
-            s.state(jid, "SUCCEEDED", proc)
+            final = s.state(jid, "SUCCEEDED", proc)
             s.drain(proc)
             moved = s.count("transitions", "src='WAITING_EVENT' AND dst='QUEUED'")
             physical, logical = s.counts()
             require((moved, physical, logical) == (1, 1, 1), "approval count mismatch")
             print(f"  approval-1: {results[0]} -> {results[1]}  transitions={moved}")
             print(f"  SUCCEEDED  publish requests={physical}  logical={logical}")
+            s.check_terminal(job, final, proc)
         if self.stage == "approval":
             return
 
@@ -185,11 +204,16 @@ class Show:
             event = next(r for r in map(json.loads, lines) if r["msg"] == msg and r["job_id"] == jid)
             fields = ("job_id", "step", "attempt", "event_id")
             print(f"  {msg}: " + " ".join(f"{k}={event[k]}" for k in fields if event[k] is not None))
-            require(event["attempt"] == 1 and event["step"].startswith("draft") if file == "after"
-                    else event["event_id"] == "approval-1", "missing correlation field")
+            if file == "after":
+                require(event["attempt"] == 1 and event["step"].startswith("draft")
+                        and event["worker"] and event["worker"].startswith("after:"),
+                        "missing attempt or replacement worker identity")
+                print(f"              worker={event['worker']}")
+            else:
+                require(event["event_id"] == "approval-1", "missing event ID")
 
     def late(self):
-        self.next("late", "Two new jobs, late approval after cancel and deadline")
+        self.next("late", "Late approvals and cancellations after cancel and timeout")
         s = Scenario(self.base, "late")
         for expected, limit in [("CANCELLED", 6000), ("TIMED_OUT", 40)]:
             jid = s.create("student", expected, approval=True, deadline=limit)["job_id"]
@@ -198,12 +222,7 @@ class Show:
                 if expected == "CANCELLED":
                     require(s.cli("cancel", jid)["outcome"] == "cancelled", "cancel failed")
                 final = s.state(jid, expected, proc)
-                reply = s.event(waiting, "late-" + expected)
-                after = s.cli("status", jid)
-                s.drain(proc)
-                require(reply == "ignored_terminal" and after["version"] == final["version"]
-                        and after["state"] == expected and s.counts() == (0, 0), "late mutation")
-                print(f"  {expected} -> {reply} -> {after['state']}  version={after['version']}  logical=0")
+                s.check_terminal(waiting, final, proc)
 
     def ack(self):
         self.next("ack", "Lose one reply after committing a publication")
