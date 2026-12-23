@@ -159,7 +159,9 @@ CREATE TABLE IF NOT EXISTS outbox (
     attempts     INTEGER NOT NULL DEFAULT 0,
     delivered_at REAL,
     next_try_at  REAL NOT NULL DEFAULT 0,
-    last_error   TEXT
+    last_error   TEXT,
+    dead_at      REAL,
+    delivery_id  TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_outbox_pending ON outbox(delivered_at, next_try_at);
 
@@ -227,6 +229,12 @@ def init_db(path: str) -> sqlite3.Connection:
     conn = connect(path)
     conn.executescript(SCHEMA)
     with tx(conn):
+        # Online upgrade from the original schema, serialized even on concurrent startup.
+        columns = {r["name"] for r in conn.execute("PRAGMA table_info(outbox)")}
+        if "dead_at" not in columns:
+            conn.execute("ALTER TABLE outbox ADD COLUMN dead_at REAL")
+        if "delivery_id" not in columns:
+            conn.execute("ALTER TABLE outbox ADD COLUMN delivery_id TEXT")
         for (src, dst), reason in ALLOWED_TRANSITIONS.items():
             conn.execute("INSERT OR IGNORE INTO allowed_transitions(src,dst,reason) VALUES (?,?,?)",
                          (src, dst, reason))

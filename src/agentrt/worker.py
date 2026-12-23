@@ -25,42 +25,54 @@ class Worker:
     def __init__(self, db_path: str, cfg: Config, name: str, llm, tool, publisher, notifier=None):
         self.cfg = cfg
         self.name = name
-        self.incarnation = f"{name}:{uuid.uuid4().hex[:8]}"
+        self.incarnation = f"{name}:{uuid.uuid4().hex}"
         self.store = Store(db_path, cfg)
         self.policy = make_policy(cfg)
         self.agent = ReportAgent(self.store, cfg, llm, tool, publisher)
         self.publisher = publisher
         self.notifier = notifier if notifier is not None else publisher
-        self.active: dict[str, asyncio.Task] = {}
-        self._step_tasks: dict[str, asyncio.Task] = {}
-        self._abort_reason: dict[str, str] = {}
-        self._wake = asyncio.Event()
-        self._stop = asyncio.Event()
+        self.active: dict[tuple[str, int], asyncio.Task] = {}
+        self._step_tasks: dict[tuple[str, int], asyncio.Task] = {}
+        self._abort_reason: dict[tuple[str, int], str] = {}
+        # A ThreadWorker is constructed outside its event loop.
+        self._wake: asyncio.Event | None = None
+        self._stop: asyncio.Event | None = None
+        self._stopping = False
         self._paused_until = 0.0
         self.stats = {"claimed": 0, "completed": 0, "aborted": 0, "fenced": 0}
         self.ready_at: float | None = None
 
     def wake(self) -> None:
-        self._wake.set()
+        if self._wake is not None:
+            self._wake.set()
 
     def stop(self) -> None:
-        self._stop.set()
-        self._wake.set()
+        self._stopping = True
+        if self._stop is not None:
+            self._stop.set()
+            self.wake()
 
     # ------------------------------------------------------------------ main
     async def run(self) -> None:
+        self._wake = asyncio.Event()
+        self._stop = asyncio.Event()
+        if self._stopping:
+            return
         self.store.register_worker(self.name, self.incarnation, os.getpid())
-        own = self.store.recover_own(self.name, self.incarnation)
         expired = self.store.reap_expired()
         fired = self.store.fire_due_timers()
         self.store.worker_ready(self.incarnation)
         self.ready_at = time.time()
-        log(logger, logging.INFO, "worker ready", worker=self.incarnation, recovered_own=own,
+        log(logger, logging.INFO, "worker ready", worker=self.incarnation,
             recovered_expired=expired, timers_fired=fired)
         loops = [asyncio.create_task(x) for x in (self._scheduler_loop(), self._timer_loop(),
                                                     self._reaper_loop(), self._outbox_loop())]
+        loops.append(asyncio.create_task(self._stop.wait()))
         try:
-            await self._stop.wait()
+            # A failed scheduler, timer, reaper or relay must fail the worker visibly.
+            done, _ = await asyncio.wait(loops, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                task.result()
         finally:
             for t in loops:
                 t.cancel()
@@ -83,7 +95,7 @@ class Worker:
                     if job is None:
                         break
                     self.stats["claimed"] += 1
-                    self.active[job["job_id"]] = asyncio.create_task(self._execute(job))
+                    self.active[job["job_id"], job["_run_id"]] = asyncio.create_task(self._execute(job))
             await self._sleep_or_wake(self.cfg.poll_interval_s)
 
     async def _timer_loop(self) -> None:
@@ -101,6 +113,9 @@ class Worker:
     async def _outbox_loop(self) -> None:
         while not self._stop.is_set():
             for msg in self.store.pending_outbox():
+                delivery = self.store.claim_outbox(msg["message_id"])
+                if delivery is None:
+                    continue
                 try:
                     import json
                     payload = json.loads(msg["payload"])
@@ -114,18 +129,18 @@ class Worker:
                         await self.notifier.notify(msg["message_id"], msg["topic"], payload)
                     if self.cfg.faults.get("crash_after_outbox_send"):
                         os._exit(137)
-                    self.store.outbox_delivered(msg["message_id"])
+                    self.store.outbox_delivered(msg["message_id"], delivery)
                 except TransientError as e:
-                    self.store.outbox_failed(msg["message_id"], str(e), msg["attempts"])
+                    self.store.outbox_failed(msg["message_id"], str(e), delivery)
                 except Exception as e:  # noqa: BLE001
-                    self.store.outbox_failed(msg["message_id"], repr(e), msg["attempts"])
+                    self.store.outbox_failed(msg["message_id"], repr(e), delivery)
             await asyncio.sleep(max(self.cfg.poll_interval_s, 0.02))
 
-    def _abort_local(self, job_id: str, reason: str) -> None:
-        t = self._step_tasks.get(job_id)
-        if t is not None and not t.done():
-            self._abort_reason[job_id] = reason
-            t.cancel()
+    def _abort_local(self, job_id: str, reason: str, run_id: int | None = None) -> None:
+        for key, task in self._step_tasks.items():
+            if key[0] == job_id and (run_id is None or run_id == key[1]) and not task.done():
+                self._abort_reason[key] = reason
+                task.cancel()
 
     # ------------------------------------------------------------------ one step
     async def _heartbeat(self, job: dict) -> None:
@@ -135,20 +150,23 @@ class Worker:
             if not self.store.heartbeat(job["job_id"], job["lease_token"], job["_run_id"]):
                 log(logger, logging.WARNING, "lease lost -> aborting step", job_id=job["job_id"],
                     step=job["next_step"], attempt=job["attempt"], worker=self.incarnation)
-                self._abort_local(job["job_id"], "lease_lost")
+                self._abort_local(job["job_id"], "lease_lost", job["_run_id"])
                 return
 
     async def _execute(self, job: dict) -> None:
         jid, step, attempt = job["job_id"], job["next_step"], job["attempt"]
+        key = (jid, job["_run_id"])
         lim = self.store.limits_of(job)
         log(logger, logging.INFO, "step start", job_id=jid, step=step, attempt=attempt, worker=self.incarnation,
             tenant_id=job["tenant_id"])
         hb = asyncio.create_task(self._heartbeat(job))
         try:
+            if not self.store.is_owner(jid, job["lease_token"]):
+                raise LeaseLost("lost lease before step execution")
             if job["step_seq"] >= lim.max_steps:
                 raise PermanentError(f"max_steps exceeded ({lim.max_steps})")
             st = asyncio.create_task(self.agent.run_step(job))
-            self._step_tasks[jid] = st
+            self._step_tasks[key] = st
             try:
                 sc = await asyncio.wait_for(st, timeout=self.cfg.real(lim.step_timeout_s))
             except asyncio.TimeoutError:
@@ -167,17 +185,17 @@ class Worker:
                     attempt=attempt)
                 await self._compensate_if_needed(job, sc)
         except asyncio.CancelledError:
-            reason = self._abort_reason.pop(jid, None)
+            reason = self._abort_reason.pop(key, None)
             if reason is None:
                 raise  # worker shutdown: lease stays, recovered later
             self.stats["aborted"] += 1
-            self.store.close_run(job["_run_id"], f"aborted_{reason}")
+            self.store.abort_attempt(job, reason)
             log(logger, logging.WARNING, "step aborted", job_id=jid, step=step, attempt=attempt, reason=reason)
             if step.startswith("publish"):
-                # outcome of the in-flight publish is unknown -> idempotent retract (noop if never published)
+                # outcome of the in-flight publish is unknown -> idempotent retract, including a tombstone if no publication exists
                 await self._retract(jid, f"{jid}:publish")
-        except LeaseLost as e:
-            self.store.close_run(job["_run_id"], "aborted_lease_lost", str(e))
+        except LeaseLost:
+            self.store.abort_attempt(job, "lease_lost")
         except PermanentError as e:
             self.store.fail_step(job, f"{type(e).__name__}: {e}", transient=False)
             log(logger, logging.ERROR, "step permanent error", job_id=jid, step=step, attempt=attempt, error=str(e))
@@ -191,8 +209,8 @@ class Worker:
                 error=repr(e))
         finally:
             hb.cancel()
-            self._step_tasks.pop(jid, None)
-            self.active.pop(jid, None)
+            self._step_tasks.pop(key, None)
+            self.active.pop(key, None)
             self._wake.set()
 
     async def _compensate_if_needed(self, job: dict, sc) -> None:

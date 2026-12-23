@@ -105,3 +105,49 @@ def test_http_publisher_app(tmp_path):
     assert r1.status_code == 201 and r2.status_code == 200
     assert r1.json()["publication_id"] == r2.json()["publication_id"]
     assert c.get("/v1/stats").json()["logical_publications"] == 1
+
+
+def test_http_concurrent_create_cancel_and_approval_use_separate_connections(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from agentrt.scheduler import make_policy
+    from agentrt.store import StepCompletion
+
+    db = str(tmp_path / "http.db")
+    app = create_app(db)
+    with TestClient(app) as client, ThreadPoolExecutor(max_workers=8) as pool:
+        assert client.get("/health").json() == {"ok": True}
+
+        def create(_):
+            return client.post("/jobs", json={"tenant_id": "same"}, headers={"Idempotency-Key": "key"})
+
+        created = list(pool.map(create, range(16)))
+        assert sorted(r.status_code for r in created) == [200] * 15 + [201]
+        ids = {r.json()["job_id"] for r in created}
+        assert len(ids) == 1
+        jid = ids.pop()
+        s = Store(db)
+        attempt = s.claim_next("w:1", make_policy(s.cfg))
+        assert s.complete_step(attempt, StepCompletion({}, action="wait_approval",
+                                                     job_updates={"approval_id": "ap"})) == "ok"
+
+        def act(i):
+            if i % 2:
+                return client.post(f"/jobs/{jid}/cancel")
+            return client.post(f"/jobs/{jid}/events", json={"event_id": "one", "type": "approval",
+                                                             "payload": {"approval_id": "ap"}})
+
+        responses = list(pool.map(act, range(16)))
+        assert all(r.status_code in (200, 202) for r in responses)
+        outcomes = [r.json()["outcome"] for r in responses]
+        assert outcomes.count("duplicate") == 7 and outcomes.count("cancelled") == 1
+        assert client.get(f"/jobs/{jid}").json()["state"] == "CANCELLED"
+        assert s.conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 1
+
+
+def test_http_retract_before_post_returns_gone(tmp_path):
+    with TestClient(create_publisher_app(str(tmp_path / "p.db"))) as client:
+        assert client.delete("/v1/publications/late").status_code == 200
+        r = client.post("/v1/publications", json={"x": 1}, headers={"Idempotency-Key": "late"})
+        assert r.status_code == 410
+        assert client.get("/v1/stats").json()["active_publications"] == 0

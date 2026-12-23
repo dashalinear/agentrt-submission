@@ -122,16 +122,18 @@ class Store:
         now = self.now()
         rejected = None
         with tx(self.conn) as c:
-            if idempotency_key:
+            if idempotency_key is not None:
                 r = c.execute("SELECT * FROM jobs WHERE tenant_id=? AND idempotency_key=?",
                               (tenant_id, idempotency_key)).fetchone()
                 if r is not None:
                     return row_to_job(r), False
-            active = c.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('QUEUED','RUNNING')").fetchone()[0]
+            # A waiting job reserves admission capacity but has no open step_run.
+            # Returning from approval must never bypass either admission quota.
+            active = c.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('QUEUED','RUNNING','WAITING_EVENT')").fetchone()[0]
             if active >= self.cfg.max_queue_size:
                 rejected = "queue_full"
             elif self.cfg.max_queue_per_tenant is not None:
-                t_active = c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id=? AND state IN ('QUEUED','RUNNING')",
+                t_active = c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id=? AND state IN ('QUEUED','RUNNING','WAITING_EVENT')",
                                      (tenant_id,)).fetchone()[0]
                 if t_active >= self.cfg.max_queue_per_tenant:
                     rejected = "tenant_queue_full"
@@ -194,10 +196,11 @@ class Store:
                 c.execute("UPDATE events SET processed_at=?, outcome=? WHERE event_id=?", (committed, outcome, event_id))
             c.execute("INSERT INTO event_receipts(event_id,job_id,type,received_at,committed_at,outcome,state_before,state_after)"
                       " VALUES(?,?,?,?,?,?,?,?)", (event_id, job_id, etype, received, committed, outcome, before, after))
+        returned_at = self.now()
         lvl = logging.INFO if outcome in ("applied", "cancelled") else logging.WARNING
         log(logger, lvl, f"event {outcome}", job_id=job_id, event_id=event_id, etype=etype, state=after)
         return {"outcome": outcome, "state_before": before, "state": after, "received_at": received,
-                "committed_at": committed}
+                "committed_at": committed, "returned_at": returned_at}
 
     def _apply_event(self, c, job: dict, event_id: str, etype: str, payload: dict) -> str:
         if job["state"] in S.TERMINAL:
@@ -277,18 +280,53 @@ class Store:
             cur = c.execute("INSERT INTO step_runs(job_id,tenant_id,job_class,step_key,attempt,worker,lease_token,started_at)"
                             " VALUES(?,?,?,?,?,?,?,?)", (job["job_id"], job["tenant_id"], job["job_class"],
                                                          job["next_step"], job["attempt"] + 1, incarnation, token, now))
-            run_id = cur.lastrowid
-        job = self.get_job(pick["job_id"])
-        job["_run_id"] = run_id
-        job["_waited"] = waited
-        return job
+            # Read the snapshot under the same writer lock. After COMMIT a reaper
+            # can immediately replace the owner, so a second lookup is unsafe.
+            claimed = row_to_job(c.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
+            claimed["_run_id"] = cur.lastrowid
+            claimed["_waited"] = waited
+            return claimed
 
     def heartbeat(self, job_id: str, token: str, run_id: int) -> bool:
         with tx(self.conn) as c:
-            until = self.now() + self.cfg.real(self.cfg.lease_timeout_s)
-            cur = c.execute("UPDATE jobs SET lease_expires_at=? WHERE job_id=? AND lease_token=? AND state='RUNNING'",
-                            (until, job_id, token))
+            now = self.now()
+            until = now + self.cfg.real(self.cfg.lease_timeout_s)
+            cur = c.execute(
+                "UPDATE jobs SET lease_expires_at=? WHERE job_id=? AND lease_token=? AND state='RUNNING' "
+                "AND lease_expires_at>? AND EXISTS (SELECT 1 FROM step_runs r WHERE r.id=? "
+                "AND r.ended_at IS NULL AND r.job_id=jobs.job_id AND r.worker=jobs.lease_owner "
+                "AND r.lease_token=jobs.lease_token AND r.step_key=jobs.next_step AND r.attempt=jobs.attempt)",
+                (until, job_id, token, now, run_id))
             return cur.rowcount == 1
+
+    def _active_claim(self, c, job: dict, now: float, stale_outcome: str, detail=None) -> dict | None:
+        """Validate one specific attempt under the writer lock.
+
+        A rejected result may close its own cancelled attempt, never another
+        attempt. Leave an expired RUNNING job recoverable by the reaper.
+        """
+        run = c.execute("SELECT * FROM step_runs WHERE id=? AND job_id=? AND worker=? AND lease_token=? "
+                        "AND step_key=? AND attempt=? AND ended_at IS NULL",
+                        (job["_run_id"], job["job_id"], job["lease_owner"], job["lease_token"],
+                         job["next_step"], job["attempt"])).fetchone()
+        if run is None:
+            return None
+        current = row_to_job(c.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
+        if (current is None or current["state"] != S.RUNNING or
+                current["lease_token"] != run["lease_token"] or current["lease_owner"] != run["worker"]):
+            self.close_run(run["id"], stale_outcome, detail, conn=c)
+            return None
+        if current["lease_expires_at"] <= now:
+            self._requeue_runs(c, [run], "lease_expired")
+            return None
+        if current["next_step"] != run["step_key"] or current["attempt"] != run["attempt"]:
+            return None
+        return current
+
+    def abort_attempt(self, job: dict, reason: str) -> None:
+        """Close a locally interrupted step only after ownership has been lost."""
+        with tx(self.conn) as c:
+            self._active_claim(c, job, self.now(), f"aborted_{reason}")
 
     def close_run(self, run_id: int, outcome: str, detail: str | None = None, conn=None) -> None:
         sql = "UPDATE step_runs SET ended_at=?, outcome=?, detail=? WHERE id=? AND ended_at IS NULL"
@@ -299,8 +337,8 @@ class Store:
                 c.execute(sql, (self.now(), outcome, detail, run_id))
 
     def is_owner(self, job_id: str, token: str) -> bool:
-        r = self.conn.execute("SELECT 1 FROM jobs WHERE job_id=? AND lease_token=? AND state='RUNNING'",
-                              (job_id, token)).fetchone()
+        r = self.conn.execute("SELECT 1 FROM jobs WHERE job_id=? AND lease_token=? AND state='RUNNING' "
+                              "AND lease_expires_at>?", (job_id, token, self.now())).fetchone()
         return r is not None
 
     def step_result(self, job_id: str, step_key: str) -> dict | None:
@@ -315,14 +353,13 @@ class Store:
     def complete_step(self, job: dict, sc: StepCompletion) -> str:
         """Checkpoint + transition in one transaction, fenced by lease_token.
         Returns 'ok' | 'fenced' (late result discarded) | 'deadline'."""
-        step_key, token, run_id = job["next_step"], job["lease_token"], job["_run_id"]
+        step_key, run_id = job["next_step"], job["_run_id"]
         with tx(self.conn) as c:
-            cur = row_to_job(c.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
-            if cur is None or cur["state"] != S.RUNNING or cur["lease_token"] != token:
-                self.close_run(run_id, "discarded_late_result", f"state={cur and cur['state']}", conn=c)
+            now = self.now()
+            cur = self._active_claim(c, job, now, "discarded_late_result")
+            if cur is None:
                 bump_counter(c, "late_results_discarded")
                 return "fenced"
-            now = self.now()
             if now >= cur["deadline"]:  # deadline beats step completion
                 self.close_run(run_id, "deadline", None, conn=c)
                 self._cas(c, cur, S.TIMED_OUT, f"deadline passed during step {step_key}", _now=now)
@@ -357,18 +394,21 @@ class Store:
     def backoff(self, attempt: int, rnd: random.Random | None = None) -> float:
         """Equal-jitter exponential backoff in virtual seconds."""
         r = rnd or random
-        d = min(self.cfg.backoff_cap_s, self.cfg.backoff_base_s * (2 ** max(0, attempt - 1)))
+        d = min(self.cfg.backoff_cap_s, self.cfg.backoff_base_s * 2 ** min(1023, max(0, attempt - 1)))
         return d / 2 + r.uniform(0, d / 2)
 
     def fail_step(self, job: dict, error: str, transient: bool, run_outcome: str | None = None) -> str:
-        step_key, token, run_id = job["next_step"], job["lease_token"], job["_run_id"]
+        step_key, run_id = job["next_step"], job["_run_id"]
         lim = self.limits_of(job)
         with tx(self.conn) as c:
-            cur = row_to_job(c.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
-            if cur is None or cur["state"] != S.RUNNING or cur["lease_token"] != token:
-                self.close_run(run_id, "discarded_late_error", error, conn=c)
-                return "fenced"
             now = self.now()
+            cur = self._active_claim(c, job, now, "discarded_late_error", error)
+            if cur is None:
+                return "fenced"
+            if now >= cur["deadline"]:
+                self.close_run(run_id, "deadline", error, conn=c)
+                self._cas(c, cur, S.TIMED_OUT, f"deadline passed during step {step_key}", _now=now)
+                return "deadline"
             self.close_run(run_id, run_outcome or ("transient_error" if transient else "permanent_error"), error, conn=c)
             clear = dict(lease_owner=None, lease_token=None, lease_expires_at=None, _now=now)
             if transient and cur["attempt"] < lim.max_attempts:
@@ -384,12 +424,8 @@ class Store:
 
     # ------------------------------------------------------------------ recovery
     def recover_own(self, name: str, incarnation: str) -> list[str]:
-        """At startup: leases held by a previous incarnation of the SAME worker name are
-        known dead -> requeue immediately (no need to wait for lease expiry)."""
-        with tx(self.conn) as c:
-            runs = c.execute("SELECT id, job_id, lease_token FROM step_runs WHERE ended_at IS NULL AND worker LIKE ? "
-                             "AND worker <> ?", (name + ":%", incarnation)).fetchall()
-            return self._requeue_runs(c, runs, "owner_restarted")
+        """Compatibility entry point. Names are labels only, never proof of death."""
+        return self.reap_expired()
 
     def reap_expired(self) -> list[str]:
         """Any worker: requeue RUNNING jobs whose lease expired (visibility timeout)."""
@@ -397,7 +433,7 @@ class Store:
             now = self.now()
             runs = c.execute("SELECT sr.id, sr.job_id, sr.lease_token FROM step_runs sr LEFT JOIN jobs j "
                              "ON j.job_id = sr.job_id AND j.lease_token = sr.lease_token "
-                             "WHERE sr.ended_at IS NULL AND (j.job_id IS NULL OR j.lease_expires_at < ?)",
+                             "WHERE sr.ended_at IS NULL AND (j.job_id IS NULL OR j.lease_expires_at <= ?)",
                              (now,)).fetchall()
             # j.job_id IS NULL: job already left RUNNING (cancel/timeout) and the worker is gone
             stale = [r for r in runs if self._run_lease_dead(c, r, now)]
@@ -406,7 +442,7 @@ class Store:
     def _run_lease_dead(self, c, run, now: float) -> bool:
         j = c.execute("SELECT lease_token, lease_expires_at, state, updated_at FROM jobs WHERE job_id=?", (run["job_id"],)).fetchone()
         if j is not None and j["lease_token"] == run["lease_token"]:
-            return j["lease_expires_at"] is not None and j["lease_expires_at"] < now
+            return j["lease_expires_at"] is not None and j["lease_expires_at"] <= now
         # job no longer leased by this run: the live worker would have closed the run on its
         # next heartbeat; give it one lease period after the job's last change.
         return j is None or (now - j["updated_at"]) > self.cfg.real(self.cfg.lease_timeout_s)
@@ -422,7 +458,9 @@ class Store:
             now = self.now()
             clear = dict(lease_owner=None, lease_token=None, lease_expires_at=None, _now=now)
             bump_counter(c, "recovered_" + why)
-            if job["attempt"] >= lim.max_attempts:
+            if now >= job["deadline"]:
+                self._cas(c, job, S.TIMED_OUT, "deadline passed before recovery", **clear)
+            elif job["attempt"] >= lim.max_attempts:
                 self._cas(c, job, S.FAILED, f"{why}: step {job['next_step']} lost {job['attempt']} times "
                                            f"(max_attempts={lim.max_attempts})", error=why, **clear)
             else:
@@ -453,24 +491,61 @@ class Store:
 
     # ------------------------------------------------------------------ outbox
     def pending_outbox(self, limit: int = 50) -> list[dict]:
-        # A compensation waits until no step of that job is still in flight (open step_run): otherwise a publish
-        # request that is still on the wire could commit after the retract. A crashed worker's run is closed by
-        # the reaper / restart recovery, after which the retract proceeds.
+        # Receiver tombstones also cover a POST still in flight after a run closes.
         return [dict(r) for r in self.conn.execute(
-            "SELECT * FROM outbox o WHERE o.delivered_at IS NULL AND o.next_try_at<=? "
+            "SELECT * FROM outbox o WHERE o.delivered_at IS NULL AND o.dead_at IS NULL AND o.next_try_at<=? "
             "AND NOT (o.topic LIKE 'compensate.%' AND EXISTS "
             "(SELECT 1 FROM step_runs sr WHERE sr.job_id=o.job_id AND sr.ended_at IS NULL)) "
-            "ORDER BY o.created_at LIMIT ?", (self.now(), limit))]
+            "ORDER BY o.created_at, o.message_id LIMIT ?", (self.now(), limit))]
 
-    def outbox_delivered(self, message_id: str) -> None:
+    def claim_outbox(self, message_id: str) -> str | None:
+        """Reserve one send before I/O, including a relay crash in the attempt count."""
         with tx(self.conn) as c:
-            c.execute("UPDATE outbox SET delivered_at=?, attempts=attempts+1 WHERE message_id=?", (self.now(), message_id))
+            now = self.now()
+            row = c.execute("SELECT attempts FROM outbox WHERE message_id=? AND delivered_at IS NULL "
+                            "AND dead_at IS NULL AND next_try_at<=?", (message_id, now)).fetchone()
+            if row is None:
+                return None
+            if row["attempts"] >= self.cfg.outbox_max_attempts:
+                c.execute("UPDATE outbox SET dead_at=?, delivery_id=NULL, last_error=? WHERE message_id=?",
+                          (now, "last delivery was not acknowledged", message_id))
+                return None
+            delivery = uuid.uuid4().hex
+            c.execute("UPDATE outbox SET attempts=attempts+1, delivery_id=?, next_try_at=? WHERE message_id=?",
+                      (delivery, now + self.cfg.real(self.cfg.lease_timeout_s), message_id))
+            return delivery
 
-    def outbox_failed(self, message_id: str, error: str, attempts: int) -> None:
-        delay = self.cfg.real(min(self.cfg.backoff_cap_s, self.cfg.backoff_base_s * 2 ** attempts))
+    def outbox_delivered(self, message_id: str, delivery: str) -> None:
         with tx(self.conn) as c:
-            c.execute("UPDATE outbox SET attempts=attempts+1, last_error=?, next_try_at=? WHERE message_id=?",
-                      (error, self.now() + delay, message_id))
+            c.execute("UPDATE outbox SET delivered_at=?, delivery_id=NULL, last_error=NULL "
+                      "WHERE message_id=? AND delivery_id=?", (self.now(), message_id, delivery))
+
+    def outbox_failed(self, message_id: str, error: str, delivery: str) -> None:
+        with tx(self.conn) as c:
+            row = c.execute("SELECT attempts FROM outbox WHERE message_id=? AND delivery_id=?",
+                            (message_id, delivery)).fetchone()
+            if row is None:  # stale sender after a takeover or operator replay
+                return
+            now = self.now()
+            dead = now if row["attempts"] >= self.cfg.outbox_max_attempts else None
+            delay = 0 if dead is not None else self.cfg.real(self.backoff(row["attempts"]))
+            c.execute("UPDATE outbox SET delivery_id=NULL, last_error=?, next_try_at=?, dead_at=? WHERE message_id=?",
+                      (error, now + delay, dead, message_id))
+
+    def dead_letters(self) -> list[dict]:
+        return [dict(r) for r in self.conn.execute(
+            "SELECT message_id,job_id,topic,attempts,dead_at,last_error FROM outbox "
+            "WHERE dead_at IS NOT NULL ORDER BY dead_at,message_id")]
+
+    def retry_dead_letter(self, message_id: str) -> bool:
+        """Reopen only a dead letter, retaining its original receiver deduplication key."""
+        with tx(self.conn) as c:
+            cur = c.execute("UPDATE outbox SET next_try_at=0, dead_at=NULL, delivery_id=NULL, "
+                            "attempts=0, last_error=NULL WHERE message_id=? AND delivered_at IS NULL "
+                            "AND dead_at IS NOT NULL", (message_id,))
+            if cur.rowcount:
+                bump_counter(c, "outbox_manual_retries")
+            return cur.rowcount == 1
 
     def record_compensation(self, job_id: str, action: str, detail: str) -> None:
         with tx(self.conn) as c:
@@ -483,6 +558,7 @@ class Store:
         for st, n in self.conn.execute("SELECT state, COUNT(*) FROM jobs GROUP BY state"):
             out[st] = n
         out["rejected"] = self.conn.execute("SELECT COUNT(*) FROM rejections").fetchone()[0]
+        out["outbox_dead"] = self.conn.execute("SELECT COUNT(*) FROM outbox WHERE dead_at IS NOT NULL").fetchone()[0]
         out["counters"] = {k: v for k, v in self.conn.execute("SELECT key, value FROM counters")}
         return out
 

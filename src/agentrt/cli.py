@@ -7,6 +7,7 @@
   python -m agentrt.cli status    --db state.db JOB_ID
   python -m agentrt.cli event     --db state.db JOB_ID --event-id E --type approval --approval-id A [--decision approve]
   python -m agentrt.cli cancel    --db state.db JOB_ID
+  python -m agentrt.cli dlq       --db state.db [--retry MESSAGE_ID]
 """
 from __future__ import annotations
 
@@ -78,6 +79,10 @@ def main(argv=None) -> int:
     cc.add_argument("--db", required=True)
     cc.add_argument("job_id")
 
+    dlq = sub.add_parser("dlq", help="inspect failed outbox deliveries or retry one by message_id")
+    dlq.add_argument("--db", required=True)
+    dlq.add_argument("--retry", metavar="MESSAGE_ID")
+
     args = p.parse_args(argv)
 
     if args.cmd == "worker":
@@ -121,6 +126,13 @@ def main(argv=None) -> int:
             print(json.dumps({"status": "REJECTED", "reason": ex.reason}))
             return 2
         print(json.dumps({"job_id": job["job_id"], "state": job["state"], "created": created}))
+    elif args.cmd == "dlq":
+        if args.retry is None:
+            print(json.dumps(store.dead_letters(), indent=2))
+        else:
+            queued = store.retry_dead_letter(args.retry)
+            print(json.dumps({"message_id": args.retry, "requeued": queued}))
+            return 0 if queued else 1
     elif args.cmd == "status":
         job = store.get_job(args.job_id)
         if job is None:

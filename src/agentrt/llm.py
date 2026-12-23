@@ -21,6 +21,7 @@ class CallMeta:
     step_key: str | None = None
     attempt: int | None = None
     latency_s: float | None = None   # virtual seconds (simulator only)
+    simulation_key: str | None = None  # optional stable trace ID, independent of job UUID
 
 
 @dataclass
@@ -74,7 +75,7 @@ class SimulatedLLM:
     async def complete(self, prompt: str, *, max_tokens: int, meta: CallMeta,
                        system: str | None = None) -> LLMResult:
         base = (meta.step_key or "").split("#")[0]
-        rng = _rng(self.seed, meta.job_id, meta.step_key, meta.attempt)
+        rng = _rng(self.seed, meta.simulation_key or meta.job_id, meta.step_key, meta.attempt)
         ptoks = estimate_tokens((system or "") + prompt)
         call_id = self.ledger.start("llm", base, meta.job_id, meta.step_key, meta.attempt, ptoks,
                                     model=self.name) if self.ledger else None

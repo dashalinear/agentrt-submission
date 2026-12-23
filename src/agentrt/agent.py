@@ -76,7 +76,8 @@ class ReportAgent:
         if job["tokens_used"] + estimate_tokens(SYSTEM_PROMPT + prompt) + max_out > lim.max_tokens:
             raise BudgetExceeded(f"token budget exceeded: used={job['tokens_used']} max_tokens={lim.max_tokens}")
         res = await self.llm.complete(prompt, max_tokens=max_out, system=SYSTEM_PROMPT,
-                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], sim["draft"]))
+                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], sim["draft"],
+                                                    simulation_key=job["params"].get("simulation_key")))
         nxt = f"draft#{r}.{c + 1}" if c + 1 < int(sim["draft_chunks"]) else f"decide#{r}"
         return StepCompletion(result={"text": res.text, "prompt_tokens": res.prompt_tokens,
                                       "completion_tokens": res.completion_tokens, "model": res.model},

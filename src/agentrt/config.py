@@ -40,7 +40,7 @@ class Config:
     global_concurrency: int = 4
     per_tenant_concurrency: int = 2
     worker_concurrency: int | None = None  # local slots of ONE worker process (default: global)
-    max_queue_size: int = 1000           # max admitted QUEUED+RUNNING jobs (admission control)
+    max_queue_size: int = 1000           # max admitted QUEUED+RUNNING+WAITING_EVENT jobs
     max_queue_per_tenant: int | None = None
 
     # --- scheduling ---------------------------------------------------------
@@ -51,13 +51,15 @@ class Config:
 
     # --- leases / recovery --------------------------------------------------
     lease_timeout_s: float = 3.0         # virtual seconds
-    heartbeat_interval_s: float = 0.25   # virtual seconds (also bounds cancel-stop latency)
+    heartbeat_interval_s: float = 0.25   # virtual seconds (target polling interval, subject to scheduling)
     poll_interval_s: float = 0.02        # REAL seconds: scheduler/timer poll fallback
     reaper_interval_s: float = 0.5       # virtual seconds
 
     # --- retries --------------------------------------------------------------
     backoff_base_s: float = 0.5          # virtual seconds
     backoff_cap_s: float = 8.0           # virtual seconds
+
+    outbox_max_attempts: int = 8      # per message, including crashed relay claims
 
     # --- pricing (illustrative values for cost metrics, NOT a real price list) --
     price_per_1k_prompt: float = 0.00015
