@@ -1,0 +1,13 @@
+{
+  "policy": "drr",
+  "global_concurrency": 2,
+  "per_tenant_concurrency": 1,
+  "max_queue_size": 6,
+  "time_scale": 0.1,
+  "lease_timeout_s": 10.0,
+  "heartbeat_interval_s": 1.0,
+  "reaper_interval_s": 1.0,
+  "poll_interval_s": 0.01,
+  "seed": 42,
+  "max_queue_per_tenant": 3
+}
