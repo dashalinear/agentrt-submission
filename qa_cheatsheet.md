@@ -1,191 +1,191 @@
-# AgentRT · 30 вопросов для устной защиты
+# AgentRT · 30 questions for the oral defence
 
-Репетируйте каждый ответ вслух около 30–60 секунд. Начните с выделенного тезиса, поясните механизм на примере и завершите границей гарантии. Ссылки нужны, чтобы по просьбе экзаменатора сразу открыть реализацию. Числа с пометкой «исходный Windows-прогон» описывают сохранённую серию симулятора до исправлений.
+Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, give an example and explain where the guarantee ends. Use the links to open the relevant code or measurements if asked. Figures labelled “original Windows run” come from the archived simulator experiments before the fixes. Keep those figures separate from the current results in the presentation.
 
-## Восстановление и идемпотентность
+## Recovery and idempotency
 
-### 1. Почему вы не обещаете exactly-once для всего процесса?
+### 1. Why don’t you promise exactly-once execution for the whole workflow?
 
-**Моя гарантия относится к одной логической публикации у тестового получателя при повторной доставке с тем же ключом.** Воркер сохраняет результат шага локально, а получатель фиксирует публикацию в другой базе. Между этими операциями возможен сбой. Поэтому физический запрос разрешено отправить снова. Для создания job есть отдельная защита по паре из tenant и ключа клиента. Для публикации ключ зависит от job и остаётся постоянным при повторе. Если провайдер LLM уже выполнил генерацию, эта схема не исключает повторного вычисления и второго списания средств.
+**The test receiver records one logical publication when deliveries repeat under the same key.** The worker saves a local step result and the receiver writes to a separate database. A crash between those writes can force the worker to send the request again. Job creation uses the tenant and the client’s key to identify a repeat. Publication uses a separate key derived from the job ID. A model provider might already have finished a lost generation request, so repeating it can cost us a second charge.
 
-[Создание job](src/agentrt/store.py) · [Получатель](src/agentrt/publisher.py) · [Тесты идемпотентности](tests/test_idempotency.py)
+[Job creation](src/agentrt/store.py) · [Receiver](src/agentrt/publisher.py) · [Idempotency tests](tests/test_idempotency.py)
 
-### 2. Что произойдёт при падении после внешнего side effect, но до ACK?
+### 2. What happens if a worker crashes after an external side effect but before the ACK?
 
-**Новая попытка попросит получателя подтвердить результат по прежнему ключу.** Допустим, публикация уже записана, но воркер умер до фиксации checkpoint. После восстановления он прочитает сохранённое тело отчёта, снова передаст ключ публикации и получит прежний идентификатор. В демонстрации с потерей ответа зарегистрированы два физических запроса и одна логическая публикация. При другом теле и том же ключе тестовый сервис вернёт конфликт. Без такого контракта я не могла бы считать повтор операции безопасным.
+**The next attempt asks the receiver to confirm the result under the original key.** Suppose the receiver has saved the report but the worker dies before saving its checkpoint. On recovery, the worker reads the stored report body and resends it with the original publication key. The receiver returns the existing publication ID. In the lost-reply demo, two physical requests produced one logical publication. A different body under that key causes a conflict. Safe retries depend on the receiver honoring that contract.
 
-[Шаг publish](src/agentrt/agent.py) · [Сценарии падения](tests/test_recovery.py) · [Запись этапа ACK](demo_recorded_output.txt)
+[Publication step](src/agentrt/agent.py) · [Crash scenarios](tests/test_recovery.py) · [Recorded ACK stage](demo_recorded_output.txt)
 
-### 3. Что будет при падении между изменением базы и отправкой следующего события?
+### 3. What if the worker crashes between updating the database and sending the next event?
 
-**После успешного коммита в базе остаётся достаточно информации для продолжения.** Если следующий шаг внутренний, его имя сохраняется в строке job вместе с результатом текущего шага. Если нужен внешний сигнал, в той же транзакции появляется запись outbox. До коммита при падении изменения откатываются вместе. После коммита другой воркер найдёт готовую работу или недоставленное сообщение. Физическая отправка выполняется отдельно, поэтому сообщение может прийти повторно. При длительном отказе получателя автоматический бюджет повторов может закончиться.
+**A successful commit leaves enough information to resume.** For internal work, the transaction saves the next step on the job row along with the current result. For an external notification, it also writes an outbox record. A crash before commit rolls these changes back together. After commit, another worker can find the ready step or the pending message. Sending happens separately, so a recipient may see a duplicate. A prolonged outage can also exhaust the automatic retry budget.
 
-[Переходы Store](src/agentrt/store.py) · [Границы транзакции](src/agentrt/db.py) · [Проверка падения relay](tests/test_relay.py)
+[Store transitions](src/agentrt/store.py) · [Transaction boundaries](src/agentrt/db.py) · [Relay crash test](tests/test_relay.py)
 
-### 4. Как устроены transactional outbox и inbox?
+### 4. How do the transactional outbox and inbox work?
 
-**Outbox хранит обязательство отправить сообщение, inbox запоминает принятое событие.** Идентификатор исходящего сообщения включает job, тему и версию перехода. Воркер резервирует доставку, отправляет сообщение и подтверждает конкретную попытку. Если ответ потерян, новая попытка использует тот же идентификатор сообщения. На входе уникальный event_id связывает обработку с переходом состояния в одной транзакции. Для каждой доставки остаётся запись о результате. Эти механизмы защищают локальные изменения, но не устанавливают общий порядок получения разных сообщений через сеть.
+**The outbox records what we owe a recipient, and the inbox remembers incoming events.** An outgoing message ID includes the job, topic and transition version. The relay reserves a delivery, sends the message and acknowledges that specific attempt. If the reply disappears, the retry keeps the original message ID. For incoming events, the transaction records a unique `event_id` and any resulting state change together. Each delivery gets its own receipt. These mechanisms protect local changes without guaranteeing the order in which different messages cross a network.
 
-[Схема таблиц](src/agentrt/db.py) · [Обработка событий](tests/test_events.py) · [Подтверждения и повторы](tests/test_relay.py)
+[Database schema](src/agentrt/db.py) · [Event tests](tests/test_events.py) · [Acknowledgements and retries](tests/test_relay.py)
 
-### 5. Почему для хранения выбрана SQLite?
+### 5. Why did you choose SQLite?
 
-**Для односерверной защиты мне важно наглядно показать границы одной транзакции.** В SQLite я могу сохранить шаг, проверить версию job, записать переход и создать уведомление под одной блокировкой записи. Уникальные индексы защищают ключи, а триггеры запрещают недопустимые переходы. WAL позволяет читателям работать во время записи. В экспериментах мы проверяем восстановление после остановки процесса. Параллельные записи всё равно сериализуются, а при выбранном synchronous=NORMAL потеря питания может привести к потере последних подтверждённых изменений.
+**SQLite makes each transaction easy to inspect in a single-host demonstration.** Under one write lock I can save the step result, check the job version, record a transition and add a notification. Unique indexes protect the keys. Triggers reject invalid changes. Write-ahead logging lets readers continue during a write. The recovery tests cover a process stopping. Concurrent writers still take turns, and a power failure with `synchronous=NORMAL` can erase recent commits even after the caller received confirmation.
 
-[Подключение и триггеры](src/agentrt/db.py) · [Тесты переходов](tests/test_states.py) · [Выбор стека](README.md)
+[Connection settings and triggers](src/agentrt/db.py) · [State transition tests](tests/test_states.py) · [Technology choices](README.md)
 
-### 6. Почему не PostgreSQL, Kafka или Temporal?
+### 6. Why didn’t you use PostgreSQL, Kafka or Temporal?
 
-**В этом задании я выбрала собственный runtime, чтобы показать работу каждого механизма.** PostgreSQL стоит рассмотреть при росте конкуренции за запись и переходе на несколько узлов. Kafka могла бы доставлять события, но согласование состояния задания и внешних эффектов всё равно требует протокола. Temporal берёт на себя историю workflow и часть повторов, а для внешних операций по-прежнему нужен контракт идемпотентности. Мой вариант проще развернуть локально, но поддержку таймеров, аренды, восстановления и очередей беру на себя. Сравнительного бенчмарка этих платформ я не проводила.
+**Building the runtime made each mechanism visible for this assignment.** I would consider PostgreSQL for greater write concurrency or several hosts. Kafka could transport events, but we would still need a protocol to reconcile job state with external effects. Temporal could manage workflow history and some retries. External operations would still need an idempotency contract. My design is simple to run locally, and I take responsibility for timers, leases, recovery and queues. I did no comparative performance benchmark of these platforms.
 
-[Обоснование архитектуры](README.md) · [Сборка воркера](src/agentrt/runtime.py) · [Реализация очереди](src/agentrt/store.py)
+[Architecture rationale](README.md) · [Worker setup](src/agentrt/runtime.py) · [Queue implementation](src/agentrt/store.py)
 
-### 7. Как работает fencing?
+### 7. How does fencing work?
 
-**Каждая попытка должна доказать, что всё ещё владеет шагом.** Во время захвата воркер получает отдельный токен и идентификатор запуска. Снимок job возвращается из той же транзакции. Иначе после паузы старый воркер мог бы прочитать уже новый токен. При heartbeat, записи результата или ошибке проверяются открытый запуск, владелец, токен и срок аренды. Устаревший результат не должен попасть в checkpoint. Такая защита действует в локальной базе. Если внешний запрос уже ушёл, одной проверки токена для его отмены недостаточно.
+**Each attempt must prove it still owns the step.** The worker gets a unique lease token and a run ID when it claims work. The same transaction returns the job snapshot. A separate read after a pause could accidentally give the old worker a newer token. Heartbeats, completions and error handling check ownership, token, expiry and the open run. This prevents a stale worker from overwriting a checkpoint. The checks apply locally. They cannot recall a request that has already reached an external service.
 
-[Методы claim_next, heartbeat и _active_claim](src/agentrt/store.py) · [Тест передачи владения](tests/test_ownership.py)
+[`claim_next`, `heartbeat` and `_active_claim`](src/agentrt/store.py) · [Ownership transfer tests](tests/test_ownership.py)
 
-### 8. Что случится, если два воркера используют одинаковое имя?
+### 8. What if two workers have the same name?
 
-**Имя служит меткой для человека. У каждого запуска есть отдельный идентификатор.** Новый процесс с такой же меткой не получает право забрать живую работу соседа. После рестарта он может взять готовую задачу, а с арендованной придётся дождаться истечения lease. Проверяются даже имена с символами, имевшими особый смысл в SQL LIKE. Дополнительно есть проверка двух процессов с одинаковой меткой на общей БД. Цена безопасного поведения видна после реального падения, когда ожидание аренды добавляет задержку восстановления.
+**The name is a human-readable label. Each worker instance has a distinct identity.** A process that reuses a name can claim ready work immediately but has to wait for an existing lease to expire before taking over that step. Tests cover names containing characters with special meaning in SQL `LIKE` patterns. Another test starts two processes with the same label against a shared database. The cost of this protection shows up after an actual crash, when the lease adds to recovery time.
 
-[Тесты одинаковых имён](tests/test_ownership.py) · [Два процесса](tests/test_admission.py) · [Восстановление](src/agentrt/store.py)
+[Duplicate worker names](tests/test_ownership.py) · [Two processes](tests/test_admission.py) · [Recovery logic](src/agentrt/store.py)
 
-### 9. Почему lease не гарантирует отсутствие второго вызова LLM?
+### 9. Why can a lease allow a second LLM call?
 
-**Аренда определяет, кто может записать результат в нашу базу.** Представьте, что запрос уже попал к модели, а процесс надолго остановился и перестал продлевать lease. Другой воркер увидит истёкшую аренду и сможет повторить незавершённый шаг. Если первый процесс вернётся, fencing защитит checkpoint, но у провайдера могли исполниться оба запроса. Для снижения ущерба я ограничиваю попытки, сохраняю известные результаты и отдельно учитываю вызовы без ответа. Исключить повторное списание без поддержки со стороны провайдера я не могу.
+**The lease determines who may save a result locally.** A worker might send a request to the model, pause and miss its lease renewals. Another worker can then repeat the unfinished step after the lease expires. If the first worker recovers, fencing protects the checkpoint, but the provider could have processed both requests. I limit attempts, reuse completed results and track calls with missing replies separately. Preventing a second charge requires cooperation from the provider.
 
-[Продление аренды](src/agentrt/worker.py) · [Журнал вызовов](src/agentrt/ledger.py) · [Прерывание LLM в S2](experiments/exp_recovery.py)
+[Lease renewals](src/agentrt/worker.py) · [Call ledger](src/agentrt/ledger.py) · [S2 model interruption](experiments/exp_recovery.py)
 
-## События и границы отмены
+## Events and cancellation
 
-### 10. Как обрабатываются late events?
+### 10. How do you handle late events?
 
-**Опоздавшее согласование оставляет запись о доставке и не открывает завершённую задачу заново.** Повтор уже известного event_id получает duplicate. Для нового события проверяется терминальность job, а для approval дополнительно сверяются состояние ожидания и approval_id. Это защищает новую версию черновика от ответа на старую. В демо я отдельно доставляю ранее запрошенное согласование после отмены и после таймаута, затем сравниваю версии строки. Событие, пришедшее до подходящего состояния, автоматически не откладывается для будущего применения.
+**A late approval leaves a receipt and keeps a finished job closed.** A repeated `event_id` gets `duplicate`. For a new event the runtime checks whether the job is terminal. An approval also needs the waiting state and the current `approval_id`. This protects a revised draft from an old response. The demo sends approvals after cancellation and after timeout, then compares the row versions. The runtime also records an approval that arrives too early. It never saves that event for automatic application later.
 
-[Обработка submit_event и _apply_event](src/agentrt/store.py) · [Тесты дублей и опозданий](tests/test_events.py) · [Демо LATE](demo_recorded_output.txt)
+[`submit_event` and `_apply_event`](src/agentrt/store.py) · [Duplicates and late arrivals](tests/test_events.py) · [Recorded LATE stage](demo_recorded_output.txt)
 
-### 11. Как разрешаются гонки cancel, deadline, approval и завершения шага?
+### 11. How do you resolve races between cancellation, the deadline, approval and step completion?
 
-**Решает первая зафиксированная транзакция, переводящая job в терминальное состояние.** Писатели сериализованы. Согласование и завершение шага проверяют текущее время внутри транзакции, а просроченная попытка не должна сохранить успешный результат. Прямая отмена может первой записать CANCELLED и после календарного срока, если таймер ещё не обработан. Одобрение до deadline лишь возвращает job в очередь, так что отмена всё ещё возможна. В гонке я проверяю допустимость каждого исхода. Фиксированного порядка всех конкурентных запросов и одинаковых долей исходов нет.
+**The first valid transaction to commit a terminal transition wins.** SQLite serializes writers. Approval and step completion check the time inside the transaction. An expired attempt cannot save a successful result. Direct cancellation can still record `CANCELLED` after the deadline if the timer has yet to act. Approval before the deadline merely returns the job to the queue, where cancellation is still possible. I check the validity of each outcome. The order of concurrent requests and the proportions of outcomes can vary between runs.
 
-[Методы cancel, complete_step и fire_due_timers](src/agentrt/store.py) · [Гонки](tests/test_races.py) · [Ошибки при deadline](tests/test_ownership.py)
+[`cancel`, `complete_step` and `fire_due_timers`](src/agentrt/store.py) · [Race tests](tests/test_races.py) · [Errors at the deadline](tests/test_ownership.py)
 
-### 12. Можно ли отменить уже начатый HTTP-запрос или генерацию LLM?
+### 12. Can you cancel an HTTP request or an LLM generation that has already started?
 
-**Локальную работу можно остановить, а судьбу удалённого запроса нужно рассматривать отдельно.** После фиксации отмены новые шаги этой job больше не выдаются. Уже запущенная coroutine может получить сигнал отмены при обнаружении потери владения. Даже если мы закрыли соединение, удалённая модель может продолжать вычисление. Для публикации предусмотрен отзыв. Получатель запоминает запрещённый ключ, поэтому поздний POST после DELETE не создаёт активную запись. Такая компенсация зависит от доставки отзыва и не возвращает деньги за уже выполненную генерацию.
+**I can stop local work, but the remote operation may continue.** Once cancellation commits, the scheduler stops issuing steps for that job. When the worker detects lost ownership, it can cancel the running coroutine. Closing the connection still leaves the provider free to finish the generation. For publication, a withdrawal tells the receiver to remember the blocked key, so a late POST after DELETE cannot create an active publication. That compensation depends on delivery and cannot refund model work already performed.
 
-[Отмена шага](src/agentrt/worker.py) · [Проверки отмены](tests/test_cancel.py) · [Оба порядка POST и DELETE](tests/test_relay.py)
+[Worker cancellation](src/agentrt/worker.py) · [Cancellation tests](tests/test_cancel.py) · [Both POST and DELETE orderings](tests/test_relay.py)
 
-### 13. Как устроено автоматическое восстановление?
+### 13. How does automatic recovery work?
 
-**Сначала я определяю, какой прогресс успел сохраниться.** После перезапуска готовая job доступна планировщику с уже записанным следующим шагом. Если процесс остановился посреди шага, после истечения аренды reaper закрывает потерянную попытку и сверяет deadline и бюджет повторов. Ожидание согласования переживает рестарт со своим approval_id и таймером. Поэтому оператор не меняет состояние в базе вручную. Задержка до продолжения зависит от срока аренды, частоты проверок и очереди. Время подготовки нового процесса измеряю отдельно от времени после его готовности.
+**Recovery starts from the progress that actually committed.** A queued job already identifies its next step. For a crash during a step, a background check closes the lost attempt after its lease expires and checks the deadline and remaining attempts. A job awaiting approval keeps its request ID and timer across a restart. No operator needs to edit the job by hand. Recovery time depends on the lease, polling frequency and queue. I measure process startup separately from the delay after the new worker becomes ready.
 
-[Сценарии S1 и S2](experiments/exp_recovery.py) · [Таймеры после рестарта](tests/test_timers_and_slots.py) · [Сценарий E6](experiments/exp_events.py)
+[S1 and S2](experiments/exp_recovery.py) · [Timers after restart](tests/test_timers_and_slots.py) · [E6 restart experiment](experiments/exp_events.py)
 
-### 14. Что происходит с неизвестным результатом вызова LLM?
+### 14. How do you handle an LLM call with an unknown outcome?
 
-**Отсутствие ответа оставляет неизвестным и исход, и точный расход.** В эксперименте журнал фиксирует начало вызова до обращения к провайдеру. Если процесс завершился раньше записи окончания, я выделяю такую попытку отдельно. При отсутствии checkpoint незавершённый шаг разрешено повторить в пределах бюджета. В отчёте я разделяю зарегистрированные токены и оценку для потерянных вызовов. Длина текста лишь приближённо отражает токенизацию. Поэтому расчёт по длине prompt и лимиту ответа не доказывает строгую верхнюю границу фактического счёта.
+**Without a reply, both the outcome and the exact usage remain uncertain.** The experiment records a call before sending it to the provider. If the process dies before it logs completion, I flag that attempt separately. A step without a checkpoint may run again within its retry budget. The report separates recorded tokens from estimates for interrupted calls. Text length is only a rough proxy for tokenization, so an estimate based on prompt length and a response limit cannot establish a strict upper bound on the actual bill.
 
-[Журнал вызовов](src/agentrt/ledger.py) · [Оценка токенов](src/agentrt/llm.py) · [Расчёт recovery](experiments/exp_recovery.py)
+[Call ledger](src/agentrt/ledger.py) · [Token estimate](src/agentrt/llm.py) · [Recovery calculations](experiments/exp_recovery.py)
 
-### 15. Как работает DLQ?
+### 15. How does the dead-letter queue work?
 
-**Недоставленное сообщение сохраняется в outbox со специальной отметкой и исключается из автоматической выдачи.** В записи остаются идентификатор, тема, число попыток и причина последней ошибки. После перезапуска эти сведения доступны через команду dlq. Оператор разбирается с причиной и возвращает в работу выбранное сообщение с прежним ключом дедупликации. Повторный запуск команды для уже возвращённого сообщения отклоняется. Такая схема позволяет продолжать работу со здоровыми сообщениями. Само помещение в DLQ не устраняет причину сбоя и требует наблюдения.
+**The outbox marks a dead letter and stops offering it for automatic delivery.** Its record keeps the message ID, topic, attempt count and last error. I can inspect these with the `dlq` command even after restart. Once I fix the underlying problem, I can reopen that specific message with its original deduplication key. Repeating the command on an already reopened message fails. Other messages can still move through the relay. The dead-letter queue needs monitoring because marking a failure does nothing to correct its cause.
 
-[Список dead_letters и retry_dead_letter](src/agentrt/store.py) · [CLI](src/agentrt/cli.py) · [Тест адресного повтора](tests/test_relay.py)
+[`dead_letters` and `retry_dead_letter`](src/agentrt/store.py) · [CLI](src/agentrt/cli.py) · [Targeted replay test](tests/test_relay.py)
 
-### 16. Что будет при исчерпании попыток outbox?
+### 16. What happens when the outbox exhausts its retries?
 
-**Бюджет доставки сообщения отделён от бюджета шага.** По умолчанию у outbox восемь попыток. Отправка резервируется до ввода-вывода, так что падение relay тоже расходует попытку. У новой доставки свой идентификатор, и позднее подтверждение старой попытки не должно закрыть новую. После исчерпания бюджета запись переходит в DLQ, а уже зафиксированное состояние job сохраняется. Если потеряна последняя квитанция, сообщение могло дойти. Если исчерпаны попытки компенсации, публикация может оставаться активной до вмешательства оператора.
+**Each message has a delivery budget separate from the step budget.** The default is eight attempts. The relay reserves each send before doing any I/O, so a relay crash consumes an attempt. A fresh delivery ID prevents an old acknowledgement from closing a newer attempt. Once retries run out, the message goes to the DLQ and the job keeps its committed state. A lost final acknowledgement can hide a successful delivery. If a withdrawal never arrives, the publication can remain active until an operator intervenes.
 
-[Лимиты](src/agentrt/config.py) · [Резервирование и подтверждение](src/agentrt/store.py) · [Тесты старого ACK и исчерпания](tests/test_relay.py)
+[Limits](src/agentrt/config.py) · [Claims and acknowledgements](src/agentrt/store.py) · [Stale ACK and retry exhaustion tests](tests/test_relay.py)
 
-## Планирование и интерпретация результатов
+## Scheduling and interpreting the results
 
-### 17. Как избежать starvation?
+### 17. How do you prevent starvation?
 
-**Я разделяю справедливость между пользователями и порядок внутри очереди пользователя.** В DRR пользователь с ожидающей работой получает кванты согласно своему весу. Дорогой шаг может накопить необходимый баланс за несколько обходов. Внутри очереди к приоритету добавляется поправка за возраст готового шага, поэтому старая заявка со временем обгоняет более свежие при ограниченных приоритетах. После нового шага отсчёт возраста начинается заново. По длительному эксперименту можно искать признаки вытеснения, но конечная трасса с дедлайнами не доказывает отсутствие голодания при любом входящем потоке.
+**I handle fairness across tenants separately from ordering within a tenant’s queue.** With deficit round robin, each eligible tenant earns credit according to its weight. An expensive step can accumulate enough credit over several rounds. Within a queue, waiting raises a ready step’s effective priority. With bounded priorities, older requests gain an advantage over new arrivals. Each new step starts aging again. A long experiment may reveal starvation, but a finite trace with deadlines cannot prove that every possible arrival pattern gives every job a turn.
 
-[Планировщик DrrPolicy](src/agentrt/scheduler.py) · [Тест старого шага с низким приоритетом](tests/test_scheduling.py) · [Максимумы по группам](results/tables/windows/groups.csv)
+[`DrrPolicy`](src/agentrt/scheduler.py) · [Older low-priority step test](tests/test_scheduling.py) · [Group maxima from the original Windows run](results/tables/windows/groups.csv)
 
-### 18. Чем DRR отличается от FIFO?
+### 18. How does DRR differ from FIFO?
 
-**FIFO выбирает самый давно готовый допустимый шаг, DRR распределяет оценённую работу между пользователями.** У каждого tenant есть баланс, к которому добавляется квант с учётом веса. Если средств хватает, стоимость шага вычитается, а позиция обхода и остатки сохраняются в SQLite. При равном количестве заданий стоимость может различаться, поэтому сравниваю и доли занятого времени. В демо одинаковый начальный набор даёт разные первые захваты. Ограничение DRR в том, что фактическая длительность обращения к модели может отличаться от расчётной.
+**FIFO chooses the eligible step that has been ready longest. DRR shares estimated work across tenants.** Each tenant earns a weighted quantum of credit. When the balance covers a step, the scheduler deducts its cost and stores the remaining credit and rotation position in SQLite. Equal job counts can represent different amounts of work, so I also compare shares of busy time. The demo shows different first claims for the same backlog. DRR relies on estimates, and a real model call can take longer or shorter than expected.
 
-[Обе политики](src/agentrt/scheduler.py) · [Тесты порядка](tests/test_scheduling.py) · [Демо FAIRNESS](demo_recorded_output.txt)
+[Both policies](src/agentrt/scheduler.py) · [Scheduling order tests](tests/test_scheduling.py) · [Recorded FAIRNESS stage](demo_recorded_output.txt)
 
-### 19. Почему p95 может быть ненадёжным при малом N?
+### 19. Why can p95 be unreliable with a small sample?
 
-**Хвост малой выборки определяется считанными наблюдениями.** Например, значение p95 (N=17 успешных задач) при линейной интерполяции зависит от двух последних точек упорядоченного ряда. Одна необычная задержка уже заметно меняет результат. Для ожидания я беру одну сумму готового ожидания на успешную job, отдельно по политике, пользователю и классу. Число попыток шага не увеличивает N этой метрики. Обязательно показываю медиану, максимум, размер группы и разброс по seeds. Эту оценку нельзя выдавать за надёжный прогноз будущего хвоста.
+**A few observations can determine the tail of a small sample.** With 17 successful jobs, linear interpolation places p95 between the two largest waits. One unusually long delay can move it substantially. I sum all ready-to-start intervals for each successful job, grouping by policy, tenant and class. Extra attempts do not increase the number of observations. I show the median, maximum, sample size and variation across seeds alongside p95. This small sample gives a poor basis for predicting future extreme waits.
 
-[Функции percentile и waiting](experiments/part3_audit.py) · [Размеры и квантили исходных групп Windows](results/tables/windows/by_seed.csv)
+[`percentile` and `waiting`](experiments/part3_audit.py) · [Group sizes and percentiles from the original Windows run](results/tables/windows/by_seed.csv)
 
-### 20. Что показывает bootstrap-интервал?
+### 20. What does the bootstrap interval tell you?
 
-**Он показывает, насколько чувствителен результат к составу наблюдавшихся нагрузочных трасс.** Задания внутри одного прогона связаны общей очередью, поэтому я повторно выбираю целые seeds с возвращением. Для пяти seeds можно перебрать все 3 125 упорядоченных выборок. В каждой заново рассчитывается интересующая квантиль, а по распределению оценок строится процентильный интервал. Для разности политик индексы выбираются попарно. Это сохраняет общий входной поток при сравнении. Пять исходных трасс всё равно остаются пятью, поэтому интервал ориентировочный и зависит от выбранной модели нагрузки.
+**It shows how sensitive the estimate is to the mix of observed arrival traces.** Jobs in one run share a queue, so I resample entire traces with replacement. With five seeds, I can enumerate all 3,125 ordered samples. For each sample I recompute the quantile, then take percentiles of those estimates. When comparing policies I use the same sampled indices for both, preserving the shared input. The original evidence still consists of only five traces. The interval is approximate and depends on the workload model.
 
-[Функции boot и interval](experiments/part3_audit.py) · [Интервалы по группам](results/tables/windows/groups.csv) · [Парные сравнения](results/tables/windows/matched.csv)
+[`boot` and `interval`](experiments/part3_audit.py) · [Original Windows group intervals](results/tables/windows/groups.csv) · [Paired comparisons](results/tables/windows/matched.csv)
 
-### 21. Почему fairness может ухудшить throughput?
+### 21. Why might fairness reduce throughput?
 
-**Цена зависит от того, разрешено ли использовать свободную ёмкость других пользователей.** В исходной серии Windows получили 0,839 успешной job за виртуальную секунду у FIFO и 0,861 у DRR. При добавлении жёстких квот в drr_iso скорость снизилась до 0,773. Если перегруженный пользователь достиг лимита, а другие временно молчат, часть слотов простаивает. Кроме того, число завершённых job зависит от соотношения длинных и коротких задач. Поэтому отдельно рассматриваю занятость, истечения и доли работы. Один набор трасс не устанавливает универсальную цену fairness.
+**A hard tenant limit can leave slots idle when other tenants have no work.** In the original Windows run, FIFO completed 0.839 jobs per virtual second and DRR completed 0.861. Adding hard quotas in `drr_iso` reduced the rate to 0.773. A busy tenant that hits its cap cannot use spare slots while its neighbors are quiet. The mix of long and short jobs also affects the completion count. I check utilization, expirations and work shares separately. One set of traces cannot establish a universal cost of fairness.
 
-[Сводка исходной серии Windows](results/tables/windows/policies.csv) · [Параметры политик](experiments/exp_load.py)
+[Original Windows policy summary](results/tables/windows/policies.csv) · [Policy settings](experiments/exp_load.py)
 
-### 22. Почему длинный шаг мешает короткой job?
+### 22. Why can a long step delay a short job?
 
-**Планировщик выбирает новый шаг, когда освобождается подходящий слот.** Если все доступные слоты уже заняты долгими вызовами, приоритет короткой задачи не прервёт их. После получения слота она выполнит один шаг и снова окажется в очереди. Поэтому даже короткое суммарное время вычислений может сопровождаться большим ожиданием. В измерениях я складываю интервалы готовности к запуску по всей job и отдельно рассматриваю длительность выполнения. Разбиение длинной работы уменьшает размер одного непрерывного участка, но увеличивает число захватов и транзакций сохранения.
+**The scheduler can assign another step only when an eligible slot becomes available.** If long calls occupy all the slots, a short job’s priority cannot interrupt them. Even when it gets a slot, it completes one step and has to compete again. That explains how a job with little actual computation can wait a long time. I add the ready intervals across the job and measure execution separately. Splitting long work into smaller steps shortens each uninterrupted stretch but adds claims and checkpoint transactions.
 
-[Цикл выдачи](src/agentrt/worker.py) · [Расчёт wait_total_v](experiments/exp_load.py) · [Длительности шагов исходной серии](results/raw/load_step_runs.csv)
+[Dispatch loop](src/agentrt/worker.py) · [`wait_total_v` calculation](experiments/exp_load.py) · [Original Windows step durations](results/raw/load_step_runs.csv)
 
-### 23. Почему ожидание approval не должно занимать execution slot?
+### 23. Why should waiting for approval release an execution slot?
 
-**Пока человек принимает решение, вычислительный ресурс можно отдать другой задаче.** При переходе в WAITING_EVENT сохраняются идентификатор согласования и состояние job, а текущий запуск шага закрывается. При подсчёте занятых слотов учитываются только открытые попытки. Правильный ответ возвращает job в очередь. При этом у ожидающей задачи сохраняется место в общем бюджете уже принятой работы, чтобы возвращение не переполнило очередь. Такое резервирование ограничивает число зависших согласований, но при долгом ожидании может приводить к отказам новым клиентам.
+**Another job can use the slot while a reviewer reads the draft.** Entering `WAITING_EVENT` saves the approval ID and job state, then closes the current attempt. Only open attempts count toward execution limits. A valid approval puts the job back in the queue. The waiting job keeps its place in the admission budget so that returning approvals cannot push the queue over its limit. This reservation caps the number of outstanding reviews. A long wait can also cause the system to reject new requests.
 
-[Проверка свободного слота](tests/test_timers_and_slots.py) · [Резервирование места при ожидании](tests/test_admission.py) · [Этап RESTART](demo_recorded_output.txt)
+[One-slot test](tests/test_timers_and_slots.py) · [Admission during review](tests/test_admission.py) · [Recorded RESTART stage](demo_recorded_output.txt)
 
-### 24. Что такое admission control?
+### 24. What is admission control?
 
-**Это решение, готова ли система принять ещё одну задачу и отвечать за её выполнение.** При создании job сначала проверяется повтор существующего ключа. Для нового запроса в одной транзакции считаются уже принятые незавершённые job и проверяются глобальная квота и квота tenant. При превышении лимита отказ записывается с причиной. CLI возвращает REJECTED и код выхода 2, HTTP API отвечает 429 с Retry-After. При отказе новая job не создаётся. Клиенту ещё предстоит выбрать стратегию повторной отправки с задержкой.
+**Admission control decides whether the system can take responsibility for another job.** Creation first checks for a repeat of an existing key. For a new request, the transaction counts unfinished admitted jobs and checks both the global limit and any tenant quota. If a limit is reached, it records the rejection reason without creating a job. The CLI reports `REJECTED` and exits with code 2. The HTTP API returns 429 with `Retry-After`. The client must still choose when and how often to try again.
 
-[Проверки create_job](src/agentrt/store.py) · [HTTP-ответ](src/agentrt/api.py) · [Проверка отказов](tests/test_idempotency.py)
+[`create_job` checks](src/agentrt/store.py) · [HTTP response](src/agentrt/api.py) · [Rejection tests](tests/test_idempotency.py)
 
-### 25. Как обеспечивается изоляция пользователей?
+### 25. How do you isolate tenants?
 
-**Отдельные квоты ограничивают одновременное выполнение и приём новых заявок пользователя.** DRR выбирает пользователя среди уже допущенных кандидатов. При единственном глобальном пороге шумный tenant может заполнить очередь раньше соседей. В исходной серии Windows с DRR у light1 и light2 было 15 и 24 отказа соответственно. При добавлении квот в drr_iso у обоих в этих прогонах отказов не было. Такая защита стоит части пропускной способности. Она также не заменяет проверку личности клиента, передающего tenant_id.
+**Separate quotas limit how many jobs a tenant can admit and how many steps it can run concurrently.** DRR chooses among jobs already admitted. With only a shared admission limit, one tenant can fill the queue before others arrive. In the original Windows run, DRR rejected 15 requests from light1 and 24 from light2. Under `drr_iso` neither tenant saw a rejection in those runs. The quotas cost some throughput. They also leave a separate requirement to authenticate the client supplying `tenant_id`.
 
-[Отказы исходной серии Windows](results/tables/windows/policies.csv) · [Два процесса и квоты](tests/test_admission.py) · [Демо ADMISSION](demo_recorded_output.txt)
+[Original Windows rejection counts](results/tables/windows/policies.csv) · [Two processes and quotas](tests/test_admission.py) · [Recorded ADMISSION stage](demo_recorded_output.txt)
 
-### 26. Как измеряется cancel stop time?
+### 26. How do you measure the time it takes cancellation to stop work?
 
-**В E7 я измеряю время до закрытия локального запуска шага после отмены.** Для job в RUNNING беру разность между ended_at последнего шага и finished_at отменённой job, затем перевожу секунды в миллисекунды. Сначала эксперимент ждёт, пока у job не останется открытой попытки. Для QUEUED и WAITING_EVENT нет активного вычисления, поэтому методика задаёт ноль. Группы разделены по фактическому состоянию при отмене. Период heartbeat влияет на задержку обнаружения, но не гарантирует жёсткий предел. Время остановки модели у провайдера здесь неизвестно.
+**Experiment E7 measures how long it takes to close a local step after cancellation.** I wait until the job has no open attempts. For a job cancelled while `RUNNING`, I subtract the job’s `finished_at` from the last step’s `ended_at` and convert seconds to milliseconds. The method assigns zero to `QUEUED` and `WAITING_EVENT` jobs because no computation was active. I group by the actual state at cancellation. Heartbeat frequency affects detection latency without setting a strict upper bound. The provider’s stopping time remains unknown.
 
-[Метод e7_cancel_stop](experiments/exp_events.py) · [Проверки отмены](tests/test_cancel.py) · [Измерения исходной серии Windows](results/raw/events_e7_cancel_stop.csv)
+[`e7_cancel_stop`](experiments/exp_events.py) · [Cancellation tests](tests/test_cancel.py) · [Original Windows measurements](results/raw/events_e7_cancel_stop.csv)
 
-## Воспроизводимость, выбор модели и развитие
+## Reproducibility, model choice and future work
 
-### 27. Как воспроизводятся эксперименты?
+### 27. How do you reproduce the experiments?
 
-**Я сохраняю параметры, входные трассы, среду и исходные строки измерений.** В Part 1 воспроизвожу конкретные точки отказа, в Part 2 проверяю переходы и инварианты, в Part 3 подаю каждой политике один и тот же поток на seeds с 11 по 15. Фазы включают спокойную нагрузку, перегрузку и восстановление. Сверяю принятые вместе с отклонёнными, чтобы заметить потерянные заявки. Затем отдельно по каждой среде пересчитываю метрики из CSV. Доли исходов близкой гонки и фактические времена работы ОС могут меняться между прогонами.
+**I keep the settings, input traces, environment details and raw observations.** Part 1 injects failures at specific points. Part 2 checks transitions and invariants. Part 3 gives each policy the same arrivals for seeds 11 through 15, with steady demand, a burst and recovery. I reconcile accepted and rejected requests against total arrivals to detect missing jobs. I then recalculate the metrics from CSV files for each environment separately. Operating system timing and the outcome mix in close races can change between runs.
 
-[Введение и команды](README.md) · [Сценарии сбоев](experiments/exp_recovery.py) · [Гонки](experiments/exp_events.py) · [Проверка трасс](experiments/part3_audit.py)
+[Setup and commands](README.md) · [Failure scenarios](experiments/exp_recovery.py) · [Races](experiments/exp_events.py) · [Trace checks](experiments/part3_audit.py)
 
-### 28. Чем реальный LLM отличается от симулятора?
+### 28. How does a real LLM differ from the simulator?
 
-**Симулятор управляет длительностью и ошибками, а реальный запуск проверяет интеграцию с провайдером.** В сохранённой серии Ollama на трёх job есть шесть вызовов создания черновика и три выбора дальнейшего действия. Во всех трёх решениях выбрано согласование. На другом сервере в отдельной серии зарегистрированы шесть вызовов черновика для трёх job. Эти выборки нельзя складывать для оценки скорости одной модели. Ветка вызова дополнительного инструмента подтверждена тестами. По столь малому числу решений я не делаю выводов о качестве модели.
+**The simulator gives me control over timing and failures. A real run tests the provider integration.** The archived Ollama run has six draft calls and three action decisions across three jobs. All three decisions requested approval. A separate server run recorded six draft calls for three jobs. Pooling these samples would give a misleading speed estimate for either model. Tests cover the branch that requests another tool call. Three recorded decisions tell us too little to judge the model’s decision quality.
 
-[Серия Ollama](results/real_llm/summary.json) · [Серия сервера](results/real_llm_server/summary.json) · [Проверка выбора действий](tests/test_decide.py)
+[Ollama run](results/real_llm/summary.json) · [Server run](results/real_llm_server/summary.json) · [Action selection tests](tests/test_decide.py)
 
-### 29. Какие инженерные компромиссы вы приняли?
+### 29. What engineering tradeoffs did you make?
 
-**Для этого проекта я предпочла проверяемое восстановление и явные ограничения ресурсов.** Сохранение после каждого шага сокращает повтор вычислений при сбое, но добавляет транзакции. Аренда позволяет продолжить после потери воркера, однако короткая аренда повышает риск лишней попытки при задержке heartbeat. Квоты защищают соседних пользователей ценой возможного простоя. Даже выбор успешных job для расчёта ожидания меняет интерпретацию результата. Поэтому рядом показываю отказы и истечения, а для сравнения политик дополнительно рассматриваю одинаковые заявки, завершившиеся в обеих. Это тоже условная выборка.
+**I prioritized recovery that I could verify and explicit limits on resource use.** Saving every step reduces repeated work after a crash but adds transactions. A lease lets another worker recover a step, yet a short lease risks a needless retry if a heartbeat arrives late. Quotas protect neighboring tenants at the cost of possible idle time. Even the choice to measure waits among successes changes the interpretation. I report rejections and expirations too, and compare the same arrivals that succeeded under both policies. That selection still excludes failures.
 
-[Реализация переходов](src/agentrt/store.py) · [Параметры](src/agentrt/config.py) · [Общие успешные заявки](results/tables/windows/matched.csv)
+[State transitions](src/agentrt/store.py) · [Settings](src/agentrt/config.py) · [Shared successes from the original Windows run](results/tables/windows/matched.csv)
 
-### 30. Что потребуется изменить для production deployment?
+### 30. What would need to change for production deployment?
 
-**Я начала бы с модели отказов, требований к восстановлению и измеримых целей сервиса.** Нужны проверенная процедура резервного копирования и восстановления, авторизация tenant, ограничения входных данных, безопасное хранение ключей и контроль расходов провайдера. Я добавила бы мониторинг возраста очереди, просроченных аренд, зависших согласований и сообщений DLQ с ответственной процедурой повторной доставки. Для нескольких узлов пересмотрела бы хранение состояния и координацию воркеров, затем провела испытания сетевых сбоев, потери питания и длительной нагрузки. Наличие Compose и манифеста Kubernetes само по себе такую готовность не доказывает.
+**I would start by defining the failures to tolerate, recovery requirements and measurable service targets.** We need tested backups and restores, tenant authorization, input limits, secure key storage and provider spending controls. I would monitor queue age, expired leases, stalled approvals and dead letters, and assign responsibility for replaying failed deliveries. For multiple hosts, I would review storage and worker coordination, then test network failures, power loss and sustained load. The Compose and Kubernetes files alone cannot demonstrate readiness for those conditions.
 
-[Схема SQLite](src/agentrt/db.py) · [Границы API](src/agentrt/api.py) · [Compose](docker-compose.yml) · [Манифест Kubernetes](k8s/agentrt.yaml)
+[SQLite schema](src/agentrt/db.py) · [API boundaries](src/agentrt/api.py) · [Compose](docker-compose.yml) · [Kubernetes manifest](k8s/agentrt.yaml)

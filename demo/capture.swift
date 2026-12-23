@@ -11,9 +11,9 @@ let lines = source.components(separatedBy: "\n")
 let starts = lines.indices.filter { lines[$0].hasPrefix("[") && lines[$0].contains("/8] ") }
 precondition(starts.count == 8 && lines.contains(where: { $0.hasPrefix("PASS | stage=all") }))
 let recordings = [
-    ("01-checkpoints", "Создание, перезапуск, подтверждение", 0, 3),
-    ("02-events", "Корреляция, поздние события, потерянный ответ", 3, 6),
-    ("03-load", "Порядок запуска и отказы на входе", 6, 8)
+    ("01-checkpoints", "Job creation, restart and approval", 0, 3),
+    ("02-events", "Correlated logs, late approvals and a lost ACK", 3, 6),
+    ("03-load", "Scheduling order and admission rejections", 6, 8)
 ]
 let size = NSSize(width: 1600, height: 900)
 let frame = NSRect(origin: .zero, size: size)
@@ -40,7 +40,7 @@ canvas.wantsLayer = true
 canvas.layer?.backgroundColor = color(0x102336).cgColor
 for (name, title, first, last) in recordings {
     canvas.subviews.forEach { $0.removeFromSuperview() }
-    row("AGENTRT    /    ЗАПИСЬ ПРОГОНА    /    НЕ LIVE", 38, strong, color(0xF5C677))
+    row("AGENTRT    /    RECORDED RUN    /    OFFLINE REPLAY", 38, strong, color(0xF5C677))
     row(title, 82, NSFont.systemFont(ofSize: 44, weight: .bold), color(0xFFFFFF))
     var top = 174
     let end = last == 8 ? lines.count : starts[last]

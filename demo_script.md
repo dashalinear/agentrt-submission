@@ -1,18 +1,18 @@
-# AgentRT · защита за шесть минут
+# AgentRT · Six-minute defence demo
 
-**Начните с нового запуска.** Запись [demo_recorded_output.txt](demo_recorded_output.txt) и три снимка ниже — запасной вариант. На защите прямо назовите момент переключения на запись.
+**Start a fresh run.** Keep the [archived output](demo_recorded_output.txt) and three screenshots ready in case the live demo fails. Tell the audience when you switch to the recording.
 
-## Перед выступлением
+## Before the talk
 
-- Откройте корень проекта. Проверьте, что Python запускается и есть право записывать в `results/work/`. Для курса используйте версию из [.python-version](.python-version).
-- Основной показ использует [CLI](src/agentrt/cli.py), отдельные процессы Python, реальные локальные SQLite-файлы, симулятор LLM и [тестовый publisher](src/agentrt/publisher.py) в процессе worker с собственной БД. Интернет, API-ключи, HTTP и Docker ему не нужны. Внешняя модель здесь не вызывается.
-- Проверьте режим без пауз. Ожидается последняя строка `PASS | stage=all`. Все проверки выполняются заново, база предыдущего запуска не используется. При ошибке процесс завершится с ненулевым кодом. Рабочий каталог и файлы `*.stderr` указаны после `Evidence`.
-- Подготовьте окно терминала шириной от 100 символов и локально откройте три PNG. Оставьте полминуты в запасе для вопросов. На каждом из семи приглашений нажимайте Enter после пояснения.
-- В [demo_overload.json](configs/demo_overload.json) установлены 6 мест для незавершённых задач, 2 глобальных слота, 1 слот на tenant. Одна виртуальная секунда равна 0,1 реальной. Дополнительная квота в [demo_overload_iso.json](configs/demo_overload_iso.json) — 3 места на tenant. [demo_fifo.json](configs/demo_fifo.json) меняет только политику. Базовые настройки запуска хранятся в [config.py](src/agentrt/config.py).
+- Open the repository root. Check that Python starts and that you can write to `results/work/`. Use the course version in [.python-version](.python-version).
+- The demo uses the [CLI](src/agentrt/cli.py), separate Python processes, local SQLite files, a simulated language model and a [test publisher](src/agentrt/publisher.py). The publisher runs inside the worker process and keeps its own database. You can run the demo offline without credentials, HTTP or Docker.
+- Rehearse once without pauses. Look for `PASS | stage=all` on the last line. Each run creates fresh databases and repeats all checks. A failed check exits with a nonzero status. The path after `Evidence` contains the run data, logs and worker `*.stderr` files.
+- Make the terminal at least 100 characters wide and open the three PNG files locally. During the interactive run, press Enter at each of the seven prompts after explaining the result. Allow another 30 seconds for questions.
+- [demo_overload.json](configs/demo_overload.json) allows six unfinished jobs, two execution slots overall and one slot per tenant. One virtual second lasts 0.1 real seconds. [demo_overload_iso.json](configs/demo_overload_iso.json) adds an admission quota of three jobs per tenant. [demo_fifo.json](configs/demo_fifo.json) changes only the scheduling policy. See [config.py](src/agentrt/config.py) for the runtime defaults.
 
 ### Bash
 
-Сначала репетиция, затем интерактивный запуск.
+Rehearse with the first command. Use the second for the interactive demo.
 
 ```bash
 bash demo.sh --auto
@@ -26,63 +26,63 @@ bash demo.sh
 .\demo.ps1
 ```
 
-При запрете запуска локальных скриптов можно вызвать общий [драйвер](demo/run.py) установленным Python. Для режима с паузами уберите `--auto`.
+If local script execution is disabled, launch the shared [Python driver](demo/run.py) directly. Omit `--auto` to restore the pauses.
 
 ```powershell
 py -3 -B -u .\demo\run.py --auto
 ```
 
-Проверены Bash на macOS, автопрогон, ввод семи Enter через stdin и все восемь команд `--stage`. В [сохранённом прогоне](demo_recorded_output.txt) Python 3.9.6 и SQLite 3.51.0, время без ожидания человека 20,23 с. Это отдельное окружение вне заявленной версии курса. Windows PowerShell и Docker на машине записи отсутствовали. Резервный вывод относится только к Bash.
+The macOS checks covered Bash in automatic mode, a run with seven Enter presses supplied on standard input and each of the eight `--stage` commands. The [saved Bash run](demo_recorded_output.txt) took 20.23 seconds without human pauses on Python 3.9.6 and SQLite 3.51.0. That Python version differs from the course version. Neither Windows PowerShell nor Docker was available on the recording machine. The recording covers Bash only.
 
-## Сценарий показа
+## Run of show
 
-Целевой тайминг включает речь и выполнение команд. При обычном показе достаточно одного запуска с паузами. В таблице даны **отдельные команды повторения** для каждого этапа. Они создают новые данные. Этапы 2–4 автоматически повторяют свои зависимости. Идентификаторы и PID будут другими.
+The times include narration and execution. For the live demo, use one interactive run. The commands below **replay individual stages** with new data. Stages 2–4 run their prerequisites automatically. Job IDs and process IDs will change.
 
-| Время и действие | Bash | Windows PowerShell | На что указать |
+| Time and action | Bash | Windows PowerShell | What to point out |
 |---|---|---|---|
-| 0:00–0:35 · создать дважды | `bash demo.sh --auto --stage create` | `.\demo.ps1 -Auto -Stage create` | Одинаковый `job_id`, сначала `created=true`, затем `false`, всего одна job |
-| 0:35–1:25 · остановить и восстановить | `bash demo.sh --auto --stage restart` | `.\demo.ps1 -Auto -Stage restart` | Разные PID, два checkpoint, после рестарта `WAITING_EVENT`, у fetch и extract по одному запуску, открытых шагов 0 |
-| 1:25–2:05 · повторить approval | `bash demo.sh --auto --stage approval` | `.\demo.ps1 -Auto -Stage approval` | `applied -> duplicate`, один переход, один запрос и одна публикация |
-| 2:05–2:35 · связать логи | `bash demo.sh --auto --stage logs` | `.\demo.ps1 -Auto -Stage logs` | Один job_id в `step start`, `event applied`, `event duplicate` |
-| 2:35–3:20 · опоздать с approval | `bash demo.sh --auto --stage late` | `.\demo.ps1 -Auto -Stage late` | Два раза `ignored_terminal`, состояния и версии сохранены, публикаций 0 |
-| 3:20–4:05 · потерять ACK | `bash demo.sh --auto --stage ack` | `.\demo.ps1 -Auto -Stage ack` | `created+ack_lost -> replay`, физических запросов 2, логическая публикация 1 |
-| 4:05–5:00 · сравнить FIFO и DRR | `bash demo.sh --auto --stage fairness` | `.\demo.ps1 -Auto -Stage fairness` | Первые два захвата heavy/light1 у FIFO, light1/light2 у DRR. Максимумы 2 и 1 |
-| 5:00–5:45 · показать отказы | `bash demo.sh --auto --stage admission` | `.\demo.ps1 -Auto -Stage admission` | У DRR отказано двум лёгким, у drr_iso трём тяжёлым. У дочернего CLI при отказе код 2 |
-| 5:45–6:00 · подвести итог | `cat demo_recorded_output.txt` только для записи | `Get-Content .\demo_recorded_output.txt` только для записи | Для живого варианта покажите строку `PASS` из только что выполненной команды |
+| 0:00–0:35 · Create twice | `bash demo.sh --auto --stage create` | `.\demo.ps1 -Auto -Stage create` | Both responses have the same `job_id`. The first says `created=true`, the second `false`. Only one job exists. |
+| 0:35–1:25 · Kill and restart | `bash demo.sh --auto --stage restart` | `.\demo.ps1 -Auto -Stage restart` | Two PIDs and two checkpoints. After restart the job reaches `WAITING_EVENT`. Fetch and extract each started once. No attempts remain open. |
+| 1:25–2:05 · Repeat an approval | `bash demo.sh --auto --stage approval` | `.\demo.ps1 -Auto -Stage approval` | `applied -> duplicate`, one transition, one request and one publication. |
+| 2:05–2:35 · Connect the logs | `bash demo.sh --auto --stage logs` | `.\demo.ps1 -Auto -Stage logs` | The same `job_id` appears in `step start`, `event applied` and `event duplicate`. |
+| 2:35–3:20 · Send late approvals | `bash demo.sh --auto --stage late` | `.\demo.ps1 -Auto -Stage late` | Two `ignored_terminal` receipts, unchanged states and versions, zero publications. |
+| 3:20–4:05 · Lose an ACK | `bash demo.sh --auto --stage ack` | `.\demo.ps1 -Auto -Stage ack` | `created+ack_lost -> replay`, two physical requests and one logical publication. |
+| 4:05–5:00 · Compare FIFO and DRR | `bash demo.sh --auto --stage fairness` | `.\demo.ps1 -Auto -Stage fairness` | FIFO claims `heavy` and `light1` first. DRR claims `light1` and `light2`. Concurrency peaks at two overall and one per tenant. |
+| 5:00–5:45 · Show rejections | `bash demo.sh --auto --stage admission` | `.\demo.ps1 -Auto -Stage admission` | DRR rejects both smaller tenants’ requests. `drr_iso` rejects three requests from `heavy`. The child CLI exits with code 2 on rejection. |
+| 5:45–6:00 · Summarize | `cat demo_recorded_output.txt` for replay only | `Get-Content .\demo_recorded_output.txt` for replay only | During a live demo, show the `PASS` line from the run you just completed. |
 
-### Что говорить и как восстановить показ
+### What to say and how to recover
 
-**1. Один логический запрос.** «Я дважды отправляю один ключ в рамках одного tenant. Загляните в идентификатор первой и второй строк. Уникальность пары защищена индексом SQLite. Повтор с другим телом отдельно не проверяется». Если Python не найден, проверьте окружение. Запись — [экран 1](demo/screenshots/01-checkpoints.png).
+**1. One logical request.** “I’m submitting the same key twice for one tenant. Compare the job IDs in the two responses. A unique SQLite index protects the combination of tenant and key. Job creation does not compare the two request bodies.” If the shell cannot find Python, check the environment. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
 
-**2. Восстановление.** «Сейчас первая программа закончила extract. Временный конфиг первого worker ставит паузу после фиксации шага. Контроллер видит checkpoint и принудительно завершает процесс. Новому worker достаточно прочитать очередь. Уже сделанные шаги не повторились. Состояние ожидания не занимает execution slot». Метод `Popen.kill()` вызывает SIGKILL на Unix и TerminateProcess в Windows. Драйвер не редактирует job напрямую. Здесь показан сбой между шагами. Потеря активной аренды проверяется отдельно в [тестах владения](tests/test_ownership.py). Если получен `missed barrier`, повторите `restart`, не объясняйте этот запуск как успешный. Запись — [экран 1](demo/screenshots/01-checkpoints.png).
+**2. Recovery.** “The first worker has finished extraction. A temporary setting pauses it after it commits the step. The driver detects that checkpoint and kills the process. A new worker reads the queue, skips the completed steps and waits for approval. The waiting job holds no execution slot.” The driver uses `Popen.kill()`, which sends SIGKILL on Unix and calls TerminateProcess on Windows. It never edits the job directly. This crash occurs between steps. The [ownership tests](tests/test_ownership.py) cover loss of an active lease. If you see `missed barrier`, report the failure and rerun `restart`. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
 
-**3. Дублированное согласование.** «Из исходной job передаю approval_id, идентифицирующий запрос на согласование. У двух доставок один event_id. Первая меняет состояние, вторая регистрируется как дубликат. Отдельно проверяю переход и счётчики получателя». При `ignored_stale_approval` проверьте, что ID взят из этого запуска. Запись — [экран 1](demo/screenshots/01-checkpoints.png).
+**3. Duplicate approval.** “The job gives me an `approval_id` for this review request. I use that ID and send the same `event_id` twice. The first delivery changes the state. The second gets a duplicate receipt. I check the transition count and the receiver’s records independently.” If you see `ignored_stale_approval`, check that the approval ID came from this run. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
 
-**4. Наблюдаемость.** «Сначала найдём шаг и попытку, затем по тому же job_id обе доставки события. Это разные записи одного процесса обработки. У каждого типа строки заполнены применимые поля». Если терминал переносит длинные строки, откройте `lifecycle/after.jsonl` и `lifecycle/cli.jsonl` из нового каталога Evidence. Резерв — [экран 2](demo/screenshots/02-events.png) и [архив событий](demo/recorded/lifecycle/cli.jsonl).
+**4. Observability.** “Find the step and attempt first. Then use the same `job_id` to find both deliveries of the approval. Each log record includes the fields relevant to that operation.” If lines wrap, open `lifecycle/after.jsonl` and `lifecycle/cli.jsonl` under the current `Evidence` path. For replay, use [screen 2](demo/screenshots/02-events.png) and the [archived event log](demo/recorded/lifecycle/cli.jsonl).
 
-**5. Позднее событие.** «Одна новая job отменена, у второй истёк deadline. Я доставляю ранее полученное согласование после каждого терминального перехода. Проверяю также версию строки. Уже отправленный удалённый запрос мог продолжить работу». Второй deadline равен 40 виртуальным секундам, около 4 реальных. Ожидание в этот момент нормально. Если worker не успел выйти в WAITING_EVENT, повторите `late` на свободной машине. Запись — [экран 2](demo/screenshots/02-events.png).
+**5. Late events.** “I cancel one new job and let another reach its deadline. After each terminal transition, I send the approval for that job’s earlier request. I compare the row versions as well as the final states. A remote request sent earlier could still be running.” The second deadline is 40 virtual seconds, about four real seconds. Expect a pause. If the worker misses `WAITING_EVENT`, rerun `late` on an idle machine. Use [screen 2](demo/screenshots/02-events.png) for replay.
 
-**6. Потерянный ответ.** «У отдельного тестового получателя включена потеря первого ответа уже после записи. Повторный шаг использует тот же ключ публикации. Две физические попытки дают одну запись. Для произвольного LLM такого контракта я не предполагаю». Вариант локальный, потеря ACK инъецирована через `set_faults`. При сбое посмотрите `ack/retry.jsonl`. Резерв — [экран 2](demo/screenshots/02-events.png) и [журнал повтора](demo/recorded/ack/retry.jsonl).
+**6. Lost reply.** “The test receiver saves the first publication and drops the reply. The worker retries with the same publication key. We see two physical requests and one stored record. An arbitrary model provider may offer no such guarantee.” The demo injects a lost acknowledgement locally with `set_faults`. On failure check `ack/retry.jsonl`. For replay, use [screen 2](demo/screenshots/02-events.png) and the [archived retry log](demo/recorded/ack/retry.jsonl).
 
-**7. Планирование.** «В обеих очередях сначала три длинных heavy, затем две короткие заявки разных пользователей. Лимит активных шагов одного пользователя равен единице. У DRR начальный квант работы 1, оценка первого длинного шага 1,5, короткого 0,2. Поэтому при этом backlog первыми стартуют две лёгкие задачи. Проверка лимитов использует перекрытие всех интервалов». Исходники — [scheduler.py](src/agentrt/scheduler.py) и [config.py](src/agentrt/config.py). Если порядок изменился, проверьте конфиги и журнал `schedule.jsonl`. Это иллюстрация, статистика по пяти seeds находится в [отчёте](REPORT.md). Запись — [экран 3](demo/screenshots/03-load.png).
+**7. Scheduling.** “Both queues start with three long jobs from heavy, then one short job from each smaller tenant. Each tenant can run one step at a time. DRR starts with a quantum of one. The first long step costs an estimated 1.5 units and the short step costs 0.2. With this backlog, the two short jobs start first under DRR. I check concurrency by counting overlaps across all execution intervals.” See [scheduler.py](src/agentrt/scheduler.py) and [config.py](src/agentrt/config.py). If the order changes, inspect the configurations and `schedule.jsonl`. The [report](REPORT.md) covers five seeds. This stage illustrates one backlog. Use [screen 3](demo/screenshots/03-load.png) for replay.
 
-**8. Admission control.** «Для чистоты сравнения во время приёма восьми заявок worker не запускается. Общая очередь вмещает шесть heavy. Квота ограничивает их тремя, и для обеих лёгких заявок остаётся место. CLI явно возвращает причину отказа и код 2. Отдельно HTTP API возвращает 429». Последнее проверяется в [test_idempotency.py](tests/test_idempotency.py). Если нет отказов, проверьте, что запущен именно `admission` с demo-конфигами. Запись — [экран 3](demo/screenshots/03-load.png).
+**8. Admission control.** “I submit eight requests with no worker draining the queue. Six requests from heavy can fill the shared queue. The tenant quota accepts only three of them, leaving room for both smaller tenants. The CLI gives a rejection reason and exits with code 2. The HTTP API returns 429.” The [HTTP tests](tests/test_idempotency.py) check that response separately. If no requests get rejected, check that you ran `admission` with the demo configurations. Use [screen 3](demo/screenshots/03-load.png) for replay.
 
-**Заключение.** «Я показала сохранённые результаты, повторы без второй логической публикации, неизменность терминального состояния и разницу между выдачей слота и допуском в очередь. Скорость, хвост ожидания и цену квот оцениваю по отдельному нагрузочному эксперименту».
+**Closing.** “We saw the worker reuse saved results, retry without publishing twice and leave terminal jobs unchanged. We also saw how getting into the queue differs from getting an execution slot. The separate load experiment measures throughput, long waits and the cost of tenant quotas.”
 
-## Запасной план
+## Fallback plan
 
-При потере более 20 секунд на диагностику скажите «Сейчас я открываю запись проверенного запуска. Дальше покажу сохранённые результаты». Снимки — это статические снимки окна просмотра журнала. Они получены из записанного stdout, исходный терминал на них не изображён. [Драйвер снимков](demo/capture.swift) можно запустить на macOS командой `swift demo/capture.swift`. Исходные логи сохранены в [demo/recorded](demo/recorded). Файлы SQLite и переменные окружения в резерв не включены.
+After 20 seconds of troubleshooting, say “I’m switching to a recording of a verified run. The rest of the results you’ll see are archived.” These static screenshots show a log viewer populated from recorded standard output. The original terminal window was not captured. On macOS, run `swift demo/capture.swift` to rebuild them using the [capture script](demo/capture.swift). The [archived logs](demo/recorded) exclude SQLite files and environment variables.
 
-1. [Создание, перезапуск, подтверждение](demo/screenshots/01-checkpoints.png)
-2. [Логи, позднее событие, потеря ответа](demo/screenshots/02-events.png)
-3. [Планирование и admission](demo/screenshots/03-load.png)
+1. [Job creation, restart and approval](demo/screenshots/01-checkpoints.png)
+2. [Correlated logs, late approvals and a lost ACK](demo/screenshots/02-events.png)
+3. [Scheduling order and admission rejections](demo/screenshots/03-load.png)
 
-## Отдельная репетиция HTTP в Docker Compose
+## Optional HTTP rehearsal with Docker Compose
 
-Этот путь дополнительный. Сборку образа сделайте до защиты. Нужен Compose с поддержкой `--wait` и опционального `env_file`. Порты 8000 и 8765 на localhost должны быть свободны. Для всех команд используйте один новый уникальный project name, чтобы не затронуть другую установку. Конфигурация [simulator.env](demo/simulator.env) выбирает симулятор и передаёт одинаковый JSON в API и worker. Если в оболочке уже установлены LLM или AGENTRT_CONFIG, убедитесь в выборе симулятора явным присваиванием в этом сеансе.
+Build the image before the defence. You need a Compose version that supports `--wait` and optional `env_file` entries. Make sure localhost ports 8000 and 8765 are free. Use the same unused project name throughout the rehearsal. If `agentrt-exam` is already in use, replace it in every command, including shutdown. The [simulator settings](demo/simulator.env) select the simulator and give the API and worker the same JSON configuration. The explicit assignments below override any existing shell settings for this session.
 
-Bash, в отдельной оболочке.
+Run these commands in a new Bash shell.
 
 ```bash
 export LLM=sim AGENTRT_CONFIG=demo_overload.json AGENTRT_WORKER_ENV=demo/simulator.env
@@ -93,7 +93,7 @@ curl --fail http://127.0.0.1:8765/health
 curl --fail http://127.0.0.1:8000/metrics
 ```
 
-Windows PowerShell, в отдельной оболочке.
+For Windows PowerShell, open a new shell and run these commands.
 
 ```powershell
 $env:LLM = "sim"
@@ -106,7 +106,7 @@ Invoke-RestMethod http://127.0.0.1:8765/health
 Invoke-RestMethod http://127.0.0.1:8000/metrics
 ```
 
-Ожидаются два сервиса со статусом healthy, работающий worker и JSON от обеих проверок. Если занят порт или образ не собирается, используйте основной локальный показ. Остановка сервисов без удаления тома одинакова для Bash и PowerShell.
+Expect two healthy services, a running worker and JSON from both health endpoints. If a port is busy or the image fails to build, use the local CLI demo. To stop the services and keep the volume, run the same command in Bash or PowerShell.
 
 ```text
 docker compose -p agentrt-exam --env-file demo/simulator.env down

@@ -1,7 +1,7 @@
 [
   {
     "n": 1,
-    "speech": "Представьте, что я попросила агента собрать отчёт по документам. Черновик готов, я его одобрила, сервис уже зарегистрировал публикацию. В этот момент процесс падает. После перезапуска мне важно получить свой отчёт и при этом не опубликовать его дважды. Именно такую задачу я выбрала для проекта AgentRT. Я разбила работу на шаги и проверила, что происходит при остановке процесса, повторной доставке событий и перегрузке. По ходу выступления я покажу, где можно увидеть сохранённый результат каждого шага и как по отдельному журналу получателя проверить, сколько публикаций действительно появилось.",
+    "speech": "Imagine asking an agent to prepare a report from a set of documents. You approve the draft, the publishing service saves it, and the worker crashes before it can record the reply. When the worker restarts, how can it finish the job without publishing a second copy? That question led me to build AgentRT. I divided the work into steps and tested what happens when a worker stops, an event arrives twice or the queue fills up. I’ll show you where each step saves its result and how I used the receiver’s own records to count publications.",
     "refs": [
       "src/agentrt/agent.py:48-84",
       "src/agentrt/agent.py:130-199",
@@ -14,7 +14,7 @@
   },
   {
     "n": 2,
-    "speech": "Здесь удобно разделить две задачи. Агент решает, достаточно ли ему документов, нужно ли вызвать инструмент ещё раз и пора ли отправить черновик человеку. Вокруг него я построила слой управления выполнением, который в задании называется harness. Он сохраняет прогресс, ограничивает число попыток, принимает события и решает, кому достанется свободное место для работы. Например, пока человек читает черновик, процесс можно остановить. Запрос на согласование и его срок останутся в базе. Когда появится ответ, другой процесс сможет продолжить ту же задачу. Эту границу я проверяла отдельно от качества сгенерированного текста.",
+    "speech": "The agent decides whether it has enough evidence, whether to call a tool again and when to ask a person to review the draft. The course calls the software that manages execution around the agent a harness. Mine saves progress, limits retries, accepts events and decides which ready step gets the next free slot. Suppose a reviewer goes home with the draft open. I can stop the worker for the night. The approval request and its deadline stay in the database, and another worker can resume the job when the reviewer replies. I tested that behavior independently of writing quality.",
     "refs": [
       "src/agentrt/agent.py:86-162",
       "src/agentrt/worker.py:56-137",
@@ -26,7 +26,7 @@
   },
   {
     "n": 3,
-    "speech": "Я выбрала собственный рантайм на Python и SQLite, потому что хотела показать весь путь от захвата шага до сохранения результата внутри одного узла. В этой схеме удобно проверить границу транзакции. SQLite выполняет транзакции записи по очереди и атомарно фиксирует изменения. Я задаю допустимые переходы, уникальные ключи и правила повторной выдачи работы. После остановки процесса база в режиме WAL позволяет восстановить уже зафиксированное состояние. Здесь есть существенная оговорка. При настройке synchronous NORMAL после отключения питания можно потерять последние изменения. Сбой отдельного процесса и отказ всего узла требуют разных испытаний.",
+    "speech": "I built the runtime in Python with SQLite so I could trace a step from the moment a worker claims it to the moment the result becomes durable on one host. SQLite serializes writes and commits related changes together. I defined the allowed state transitions, the unique keys and the rules for reclaiming unfinished work. When a worker dies, SQLite’s write-ahead log lets another process recover committed state. There is a limit to that guarantee. With synchronous set to NORMAL, a power failure can erase recent commits. Testing a whole machine failure would require a separate experiment.",
     "refs": [
       "src/agentrt/db.py:44-96",
       "src/agentrt/db.py:213-255",
@@ -37,7 +37,7 @@
   },
   {
     "n": 4,
-    "speech": "Пройду по схеме в порядке выполнения одной заявки. Через API или командную строку я создаю запись в общей базе. Воркер выбирает готовый шаг, сохраняет сведения о попытке и освобождает блокировку базы. Затем он может получить документы или вызвать модель. Для публикации предусмотрен отдельный получатель со своей базой и собственным журналом запросов. В конфигурации Docker Compose воркер обращается к получателю по HTTP. Для автономного эксперимента я использовала тот же код получателя через локальный клиент. В этом режиме разрыв сетевого соединения не измеряется. По идентификатору задачи можно связать попытки выполнения, события и запись публикации.",
+    "speech": "Follow one request through this diagram. I submit a job through the API or the command line. A worker claims a ready step, records the attempt and releases the database write lock before it fetches documents or calls a model. The publishing service keeps its own database and request log. In Docker Compose, the worker contacts that service over HTTP. In the offline experiment, a local client calls the same receiver code. That setup lets me inject a lost reply but tells me little about actual network failures. The job ID connects the attempts, incoming events and publication record.",
     "refs": [
       "docker-compose.yml:3-35",
       "src/agentrt/runtime.py:11-25",
@@ -52,7 +52,7 @@
   },
   {
     "n": 5,
-    "speech": "На этой схеме я бы обратила внимание на стрелку из RUNNING обратно в QUEUED. После выполнения одного шага задача снова может попасть в очередь, чтобы за следующий шаг конкурировать с остальными. Если требуется согласование, появляется отдельное состояние WAITING_EVENT. Из него можно вернуться к работе после одобрения или отправить черновик на доработку. У процесса четыре конечных состояния. Работа может завершиться успешно, закончиться ошибкой, быть отменена или превысить срок. После этого триггер запрещает изменять строку задачи. Есть отдельный тест, в котором я пытаюсь обойти логику приложения прямым обновлением записи в базе.",
+    "speech": "Look at the arrow from RUNNING back to QUEUED. When a step finishes, the job can rejoin the queue and compete with other jobs for its next step. A draft that needs approval enters WAITING_EVENT. Approval lets the job move forward, while a rejection can send the draft back for revision. A job can end in four ways. It can succeed, fail, be cancelled or time out. Once it reaches any of those states, a database trigger blocks further updates to that job row. I tested this by trying to change the row directly in SQLite.",
     "refs": [
       "src/agentrt/states.py:12-36",
       "src/agentrt/db.py:66-96",
@@ -63,7 +63,7 @@
   },
   {
     "n": 6,
-    "speech": "Допустим, я получила исправленный черновик, а в этот момент пришло одобрение старой версии. Для защиты от такой ошибки мне нужны разные идентификаторы. В адресе запроса я передаю job_id. В теле есть event_id, тип события и данные ответа. Внутри данных согласования лежит approval_id конкретного запроса. Уникальность event_id проверяется во всей базе. Повтор распознаётся как дубль. Даже новое событие со старым approval_id отклоняется. Если задача уже завершена, ответ сохраняется в журнале доставок без изменения результата. Отмена имеет отдельное правило. Её можно принять в любом незавершённом состоянии, в том числе до начала согласования.",
+    "speech": "Suppose a reviewer approves yesterday’s draft just as a new version arrives. The job ID alone cannot distinguish the two drafts. The request path identifies the job, and the body supplies the event ID, event type and payload. The payload must identify the current approval request. The database checks each event ID globally, so a second delivery counts as a duplicate. Even a fresh event ID cannot make an old approval valid. For a finished job, a late reply adds a receipt and leaves the result intact. Cancellation can arrive in any active state, even before review begins.",
     "refs": [
       "src/agentrt/api.py:24-27",
       "src/agentrt/api.py:80-93",
@@ -75,7 +75,7 @@
   },
   {
     "n": 7,
-    "speech": "Теперь разберу потерянное подтверждение. При создании задачи я передаю ключ идемпотентности. Повтор с тем же ключом в пределах одного пользователя возвращает существующую задачу. Для публикации нужен другой ключ, который я формирую из идентификатора задачи и названия операции. Представим, что получатель уже записал отчёт, а воркер упал до сохранения своего результата. Новая попытка отправит то же тело и тот же ключ. Получатель сравнит хеш содержимого и вернёт прежний идентификатор публикации. В тесте на два физических запроса приходится одна логическая публикация. При изменении содержимого тот же ключ вызовет конфликт.",
+    "speech": "I use two separate keys. A tenant can repeat a create request with the same key and get the original job ID back. For publication I combine that job ID with the operation name. Suppose the receiver saves the report and the worker crashes before recording success. On retry the worker sends the same saved report under the same publication key. The receiver compares the content hash and returns the original publication ID. In the test, two physical requests produced one logical publication. Changing the content under that key causes a conflict. The receiver must retain its record for this to work.",
     "refs": [
       "src/agentrt/db.py:43-48",
       "src/agentrt/store.py:116-136",
@@ -88,7 +88,7 @@
   },
   {
     "n": 8,
-    "speech": "Сначала я измерила обычное выполнение, затем внесла четыре вида сбоев. При остановке между шагами проверила, что уже сохранённые результаты используются повторно без нового вызова инструмента. При остановке во время генерации следующая попытка ждёт истечения аренды, даже если у нового воркера прежнее имя. Потерю подтверждения публикации я проверяла по записям у получателя. Наконец, при постоянном повторении временной ошибки задача исчерпывает четыре попытки и завершается с объяснением причины. Время восстановления я отсчитываю от готовности нового воркера до старта первого возобновлённого шага. В каждом из двух вариантов потери подтверждения было двадцать запросов, десять публикаций и ноль дублей.",
+    "speech": "I measured normal execution first, then introduced four kinds of failure. Between steps, the new worker reused saved results without calling the tools again. During generation, it had to wait for the lease to expire, even when it reused the old worker’s name. I measured recovery from the new worker’s ready signal to the start of the first resumed step. In both publication scenarios the receiver recorded 20 requests for 10 publications, with zero duplicates in each scenario. Finally, I made a transient error recur until the job exhausted its four attempts and failed with a recorded reason.",
     "refs": [
       "experiments/exp_recovery.py:27-47",
       "experiments/exp_recovery.py:78-107",
@@ -102,7 +102,7 @@
   },
   {
     "n": 9,
-    "speech": "Самый неудобный случай возникает, когда запрос к модели уже отправлен, а ответ потерян. В журнале я вижу начало вызова и не вижу отметки о завершении. Провайдер мог успеть сгенерировать текст и списать деньги. После истечения аренды другой воркер получает право повторить шаг. При записи результата я сверяю токен, владельца и открытую попытку. Такая проверка называется fencing. Она защищает локальный результат от устаревшего воркера. На уже отправленный запрос она повлиять не может. Поэтому я отдельно показываю количество повторов и оценку возможных дополнительных токенов. В обоих вариантах остановки пришлось повторить по десять вызовов. Реальную стоимость покажут только счета провайдера.",
+    "speech": "The hardest case is a model call whose reply disappears. The ledger shows when the call started but has no completion record. The provider may already have generated the text and charged for it. Once the lease expires, another worker can repeat the step. Before saving a result, the runtime checks the worker instance, lease token, expiry and open attempt. This check, called fencing, blocks stale local writes. It cannot recall a request already sent. Both crash variants repeated ten calls each. I estimated the extra tokens separately. Only the provider’s billing records could establish the actual cost.",
     "refs": [
       "src/agentrt/ledger.py:38-61",
       "src/agentrt/store.py:280-330",
@@ -115,7 +115,7 @@
   },
   {
     "n": 10,
-    "speech": "Во второй части я проверила своевременное согласование, отсутствие ответа, дубли, поздние события, гонки и перезапуск во время ожидания. Самое интересное происходит около дедлайна. В трёхстах испытаниях я назначала отмену в пределах пятидесяти миллисекунд по обе стороны от срока. Решает первый зафиксированный переход в конечное состояние. Если срок прошёл, а таймер ещё не обработан, отмена может успеть первой. Корректное одобрение и завершение шага сами проверяют время внутри транзакции. Двадцать публикаций пришлось отозвать. В этой серии я не обнаружила повторных конечных переходов или оставшихся публикаций у неуспешных задач. Доли исходов при повторе могут измениться.",
+    "speech": "I tested timely approvals, missing replies, duplicates, late events, races and restarts during review. In 300 race trials I scheduled cancellation within 50 milliseconds on either side of the deadline. The first valid terminal transition to commit wins. Cancellation can still win after the deadline if the timer has yet to commit. A valid approval and a worker finishing a step each check the time inside their transaction. The receiver withdrew 20 publications. No job reached a terminal state twice, and no unsuccessful job retained a publication. The proportions of outcomes can change when we repeat the experiment.",
     "refs": [
       "experiments/exp_events.py:197-211",
       "src/agentrt/store.py:163-173",
@@ -131,7 +131,7 @@
   },
   {
     "n": 11,
-    "speech": "Покажу, как я измеряла задержку. Для ста своевременных одобрений от приёма до внутренней метки перехода медиана составила 0,035 миллисекунды, p95 составил 1,312 миллисекунды при ста наблюдениях. Если дождаться возврата из транзакции, p95 для тех же ста событий уже 2,602 миллисекунды. Это локальные вызовы. Отдельно я измерила, сколько времени проходит от метки отмены в базе до закрытия выполняемого шага. В состоянии RUNNING оказалось шестнадцать задач. Медиана составила примерно 48 миллисекунд, ориентировочный p95 по этим шестнадцати наблюдениям составил около 95 миллисекунд. Как долго работал удалённый сервис, этот опыт не показывает.",
+    "speech": "For 100 timely approvals, I measured the interval from receipt to the timestamp recorded inside the transition. The median was 0.035 milliseconds and the 95th percentile was 1.312 milliseconds. Waiting for the transaction to return raised that percentile to 2.602 milliseconds for the same 100 events. These were local calls. I also measured the time from the cancellation timestamp to the end of an active step. Only 16 jobs were running. Their median was about 48 milliseconds and their estimated 95th percentile was about 95 milliseconds. This experiment cannot tell us how long a remote service kept working.",
     "refs": [
       "experiments/exp_events.py:69-95",
       "experiments/exp_events.py:361-400",
@@ -142,7 +142,7 @@
   },
   {
     "n": 12,
-    "speech": "Я проверила освобождение слота самым простым способом. Разрешила одновременно выполнять только один шаг и запустила задачу, требующую согласования. Когда она перешла в ожидание, я создала вторую задачу того же пользователя. Она успешно завершилась, пока первая всё ещё ждала ответа. Это возможно, потому что при переходе в WAITING_EVENT закрывается запись текущей попытки. При этом у первой задачи остаётся место в лимите принятых заявок. Если убрать такое резервирование, очередь можно заполнить новыми задачами, а затем выйти за предел при массовом возврате согласований. Для этого случая я добавила отдельную проверку.",
+    "speech": "I set the execution limit to one slot and submitted a job that needed approval. Once it was waiting, I submitted a second job for the same tenant. The second job finished while the first was still waiting for a reply. Entering WAITING_EVENT closes the current attempt and frees the slot. The waiting job still counts toward the limit on admitted jobs. Imagine filling the queue with new work while hundreds of drafts await review. If the waiting jobs had lost their reservations, a wave of approvals could push the queue over its limit. I tested that case separately.",
     "refs": [
       "tests/test_timers_and_slots.py:38-52",
       "tests/test_admission.py:8-38",
@@ -153,7 +153,7 @@
   },
   {
     "n": 13,
-    "speech": "Представим, что один пользователь заполнил очередь тяжёлыми задачами. В FIFO следующим идёт самый давно готовый доступный шаг. В DRR я веду баланс для каждого пользователя. При новом обходе добавляется квант с учётом веса, а за выданный шаг вычитается оценка его длительности. Внутри очереди пользователя я повышаю эффективный приоритет ожидающих шагов. Этот механизм называется aging. Он помогает старым заявкам при конкуренции с новыми. Решение о приёме принимается раньше. Если общий лимит уже исчерпан, даже редкая заявка может получить отказ. Для такой ситуации я отдельно проверила квоты на пользователя.",
+    "speech": "Imagine one tenant filling the queue with expensive jobs. FIFO selects the eligible step that has been ready longest. Deficit round robin, or DRR, keeps a credit balance for each tenant. On each round I add credit according to the tenant’s weight and charge the estimated duration of each step it receives. Within a tenant’s queue, waiting gradually raises a step’s effective priority. This is called aging. It gives older requests a better chance against new arrivals. Admission happens earlier. A full shared queue can reject even a rare request, so I also tested limits for each tenant.",
     "refs": [
       "src/agentrt/scheduler.py:17-97",
       "src/agentrt/store.py:124-145",
@@ -165,7 +165,7 @@
   },
   {
     "n": 14,
-    "speech": "Чтобы сравнение было честным, я заранее сгенерировала пять потоков заявок с seeds от одиннадцати до пятнадцати. Для каждой политики это в сумме 2 994 заявки от трёх пользователей. У каждого есть короткие и длинные задачи. Сначала нагрузка умеренная, затем между 150-й и 240-й виртуальными секундами я увеличиваю интенсивность одного пользователя. После всплеска наблюдаю восстановление. Одна виртуальная секунда занимает десятую долю реальной. У всех политик шесть слотов. В варианте с изоляцией я ограничила каждого пользователя тремя слотами и сотней активных заявок. Это отдельное изменение условий эксперимента.",
+    "speech": "I generated five arrival traces in advance using seeds 11 through 15. Every policy saw the same 2,994 requests from three tenants, each with a mix of short and long jobs. I began with moderate demand, increased one tenant’s arrival rate between virtual seconds 150 and 240, then watched the queue recover. One virtual second took a tenth of a real second. Every policy had six execution slots. In the isolation experiment, I limited each tenant to three slots and 100 admitted jobs. That changes two constraints together, so we can only measure their combined effect here.",
     "refs": [
       "experiments/exp_load.py:27-74",
       "experiments/exp_load.py:99-113",
@@ -177,7 +177,7 @@
   },
   {
     "n": 15,
-    "speech": "Эту таблицу я читаю по строкам. Для каждого пользователя и класса беру только успешно завершённые задачи. У каждой складываю все интервалы ожидания готового шага. Даже если задача несколько раз вернулась в очередь, она даёт одно наблюдение. Рядом с p95 указано собственное число наблюдений группы. Медиана показывает типичное ожидание, а p95 помогает заметить редкие длинные задержки. Я также проверила разброс по отдельным прогонам. Для bootstrap я повторно выбирала целые потоки заявок, сохраняя зависимости внутри каждого. При пяти исходных потоках интервал ориентировочный. В малых группах хвост особенно чувствителен к отдельным задачам.",
+    "speech": "Look at short jobs from light1. Under FIFO, the 95th percentile wait was 47.80 virtual seconds across 301 successful jobs. With DRR it fell to 1.19 seconds across 345 successes, even though the median rose slightly. Long jobs from heavy saw a longer tail under DRR. To get one observation per successful job, I added every interval it spent waiting for a ready step to start. The report shows the variation across runs. For the bootstrap I resampled entire traces to preserve dependencies within each one. With just five traces, the interval is approximate, especially for small groups.",
     "refs": [
       "experiments/exp_load.py:174-196",
       "experiments/part3_audit.py:37-46",
@@ -188,7 +188,7 @@
   },
   {
     "n": 16,
-    "speech": "У задержек есть важная оговорка. Заявка, которую отклонили на входе, вообще не попадает в распределение успешных задач. Поэтому рядом я показываю, сколько заявок отклонено, сколько принято и затем просрочено, а сколько удалось завершить. Для пропускной способности я делю число успехов на суммарную длительность прогонов в виртуальных секундах. Долю работы считаю иначе. Для каждого пользователя беру время успешных шагов, попавшее в период перегрузки. Сюда входят даже шаги тех задач, у которых позже истёк срок. Так видно, кому достался вычислительный ресурс и какая часть затрат не привела к готовому отчёту.",
+    "speech": "DRR completed 2,135 jobs compared with 2,108 for FIFO. It admitted more work and also let more jobs reach their deadlines unfinished. The two smaller tenants saw 20 and 19 rejections respectively. With tenant quotas, both counts fell to zero, but total throughput dropped. I calculate throughput by dividing successful completions by the total run time in virtual seconds. The work shares answer a different question. They count the time each tenant spent on successful steps during the burst, including steps from jobs that later expired. That explains why resource shares can differ from shares of finished reports.",
     "refs": [
       "experiments/part3_audit.py:253-296",
       "experiments/part3_audit.py:298-328",
@@ -198,7 +198,7 @@
   },
   {
     "n": 17,
-    "speech": "Для всех графиков на этом слайде я выбрала один поток заявок с начальным значением генератора одиннадцать. Сначала смотрю, как меняется длина очереди при росте нагрузки. Затем сопоставляю её с числом одновременно выполняемых шагов. Если очередь ещё длинная, а часть слотов свободна, стоит проверить, каким пользователям принадлежат ожидающие задачи и какие квоты действуют. По одной точке причину установить нельзя. Ещё один важный момент касается коротких пиков. Периодические снимки могут их пропустить. Поэтому для проверки лимитов я дополнительно разобрала все интервалы выполнения шагов и посчитала максимальное число пересечений в целом и отдельно для каждого пользователя.",
+    "speech": "Both charts use the arrival trace for seed 11. I first look at how the queue grows as demand rises, then compare it with the number of active steps. If jobs are waiting while slots sit idle, I check which tenants own those jobs and which quotas apply. A single point on the chart cannot establish the cause. The five-second averages can also hide short peaks, and periodic samples can miss them entirely. To verify the limits, I counted overlaps across every recorded step interval and calculated the maximum for the whole system and for each tenant.",
     "refs": [
       "experiments/exp_load.py:115-143",
       "experiments/exp_load.py:210-227",
@@ -209,7 +209,7 @@
   },
   {
     "n": 18,
-    "speech": "У короткой задачи есть шанс надолго застрять, даже если каждый её собственный шаг выполняется быстро. Планировщик принимает решение на границах шагов, и уже начатая длинная операция продолжает занимать слот. Получив очередь один раз, короткая задача снова конкурирует за неё на следующем шаге. Я также проверила, насколько вывод зависит от состава выборки. Для сравнения с FIFO я оставляю только те заявки, которые успешно завершились при обеих политиках. Это полезная проверка чувствительности. Она исключает отклонённые и просроченные заявки, поэтому вместе с задержкой я всегда рассматриваю потери и пропускную способность.",
+    "speech": "A short job can wait behind a long step because the scheduler only assigns a slot when it becomes available. The job must compete again after each step. For short jobs from heavy, the 95th percentile waits across all successes were close, with DRR slightly lower. The two groups contained different arrivals. I kept the 585 arrivals that succeeded under both policies. For those same jobs, the 95th percentile was 29.35 virtual seconds under FIFO and 53.62 under DRR. The comparison reversed. This selection still excludes rejections and missed deadlines, so I report losses and throughput alongside wait times.",
     "refs": [
       "src/agentrt/worker.py:90-100",
       "src/agentrt/store.py:373-391",
@@ -220,7 +220,7 @@
   },
   {
     "n": 19,
-    "speech": "Соберу ответы на шесть вопросов задания. Состояние и результаты шагов я храню в SQLite. При смене состояния нужное уведомление записывается в outbox в той же транзакции, поэтому после сбоя его можно найти и отправить. Незавершённое вычисление может повториться. От дубля публикации защищает ключ у получателя. В гонке фиксируется первый допустимый конечный переход с учётом проверок времени в конкретном обработчике. За распределение работы отвечает DRR, за ограничение входящего потока отвечают квоты и явные отказы. Наконец, локальную атомарность обеспечивает база. Правила переходов, восстановления и повторной доставки я реализовала в приложении.",
+    "speech": "Here are my answers to the six course questions. SQLite stores job state and completed step results. When a transition requires a notification, the same transaction adds it to the outbox so a relay can send it after a crash. Unfinished computations can repeat. The receiver uses a key to prevent duplicate publications. In a race, the first valid terminal commit wins after the handler applies its time checks. DRR allocates work, while admission quotas reject excess requests. Finally, SQLite supplies local atomicity. I implemented the transition rules, recovery policy and message delivery logic in the application.",
     "refs": [
       "src/agentrt/db.py:11-48",
       "src/agentrt/db.py:98-166",
@@ -235,21 +235,21 @@
   },
   {
     "n": 20,
-    "speech": "Я подготовила порядок воспроизведения. Сначала нужно сверить версию Python и установить зависимости из закреплённого списка. Затем запустить тесты, после них отдельно воспроизвести сбои, события и нагрузку. У этих проверок разные задачи. Например, тест смены владельца специально останавливает первую попытку после фиксации захвата и передаёт работу другому воркеру. Нагрузочный опыт может вообще не столкнуться с таким порядком действий. Для проверки результатов я добавила контроль состава файлов и числа наблюдений. Важно смотреть и на среду запуска. Успешная проверка предыдущего коммита и отдельный запуск тестовых функций не подтверждают полный pytest текущей версии.",
+    "speech": "To reproduce the results, check the Python version, install the pinned dependencies and run the test suite. Then run the recovery, event and load experiments separately. Each answers a different question. For example, an ownership test stops one attempt after it claims a step and hands the work to another worker. A load test might never encounter that sequence. I also check which output files exist and how many observations they contain. The environment matters here. An earlier commit passing CI and individual checks run offline leave the current revision’s full pytest run on the pinned version unconfirmed.",
     "refs": [
       ".python-version:1-1",
       "requirements.txt:1-34",
       "tests/test_ownership.py:11-39",
       "tests/test_admission.py:41-73",
-      "experiments/ci_check.py:46-97",
-      "experiments/ci_check.py:112-195",
-      "experiments/ci_check.py:202-256",
+      "experiments/ci_check.py:46-99",
+      "experiments/ci_check.py:115-200",
+      "experiments/ci_check.py:207-323",
       "results/verified/events_summary.json:2-17"
     ]
   },
   {
     "n": 21,
-    "speech": "С реальными моделями я рассматриваю две сохранённые серии отдельно. В локальной серии с Ollama три задачи потребовали девять вызовов. Шесть ушло на подготовку текста, ещё три на выбор действия. Каждый раз модель запросила согласование. В серверной серии на три задачи пришлось шесть вызовов для черновиков. Отдельных записей о выборе действия моделью там нет. Поэтому я не объединяю эти числа в общую оценку и не делаю выводов о качестве выбора инструмента. Для этой ветки есть отдельные тесты. Для воспроизводимых остановок процесса и массовой нагрузки использовала симулятор с управляемыми задержками.",
+    "speech": "I kept the two archived runs with real models separate. In the local Ollama run, three jobs made nine calls. Six generated text and three selected an action. Each of those three decisions requested approval. The server run has six draft calls for three jobs and no recorded model decisions. Pooling the call counts would obscure that difference. These records also give us too little evidence to assess how well a model chooses tools. Separate tests exercise the tool branch. For repeatable crashes and large loads, I used a simulator whose delays I could control.",
     "refs": [
       "results/real_llm/summary.json:1-5",
       "results/real_llm/summary.json:26-108",
@@ -263,7 +263,7 @@
   },
   {
     "n": 22,
-    "speech": "Если бы мне нужно было вывести этот сервис в эксплуатацию, я бы начала с требований к отказоустойчивости и нагрузке. Сейчас вся координация зависит от одного узла и одного писателя SQLite. Я бы проверила восстановление из резервной копии и отдельно смоделировала потерю узла. Для нескольких машин понадобилось бы общее хранилище с проверенной схемой захвата работы. Ещё я бы добавила авторизацию пользователей, мониторинг недоставленных сообщений и сверку затрат со счетами провайдера. До такого перехода важно сохранить контракт с получателем публикаций. Без его участия локальная транзакция не защитит от повторного внешнего эффекта.",
+    "speech": "Before deploying this service, I would define how much downtime and load we could tolerate. Today all coordination depends on one host and SQLite allows a single writer at a time. I would test restoring a backup and simulate losing the entire host. Moving to several machines would require shared storage and new tests for how workers claim steps during failover. I would also add tenant authorization, alerts for undelivered messages and reconciliation against provider bills. Throughout that change I would keep the receiver’s deduplication contract. A local transaction alone cannot prevent an external service from publishing twice.",
     "refs": [
       "src/agentrt/db.py:213-255",
       "docker-compose.yml:3-35",
@@ -275,7 +275,7 @@
   },
   {
     "n": 23,
-    "speech": "Закончить я хотела бы четырьмя проверками, которые можно повторить на защите. Для восстановления я остановлю воркер и покажу, на каком шаге продолжилась работа. Для событий отправлю одно и то же одобрение повторно и сверю число публикаций у получателя. Для перегрузки покажу ответ на лишнюю заявку и сравню, как общий лимит и квоты влияют на другого пользователя. Наконец, для воспроизводимости можно выбрать любую строку таблицы и проверить её по исходным наблюдениям. При этом я отдельно обозначу ограничения экспериментов и те проверки, которые ещё требуют запуска в целевой среде.",
+    "speech": "I’ll finish with four checks we can repeat here. First, I’ll stop a worker and show which step the next worker starts. Second, I’ll submit the same approval twice and check how many publications the receiver actually recorded. Third, I’ll fill the queue and show what an extra request receives. We can then compare a shared limit with tenant quotas and see what happens to another tenant. Finally, we can pick a row from the results table and recalculate it from the underlying observations. I’ll point out which checks still need a run in the target environment.",
     "refs": [
       "tests/test_recovery.py:45-89",
       "tests/test_events.py:22-39",
@@ -287,7 +287,7 @@
   },
   {
     "n": 24,
-    "speech": "Если нужно восстановить историю одной задачи, я начинаю с таблицы jobs. Там видно текущее состояние, версию, дедлайн и следующий шаг. Дальше открываю step_results и step_runs. В первой таблице по составному ключу хранится сохранённый результат шага. Во второй каждая попытка занимает отдельную строку. Поэтому повторное вычисление видно даже при единственном сохранённом результате. По transitions можно проследить изменения состояния. Для входящих событий я сравниваю уникальные события с журналом всех доставок, а для исходящих проверяю outbox. Чтобы убедиться в фактической публикации, отдельно открываю базу получателя и ищу тот же ключ.",
+    "speech": "To reconstruct a job’s history, I start with the jobs table. It gives me the current state, version, deadline and next step. Then I compare step_results with step_runs. A composite key identifies the saved result for each step, while each physical attempt has its own row in step_runs. That lets me spot repeated work even when there is only one saved result. The transitions table shows the sequence of states. For incoming events, I compare unique events with all delivery receipts. For outgoing messages, I inspect the outbox. Finally, I look up the publication key in the receiver’s database.",
     "refs": [
       "src/agentrt/db.py:11-48",
       "src/agentrt/db.py:55-96",
@@ -299,7 +299,7 @@
   },
   {
     "n": 25,
-    "speech": "Здесь я показываю обычную конфигурацию сервиса. Воркер получает аренду на три секунды и старается продлевать её каждые 250 миллисекунд. При запуске с прежним именем он всё равно должен дождаться окончания чужой аренды. На шаг разрешено четыре попытки. Задержка перед повтором растёт с ограничением и случайным разбросом. У исходящих уведомлений свой счётчик. После восьми попыток без подтверждения сообщение попадает в очередь недоставленных, DLQ. Я могу посмотреть причину командой dlq, устранить проблему и повторить доставку по исходному идентификатору. Если получатель уже обработал уведомление, этот идентификатор позволяет распознать повтор.",
+    "speech": "These are the service defaults. A worker takes a lease for three seconds and aims to renew it every 250 milliseconds. A new process with the same name must still wait for the previous lease to expire. Each step gets up to four attempts. Retry delays grow exponentially with a cap and some random variation. Outgoing notifications have a separate counter. After eight unacknowledged attempts, a message can enter the dead-letter queue, or DLQ. I use the dlq command to inspect the cause, fix the problem and replay the original message ID so the receiver can recognize a repeat.",
     "refs": [
       "src/agentrt/config.py:17-26",
       "src/agentrt/config.py:35-62",

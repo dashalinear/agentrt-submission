@@ -116,7 +116,7 @@ for(const d of content){
     if(!cover)s.setLayout(layout);
     s.background.fill=cover?navy:white;
     const notes={cues:[d.speech],sources:d.refs};
-    s.speakerNotes.text=tools?tools.makeSpeakerNotesParagraphs(notes):[d.speech,'','Источники',...d.refs].join('\n');
+    s.speakerNotes.text=tools?tools.makeSpeakerNotesParagraphs(notes):[d.speech,'','Sources',...d.refs].join('\n');
     if(cover){
         label(s,'Project',d.title,pos(74,132,1100,143),83,white,true);
         label(s,'Title',d.sub.replace(' recovers','\nrecovers'),pos(80,291,1113,148),39,'#9AE5D3',true);

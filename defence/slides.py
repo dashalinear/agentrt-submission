@@ -166,7 +166,7 @@ tbl('Six questions about the execution contract','',
      ['6   Who guarantees what?','SQLite commits atomically. Application code defines the policy.']],
     [374,794],refs=['docs/answers.md','REPORT.md'])
 add('What I verified locally',
-    f"Python 3.12.16 on macOS ran {n} offline checks. The target environment uses Python 3.13.7.",[
+    f"macOS, Python 3.12.16. The offline subset passed {n} checks. The target is Python 3.13.7.",[
     ['Automated tests','python -m pytest -q\nThe complete dependency set still needs a run on the pinned version.'],
     ['Experiments',f"python -m experiments.exp_load\nThe 15 main runs took {f(sum(r['wall_s'] for r in runs),2)} wall-clock seconds in total."],
     ['Rebuild','python -m experiments.make_report\nThe report reads the versioned measurements and checks each cohort.']],
@@ -213,13 +213,11 @@ tbl('Backup  /  Retries have separate limits','These are the normal runtime sett
 
 
 
-slides[14]['speech'] = ('Я сравню лёгкую и тяжёлую нагрузку. У light1 для коротких задач p95 упал с 47,80 секунды при N=301 до 1,19 при N=345. '
-    'При этом медиана немного выросла. У heavy для длинных задач хвост стал хуже. Здесь я учитываю только успешные задачи. Для каждой складываю все интервалы ожидания готового шага, поэтому одна задача даёт одно наблюдение. Разброс по запускам вынесен в отчёт. Для bootstrap я повторно выбирала целые потоки, сохраняя зависимости внутри них. При пяти исходных потоках интервал ориентировочный. В малых группах хвост чувствителен к отдельным задачам.')
-slides[15]['speech'] = ('Обычный DRR дал 2135 успешных задач против 2108 у FIFO. Он принял больше работы, но и срок истёк у большего числа задач. Лёгкие пользователи получили двадцать и девятнадцать отказов. После включения персональных квот у них не было отказов, зато общая пропускная способность снизилась. Для неё я делю число успехов на суммарное время прогонов в виртуальных секундах. Доли вычислены иначе. Я учитываю занятое время успешных шагов в окне перегрузки. Сюда входят даже шаги задач, у которых потом истёк срок. Доля работы и число готовых отчётов могут различаться.')
-slides[17]['speech'] = ('Короткая задача ждёт освобождения слота, когда все воркеры заняты длинными шагами. Планировщик решает, кому дать ресурс, только на границе шагов. Для heavy short по общим успешным выборкам разница p95 невелика. Но состав выборок различается. Я оставила 585 заявок, которые успешно завершились при обеих политиках. Для этих 585 задач p95 у FIFO равен 29,35 секунды, у DRR — 53,62. Меняется даже направление сравнения. Отбор по общему успеху тоже исключает просроченные и отклонённые заявки. Поэтому вместе с задержками я показываю потери и пропускную способность.')
-spoken=['# AgentRT · речь к защите','Основные слайды 1–23. На каждый отведено 45–50 с при спокойном темпе около 110 слов в минуту. Расчётное время 17–19 минут. Слайды 24–25 оставлены для вопросов. Время выступления с человеком не измерялось.']
-mapping=['# AgentRT · происхождение утверждений на слайдах',
- 'Файлы внутри репозитория отсчитываются от его корня. Текст тезиса и все численные строки видны ниже вместе с основаниями. Расчёты выполняет `defence/slides.py`. Порядок чисел повторяет заголовки таблиц. Для результатов модели источники отделены от симулятора.']
+word_count = sum(len(slide['speech'].split()) for slide in slides[:23])
+spoken = ['# AgentRT · speaker notes',
+          f'The first 23 slides contain {word_count:,} spoken words. At 120 words per minute the estimated duration is {word_count / 120:.1f} minutes. Slides 24 and 25 are for questions. The estimate excludes pauses and the live demo.']
+mapping = ['# AgentRT · slide evidence',
+           'Paths start at the repository root. Each section gives the slide claim, figures in table order and supporting evidence. `defence/slides.py` builds the tables from the measurements. Real model records and simulator trials are reported separately.']
 for item in slides:
     title=f"## {item['n']:02d} · {item['title']}"
     links=[]
@@ -229,16 +227,16 @@ for item in slides:
         if lines:
             assert int(lines.split('-')[-1])<=len((BASE/path).read_bytes().splitlines()),src
         links.append(f"[{src}]({path}"+('#L'+lines.replace('-','-L') if lines else '')+')')
-    s='Основания — '+' · '.join(links)+'.'
+    s='Evidence · '+' · '.join(links)+'.'
     spoken.extend([title,item['speech'],s])
     mapping.extend([title])
     if item['sub']: mapping.append(item['sub'])
     if item['body']:
         mapping.append('\n'.join('- '+' · '.join(map(str,row)).replace('\n',' ') for row in item['body']))
     if item['footer']: mapping.append(item['footer'])
-    if item['n']==4: mapping.append('Связи API/CLI, Store, SQLite, worker, tool/LLM и отдельного receiver — docs/architecture.md, раздел «Компоненты».')
-    if item['n']==5: mapping.append('Стрелки для активных состояний и остальные переходы в таблице в сумме дают 13 пар из ALLOWED_TRANSITIONS.')
-    if item['n']==17: mapping.append('Средние queued_total и active_total по seed 11, policy и 96 полуоткрытым интервалам шириной 5 виртуальных секунд. Последняя точка соответствует интервалу [475, 480).')
+    if item['n']==4: mapping.append('The component diagram follows `docs/architecture.md`, from the API and CLI through the store and worker to the external services.')
+    if item['n']==5: mapping.append('The arrows between active states and the table of other transitions account for all 13 pairs in `ALLOWED_TRANSITIONS`.')
+    if item['n']==17: mapping.append('Means of `queued_total` and `active_total` for seed 11 by policy in 96 half-open windows of five virtual seconds each. The final window is [475, 480).')
     mapping.append(s)
 assert len(slides)==25
 (BASE/'.build').mkdir(exist_ok=True)

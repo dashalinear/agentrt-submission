@@ -1,10 +1,10 @@
-# Сборка и проверка защиты
+# Build and verify the defence materials
 
-[Презентация](../presentation.pptx) включает 23 основных слайда, два резервных, редактируемые таблицы, три графика с локальными таблицами Excel и русские заметки. Для показа подойдёт [PDF](../presentation.pdf). Время 17–19 минут рассчитано для основного выступления. Сценарий демонстрации рассчитан ещё на шесть минут. Измерена техническая часть, живая речь зависит от докладчика.
+The [PowerPoint file](../presentation.pptx) contains 23 main slides, two backup slides, editable tables, three charts with embedded Excel workbooks and English speaker notes. The [PDF](../presentation.pdf) is ready to present. Allow 17–19 minutes for the main talk at 120–130 words per minute and another six minutes for the [demo](../demo_script.md). The demo execution time was measured. The speaking times are estimates.
 
-## Проверить уже собранные файлы
+## Check the supplied files
 
-Из корня репозитория после настройки [окружения](../README.md) и PYTHONPATH выполните следующие команды.
+Set up the [Python environment](../README.md) and set `PYTHONPATH` to `src`. Run these commands from the repository root.
 
 ```text
 python -m pip install -r defence/requirements.txt
@@ -13,11 +13,13 @@ python -m defence.check
 python scripts/check_report.py
 ```
 
-Скрипт подготовки читает текущие данные и [тексты выступления](notes.json). Для слайдов 15, 16 и 18 итоговый текст с числами определён в [slides.py](slides.py). При замене выборки потребуется пересмотреть выводы в этих абзацах и в отчёте. Проверка сверяет текст слайдов с PDF, таблицы и численные ряды с подготовленными данными, тексты заметок и источники с PPTX, количество страниц и вопросы. Для просмотра и проверки готового PPTX Node не нужен.
+[slides.py](slides.py) reads the current measurements and [speaker notes](notes.json). It generates the [talk script](../speaker_notes.md), [source map](../slide_source_map.md) and slide data. If you change the sample, review the numerical commentary in the notes, especially slides 15, 16 and 18, and update the report.
 
-## Пересобрать
+The checks compare slide text with the rendered PDF, tables and chart values with the prepared data, and speaker notes and references with the PowerPoint file. They also check page counts and question numbering. Opening and checking the supplied files requires no Node installation.
 
-Сначала пересчитайте проверенную серию командой `python -m experiments.make_report`. Нужны [зависимости отчёта](../requirements-report.txt) и Arial либо DejaVu Sans. Рабочая проверенная среда использовала Node 24.24.0, установленную библиотеку @oai/artifact-tool 2.8.268 и LibreOffice в headless-режиме. При наличии доступа к этому npm-пакету его можно установить командой `npm install --prefix defence`. Доступность библиотеки во внешнем реестре не проверена. Без неё остаются доступны исходные таблицы, сборка графиков и отчёта, проверка и редактирование готового файла в офисном приложении.
+## Rebuild the presentation
+
+First run `python -m experiments.make_report` to recompute the report from the verified measurements. Install the [report dependencies](../requirements-report.txt) and either Arial or DejaVu Sans. The original build used Node 24.24.0, `@oai/artifact-tool` 2.8.268 and LibreOffice in headless mode. If you have access to the npm package, run `npm install --prefix defence`. Its availability on external registries is unverified. Without it, you can still inspect the source tables, regenerate the report and its figures, verify the supplied deck and edit it in an office application.
 
 ```text
 python -m defence.slides
@@ -27,4 +29,4 @@ soffice --headless --convert-to pdf --outdir . presentation.pptx
 python -m defence.check
 ```
 
-Генератор поддерживает необязательное оформление заголовков через макет и форматирование заметок через SLIDE_HELPERS в среде исходной сборки. В автономном режиме авторский скрипт создаёт текстовые поля и обычные заметки. Содержание, таблицы и диаграммы проверяются одинаково. Для открытия в PowerPoint на целевом компьютере рекомендуется отдельная репетиция. Здесь использованы импорт PPTX и рендер LibreOffice, без запуска Microsoft Office.
+The original build environment can supply optional helpers through `SLIDE_HELPERS` for layout titles and formatted speaker notes. Without the helpers, the script uses text boxes and plain notes. Both modes use the same content, table and chart checks. The local verification covered PPTX import and LibreOffice rendering. Rehearse on the presentation machine if you plan to use Microsoft PowerPoint, which was unavailable for this check.
