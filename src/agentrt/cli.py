@@ -134,12 +134,10 @@ def main(argv=None) -> int:
             print(json.dumps({"message_id": args.retry, "requeued": queued}))
             return 0 if queued else 1
     elif args.cmd == "status":
-        job = store.get_job(args.job_id)
+        job = store.status(args.job_id, history=False)
         if job is None:
             print(json.dumps({"error": "not found"}))
             return 1
-        job.pop("lease_token", None)
-        job["steps_done"] = list(store.step_results(args.job_id).keys())
         print(json.dumps(job, indent=2, default=str))
     elif args.cmd == "event":
         job = store.get_job(args.job_id)

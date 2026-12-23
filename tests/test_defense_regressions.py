@@ -145,3 +145,42 @@ class DefenseRegressions(unittest.IsolatedAsyncioTestCase):
             result = (await self.worker.agent.step_decide(job, "0")).result
             expected = ("finish", "llm") if text.strip() == "finish." else ("call_tool", "fallback_unparseable")
             self.assertEqual((result["action"], result["decision_source"]), expected)
+
+    def test_status_uses_one_read_snapshot_across_competing_write(self):
+        job, _ = self.store.create_job("A")
+        jid = job["job_id"]
+        other = Store(self.db, init=False)
+        self.addCleanup(other.close)
+        read_steps = self.store.step_results
+
+        def cancel_between_reads(job_id):
+            self.assertEqual(other.cancel(job_id)["outcome"], "cancelled")
+            return read_steps(job_id)
+
+        self.store.step_results = cancel_between_reads
+        status = self.store.status(jid)
+        self.assertNotIn("lease_token", status)
+        self.assertEqual((status["state"], status["version"]), ("QUEUED", 1))
+        self.assertEqual(status["transitions"][-1]["version"], status["version"])
+        self.assertFalse(self.store.conn.in_transaction)
+        self.store.step_results = read_steps
+        self.assertEqual(self.store.status(jid, history=False)["state"], "CANCELLED")
+        self.assertIsNone(self.store.status("missing"))
+        self.assertFalse(self.store.conn.in_transaction)
+
+    def test_new_weight_applies_to_future_quanta_on_restart(self):
+        from agentrt.scheduler import make_policy
+        from agentrt.store import StepCompletion
+
+        self.store.create_job("A")
+        claim = self.store.claim_next("w", make_policy(Config()))
+        self.store.complete_step(claim, StepCompletion({}, next_step="extract#0"))
+        self.store.close()
+        for weights, expected in (({"A": 3.0}, 3.0), ({}, 1.0)):
+            store = Store(self.db, Config(tenant_weights=weights))
+            self.addCleanup(store.close)
+            claim = store.claim_next("w", make_policy(store.cfg))
+            self.assertEqual(store.conn.execute("SELECT weight FROM scheduler").fetchone()[0], expected)
+            self.assertGreater(store.conn.execute("SELECT served_work FROM scheduler").fetchone()[0], 0)
+            store.complete_step(claim, StepCompletion({}, next_step="draft#0.0"))
+            store.close()

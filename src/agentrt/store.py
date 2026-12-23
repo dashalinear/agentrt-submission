@@ -568,6 +568,23 @@ class Store:
                       (job_id, action, detail, self.now()))
 
     # ------------------------------------------------------------------ queries
+    def status(self, job_id: str, *, history: bool = True) -> dict | None:
+        """Read the job, checkpoints and optional history from one SQLite snapshot."""
+        self.conn.execute("BEGIN")
+        try:
+            job = self.get_job(job_id)
+            if job is None:
+                return None
+            job.pop("lease_token", None)
+            job["steps_done"] = list(self.step_results(job_id))
+            if history:
+                fields = ("src", "dst", "version", "ts", "reason")
+                job["transitions"] = [{k: t[k] for k in fields} for t in self.transitions(job_id)]
+            return job
+        finally:
+            # Release the read snapshot even on a missing job or decoding error.
+            self.conn.execute("ROLLBACK")
+
     def counts(self) -> dict:
         out = {s: 0 for s in S.ALL_STATES}
         for st, n in self.conn.execute("SELECT state, COUNT(*) FROM jobs GROUP BY state"):

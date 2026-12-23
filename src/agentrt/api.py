@@ -68,13 +68,9 @@ def create_app(db_path: str, cfg: Config | None = None) -> FastAPI:
     @app.get("/jobs/{job_id}")
     def get_job(job_id: str):
         with request_store() as store:
-            job = store.get_job(job_id)
+            job = store.status(job_id)
             if job is None:
                 raise HTTPException(404, "job not found")
-            job["steps_done"] = list(store.step_results(job_id).keys())
-            job["transitions"] = [{k: t[k] for k in ("src", "dst", "version", "ts", "reason")}
-                                  for t in store.transitions(job_id)]
-            job.pop("lease_token", None)
             return job
 
     @app.post("/jobs/{job_id}/events", status_code=202)
