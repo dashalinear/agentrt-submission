@@ -1,138 +1,138 @@
-# AgentRT · Исправления и сохраняющиеся ограничения
+# AgentRT · fixes and remaining limitations
 
-Пункты 1–9 соответствуют замечаниям из задания на доработку. Пункты 10–16 группируют дополнительные находки аудита версии [43fdfc0](https://github.com/dashalinear/agentrt-submission/commit/43fdfc0a67611ad653499a949ce4e925713354e1). Отдельного дословного перечня из 16 замечаний в исходных материалах не было.
+Items 1–9 cover the original revision requests. Items 10–16 group additional findings from the audit of [43fdfc0](https://github.com/dashalinear/agentrt-submission/commit/43fdfc0a67611ad653499a949ce4e925713354e1). The numbering reflects this review, as the original material did not supply a verbatim list of 16 findings.
 
-## Как читать результаты
+## Reading the evidence
 
-- `results/raw/` и `results/raw_linux/` содержат прежние измерения Windows и Linux. Их используют для сравнения со старыми выводами и проверки формул. Изменения рантайма по этим данным оценивать нельзя.
-- `results/verified/` содержит новый эксперимент с симулятором на macOS, Python 3.12.16 и SQLite 3.55.0. В Part 1 выполнялись настоящие остановки процессов. В режиме `--publisher local` тестовый получатель открывал собственную SQLite внутри процесса worker. Потеря ACK моделировалась исключением после записи. Сетевой HTTP 503 проверялся в исторических экспериментах.
-- В [журнале автономного запуска](results/verified/offline_tests.txt) зафиксирована 51 успешная проверка из набора стандартной библиотеки. Полный pytest этой версии здесь не выполнялся. Исторический результат pytest и прежний зелёный статус GitHub Actions относятся к другой ревизии. Для нового коммита необходимо проверять его собственный workflow. В тексте отдельно отмечены добавленные тесты, для которых в этой среде недоступны зависимости.
+- `results/raw/` and `results/raw_linux/` hold earlier Windows and Linux measurements. Use them to check formulas and earlier conclusions. They predate the runtime changes.
+- `results/verified/` contains the simulator study on macOS, Python 3.12.16 and SQLite 3.55.0. Part 1 killed real processes. With `--publisher local`, the test receiver opened its own SQLite database inside the worker process. An exception after persistence simulated a lost ACK. Earlier HTTP experiments exercised a network 503 response.
+- The [offline subset](results/verified/offline_tests.txt) passed 51 checks using the standard library. The local run excluded the full pytest suite. The historical pytest output and successful GitHub Actions run belong to another revision. Check the workflow for the new commit separately. The sections below identify tests that require additional dependencies.
 
-## 1. Окно отмены E5
+## 1. E5 cancellation window
 
-**Изменение.** В `experiments/make_report.py` описание согласовано с `experiments/exp_events.py`. Плановое время отмены равно deadline с равномерным смещением от −50 до +50 мс. Старый текст указывал ±60 мс.
+**Change.** The description in `experiments/make_report.py` now matches `experiments/exp_events.py`. The planned cancellation time is the deadline plus a uniform offset from −50 to +50 ms. The previous report said ±60 ms.
 
-**Проверка.** В `results/verified/events_e5_races.csv` сохранены смещения и фактические времена отправки 300 пар запросов с seed 7. `experiments/ci_check.py` проверяет правило для каждой job.
+**Evidence.** `results/verified/events_e5_races.csv` records the offsets and actual dispatch times for 300 request pairs with seed 7. `experiments/ci_check.py` checks the scheduling rule for every job.
 
-**Ограничение.** Потоки и транзакции могут начаться позже планового момента. Повторяемы входные условия и проверка инвариантов. Доли исходов зависят от исполнения.
+**Limit.** Threads and transactions may start late. The inputs and invariant checks are reproducible. Outcome proportions depend on execution timing.
 
-## 2. Разные числа вызовов реальных моделей
+## 2. Reconciling real-model call counts
 
-**Изменение.** В отчёте результаты разбиты по двум источникам. В основной серии Ollama qwen3.5:4b зарегистрированы 3 job и 9 вызовов, включая 3 решения. На сервере qwen3.8-27b зарегистрированы 3 job и 6 вызовов формирования черновика. Эксперименты с падениями выделены отдельно.
+**Change.** The report separates the two sources. The ordinary Ollama qwen3.5:4b series recorded 3 jobs and 9 model calls, including 3 decisions. The qwen3.8-27b server series recorded 3 jobs and 6 draft calls. Crash experiments are counted separately.
 
-**Проверка.** Сопоставлены `summary.json` и `calls.jsonl` в [real_llm](results/real_llm/) и [real_llm_server](results/real_llm_server/). `experiments/real_llm_run.py` использует отдельный пустой каталог, скрывает адрес и исключает произвольные ответы модели из нового экспорта.
+**Evidence.** The summaries in `summary.json` agree with `calls.jsonl` in [real_llm](results/real_llm/) and [real_llm_server](results/real_llm_server/). `experiments/real_llm_run.py` starts in an empty directory, hides the endpoint and excludes free-form model responses from new exports.
 
-**Ограничение.** Два набора собраны при разных условиях. Отсутствие серверных строк decide не даёт оснований приписывать серверу решения локальной модели.
+**Limit.** The runs used different conditions. The server logs contain no `decide` entries, so the local decisions describe only the local model.
 
-## 3. Малая выборка LLM и неизвестная стоимость
+## 3. Small model samples and uncertain costs
 
-**Изменение.** В `experiments/exp_recovery.py` добавлены поля `extra_tokens_estimate` и `cost_extra_estimate_usd`. В метаданных описан оценочный характер старых полей upper. Запрос без ответа учитывается как неизвестный исход.
+**Change.** `experiments/exp_recovery.py` adds `extra_tokens_estimate` and `cost_extra_estimate_usd`. Metadata explains that the old `upper` fields are estimates. A request without a response counts as an unknown outcome.
 
-**Проверка.** В журнале Ollama все три решения выбрали request_approval. Поведение call_tool покрыто тестами `tests/test_decide.py` и `tests/test_smoke.py`. В `results/verified/recovery_runs.csv` у S2a и S2b по 10 неизвестных вызовов и 10 повторов.
+**Evidence.** All three Ollama decisions selected `request_approval`. `tests/test_decide.py` and `tests/test_smoke.py` exercise `call_tool`. In `results/verified/recovery_runs.csv`, S2a and S2b each have 10 calls with unknown outcomes and 10 retries.
 
-**Ограничение.** Доступ к модели для новой серии не подтверждён. Нельзя вывести частоту выбора ветвей или реальный счёт из трёх job. Оценка длины запроса не является гарантированной верхней границей. Бюджет рантайма не учитывает возможные списания за потерянный ответ.
+**Limit.** A new real-model series requires access to a provider. Three jobs cannot establish branch frequencies or actual charges. Estimated request length gives no guaranteed upper bound. The runtime budget can miss charges for a response that was lost.
 
-## 4. Живое демо и конфигурация Compose
+## 4. Live demo and Compose configuration
 
-**Изменение.** `demo.sh` и `demo.ps1` запускают `demo/run.py` с отдельными конфигурациями из `configs/`. Тест перегрузки использует очередь 6, два глобальных слота, один слот на tenant. Для изоляции дополнительно установлен порог 3 на tenant. В `docker-compose.yml` API и worker читают один конфиг. Проверки готовности есть у API и publisher.
+**Change.** `demo.sh` and `demo.ps1` start `demo/run.py` with dedicated files from `configs/`. The overload demo allows 6 unfinished admissions, 2 global slots and 1 slot per tenant. The isolation variant also caps admissions at 3 per tenant. In `docker-compose.yml`, the API and worker read the same configuration. Both the API and publisher have readiness checks.
 
-**Проверка.** [Запись Bash](demo_recorded_output.txt) содержит исходы создания, остановки worker, дубля, позднего события, потери ACK и перегрузки. [Сценарий](demo_script.md) отделяет живой показ от [резервных снимков](demo/screenshots/).
+**Evidence.** The [Bash recording](demo_recorded_output.txt) shows job creation, a worker crash, duplicate and late events, ACK loss and overload. The [demo guide](demo_script.md) distinguishes the live run from the [backup screenshots](demo/screenshots/).
 
-**Ограничение.** Локально выполнен Bash на macOS. Запуск Windows PowerShell включён в workflow. PowerShell, Docker Compose и Kubernetes здесь не проверялись. Время автоматического прогона не включает устное объяснение.
+**Limit.** The local demo ran in Bash on macOS. The workflow includes a Windows PowerShell job. PowerShell, Docker Compose and Kubernetes still need separate runs. Automated timings exclude narration.
 
-## 5. Версии Python и воспроизводимость установки
+## 5. Python versions and reproducible installation
 
-**Изменение.** `.python-version`, `Dockerfile` и обе задачи `.github/workflows/ci.yml` используют 3.13.7. Библиотеки для отчёта вынесены в `requirements-report.txt`. Основной набор находится в `requirements.txt`.
+**Change.** `.python-version`, `Dockerfile` and both jobs in `.github/workflows/ci.yml` pin Python 3.13.7. `requirements-report.txt` holds report dependencies. `requirements.txt` holds the main set.
 
-**Проверка.** Сверены строки версий. Workflow выполняет установку зависимостей, pytest, эксперименты и сборку отчёта. Команда `python scripts/test_offline.py` позволяет повторить отдельные проверки на доступном интерпретаторе.
+**Evidence.** The version declarations agree. The workflow specifies dependency installation, pytest, experiments and the report build. Run `python scripts/test_offline.py` to exercise the dependency-free subset on an available interpreter.
 
-**Ограничение.** В локальной среде отсутствовал Python 3.13.7. Установка зависимостей через pip была недоступна по сети. Результат 65 passed из прежних логов не подтверждает полный pytest изменённой версии.
+**Limit.** Python 3.13.7 was unavailable locally. Network access prevented installing dependencies with pip. The earlier log showing `65 passed` applies only to its original revision.
 
-## 6. Малые N и хвост распределения
+## 6. Small groups and tail estimates
 
-**Изменение.** `experiments/report_data.py` и `experiments/part3_audit.py` сохраняют число успешных job каждой группы. Отдельно доступны распределения, разброс по seeds и интервалы bootstrap для Part 3.
+**Change.** `experiments/report_data.py` and `experiments/part3_audit.py` retain the successful job count for each group. Part 3 also provides empirical distributions, variation across seeds and bootstrap intervals.
 
-**Проверка.** `tests/test_analysis.py` независимо пересчитывает квантили и проверяет парное ресемплирование. В [E7](results/verified/events_e7_cancel_stop.csv) фактические размеры групп QUEUED, RUNNING, WAITING_EVENT равны 14, 16, 15. При RUNNING медиана 47,545 мс, ориентировочный p95 94,945 мс (N=16). Одна отмена, запланированная в очереди, попала на выполнение.
+**Evidence.** `tests/test_analysis.py` independently recomputes quantiles and checks paired resampling. In [E7](results/verified/events_e7_cancel_stop.csv), the observed groups were QUEUED 14, RUNNING 16 and WAITING_EVENT 15. For RUNNING, the median was 47.545 ms and the exploratory p95 was 94.945 ms (N=16). One job scheduled for cancellation in the queue had already started running.
 
-**Ограничение.** В Part 1 по 10 job на вариант, в E6 по 5. В Part 3 есть пять независимых входных трасс. Перебор 3 125 выборок целых seeds не добавляет новых независимых трасс. Для малых групп нужны медиана и диапазон, для стабильной оценки хвоста нужны новые прогоны.
+**Limit.** Part 1 has 10 jobs per variant and E6 has 5 per case. Part 3 uses five independent arrival traces. Enumerating all 3,125 whole-seed bootstrap samples leaves the number of independent traces at five. Use medians and ranges for small groups. Stable tail estimates need more runs.
 
-## 7. Объём CI и ускорение нагрузки
+## 7. CI scope and accelerated load
 
-**Изменение.** Workflow запускает Part 3 smoke на seed 11, FIFO, DRR и DRR ISO. `experiments/exp_load.py` передаёт стабильный ключ заявки для jitter. Для нового эксперимента в `src/agentrt/agent.py` и `src/agentrt/llm.py` устранена зависимость этого выбора от случайного job_id.
+**Change.** The workflow defines a Part 3 smoke test for seed 11 across FIFO, DRR and DRR ISO. `experiments/exp_load.py` supplies a stable arrival key for jitter. In the new experiment, `src/agentrt/agent.py` and `src/agentrt/llm.py` use this key independently of the random `job_id`.
 
-**Проверка.** `python -m experiments.ci_check PATH --load-only --smoke` сверяет фактические входы вместе с отказами и максимальные пересечения интервалов. Отдельный [smoke](results/smoke/) выполнен на 607 входах на политику. Полный эксперимент использует seeds 11–15.
+**Evidence.** `python -m experiments.ci_check PATH --load-only --smoke` checks actual inputs, including rejections, and peak overlapping attempts. The separate [smoke run](results/smoke/) used 607 arrivals per policy. The main experiment uses seeds 11–15.
 
-**Ограничение.** Одного seed достаточно только для проверки запуска и инвариантов. При scale 0,1 виртуальная секунда занимает 100 мс, а задержки ОС и SQLite не масштабируются. Перенос абсолютных задержек в production без нового измерения некорректен.
+**Limit.** One seed tests execution and invariants only. At scale 0.1 a virtual second takes 100 ms, while operating system and SQLite delays remain unscaled. Production latency requires fresh measurements.
 
-## 8. Архитектурные границы и повтор вычисления
+## 8. Checkpoints, repeated calls and publication
 
-**Изменение.** В `REPORT.md` и `README.md` разграничены локальный checkpoint, внешний вызов и логическая публикация. При повторе запроса ключ `<job_id>:publish` обрабатывает тестовый получатель. Шаг LLM или tool может выполниться повторно.
+**Change.** `REPORT.md` and `README.md` distinguish a local checkpoint, an external request and a logical publication. The test receiver checks `<job_id>:publish` on retries. LLM and tool calls can repeat.
 
-**Проверка.** `tests/test_recovery.py` и `results/verified/recovery_runs.csv`. В каждом из S3a и S3b 20 запросов дали 10 логических публикаций и ноль дублей. После S1 повторов завершённых шагов не обнаружено.
+**Evidence.** See `tests/test_recovery.py` and `results/verified/recovery_runs.csv`. In each of S3a and S3b, 20 requests produced 10 logical publications and zero duplicates. S1 showed no repeat of completed steps.
 
-**Ограничение.** `src/agentrt/db.py` использует SQLite WAL и по умолчанию synchronous=NORMAL. Один узел и сериализация записей ограничивают масштабирование. Остановка процесса не проверяет потерю диска или электропитания. Для другого получателя потребуется собственная гарантия дедупликации.
+**Limit.** `src/agentrt/db.py` uses SQLite WAL with `synchronous=NORMAL` by default. A single host and serialized writes limit scalability. Process failures leave disk failure and power loss untested. Another receiver would need its own deduplication contract.
 
-## 9. Допуск лёгких пользователей и возврат из approval
+## 9. Light-tenant admission and return from approval
 
-**Изменение.** `Store.create_job` в `src/agentrt/store.py` резервирует место для всех нетерминальных job, включая WAITING_EVENT. Слот выполнения используется только открытой попыткой. Для drr_iso учитывается также квота tenant.
+**Change.** `Store.create_job` in `src/agentrt/store.py` reserves admission capacity for every nonterminal job, including `WAITING_EVENT`. Only open attempts occupy execution slots. `drr_iso` also enforces a tenant quota.
 
-**Проверка.** `tests/test_admission.py` проверяет возврат из ожидания и два процесса с одинаковой меткой. В прежнем опыте Windows при обычном DRR было 15 и 24 отказа у light1 и light2, см. `results/tables/windows/policies.csv`. При прежнем admission на одном из снимков было 146 queued и 6 running при пороге 150, см. `results/raw/loadappr_timeseries.csv`, строка 1405.
+**Evidence.** `tests/test_admission.py` covers return from approval and two processes sharing a worker label. In the earlier Windows study, standard DRR rejected 15 `light1` and 24 `light2` submissions. See `results/tables/windows/policies.csv`. Under the previous admission rule, one sample showed 146 queued and 6 running with a limit of 150. See [the archived sample](results/raw/loadappr_timeseries.csv#L1405).
 
-**Ограничение.** Резервирование места снижает доступную ёмкость для новых заявок. При одной общей очереди DRR по-прежнему может отказать лёгким пользователям. Отсутствие отказов в отдельном опыте с квотами не гарантирует приём при любом потоке.
+**Limit.** Reserving capacity leaves less room for new arrivals. With a shared limit, DRR can still reject light tenants. Zero rejections in one study with quotas gives no general guarantee of admission.
 
-## 10. Устаревший lease и одинаковые имена worker
+## 10. Expired leases and reused worker names
 
-**Изменение.** В `src/agentrt/store.py` снимок захвата возвращается из той же транзакции. Проверяются токен, действующая попытка, владелец и срок аренды. `src/agentrt/worker.py` разделяет попытки по идентификатору запуска. Повтор имени и символы SQL LIKE больше не разрешают досрочный захват.
+**Change.** `src/agentrt/store.py` reads the claim snapshot in the same transaction that grants the lease. It checks token, active attempt, owner and expiry. `src/agentrt/worker.py` distinguishes worker instances by a unique startup ID. Reusing a name or including SQL `LIKE` wildcards cannot authorize an early takeover.
 
-**Проверка.** `tests/test_ownership.py` моделирует смену владельца до возврата из claim, смешение идентификаторов и продление истёкшей аренды. В новом опыте медианы от готовности до продолжения равны 2,007 с для S2a и 2,006 с для S2b при экспериментальном lease 2 с.
+**Evidence.** `tests/test_ownership.py` simulates an owner change before claim returns, mismatched IDs and renewal of an expired lease. With an experimental lease of 2 s, median time from worker readiness to resumption was 2.007 s in S2a and 2.006 s in S2b.
 
-**Ограничение.** При быстром рестарте с тем же именем приходится ждать истечения старой аренды. Проверка при записи в локальную БД не может отменить запрос, ранее переданный провайдеру.
+**Limit.** A quick restart under the same name must wait for the old lease to expire. A write check in the local database cannot recall a request already sent to a provider.
 
-## 11. Конкурентный HTTP API
+## 11. Concurrent HTTP requests
 
-**Изменение.** В `src/agentrt/api.py` каждый запрос к файловой БД использует собственное соединение. Режим `:memory:` использует блокировку вокруг одного соединения. Повтор создания определяется парой tenant и idempotency key.
+**Change.** In `src/agentrt/api.py`, each request to a file-backed database uses its own connection. The `:memory:` variant locks one shared connection. Job creation uses the tenant and idempotency key together to identify duplicates.
 
-**Проверка.** В `tests/test_idempotency.py` добавлен `test_http_concurrent_create_cancel_and_approval_use_separate_connections`. Тест воспроизводит параллельные действия через FastAPI.
+**Evidence.** `tests/test_idempotency.py` adds `test_http_concurrent_create_cancel_and_approval_use_separate_connections`, which runs concurrent operations through FastAPI.
 
-**Ограничение.** Для выполнения HTTP-теста нужны зависимости FastAPI и httpx. Локальная проверка Store не охватывает маршрутизацию, пул потоков и сетевые сбои. Подтверждение полного HTTP-теста ожидается от отдельного запуска pytest.
+**Limit.** The HTTP test requires FastAPI and httpx. The local Store checks exclude routing, the thread pool and network failures. Verification of the HTTP test requires a separate pytest run.
 
-## 12. Долгий отказ outbox и DLQ
+## 12. Prolonged outbox failure and the DLQ
 
-**Изменение.** `src/agentrt/db.py` добавляет поля попытки доставки и отметку dead_at. В `store.py` и `worker.py` попытка резервируется до ввода-вывода. Устаревший ACK не меняет новую попытку. Ограничены рост задержки и число автоматических попыток, по умолчанию восемь на сообщение. `src/agentrt/cli.py` позволяет просмотреть DLQ и повторить одно сообщение по идентификатору.
+**Change.** `src/agentrt/db.py` adds delivery attempt fields and a `dead_at` marker. `store.py` and `worker.py` reserve an attempt before I/O. A stale ACK cannot change a newer attempt. Backoff and automatic attempts are bounded, with eight attempts per message by default. `src/agentrt/cli.py` supports inspecting the DLQ and replaying a single message by ID.
 
-**Проверка.** `tests/test_relay.py` проверяет миграцию старой базы, падение после отправки, исчерпание попыток, доставку соседних сообщений и ручной повтор с прежним ключом.
+**Evidence.** `tests/test_relay.py` covers migration of an old database, a crash after sending, exhaustion of attempts, continued delivery of other messages and manual replay with the same key.
 
-**Ограничение.** DLQ хранится в той же БД. Постоянная недоступность получателя требует восстановления сервиса и повторной обработки. Нужны эксплуатационные оповещения, политика хранения и права доступа к ручному повтору.
+**Limit.** The DLQ shares the runtime database. A persistent receiver outage requires service restoration and replay. An operational deployment also needs alerts, a retention policy and access controls for manual retries.
 
-## 13. Отзыв до запоздалой публикации
+## 13. Withdrawal before a delayed publication
 
-**Изменение.** `src/agentrt/publisher.py` сохраняет запрет повторной публикации отозванного ключа, даже если на момент DELETE соответствующей публикации ещё не было. Поздний POST возвращает 410.
+**Change.** `src/agentrt/publisher.py` remembers a withdrawn key even if DELETE arrives before publication. A late POST returns 410.
 
-**Проверка.** `tests/test_relay.py` проверяет обе последовательности POST и DELETE с рестартом. В `tests/test_idempotency.py` добавлена проверка HTTP-ответа. В сохранённом E5 нет живых публикаций для неуспешных job.
+**Evidence.** `tests/test_relay.py` exercises both POST and DELETE orderings across a restart. `tests/test_idempotency.py` adds an HTTP response check. The recorded E5 run left no active publication for an unsuccessful job.
 
-**Ограничение.** Между отменой и успешной компенсацией возможна временная видимость уже созданной публикации. При недоступном получателе отзыв может перейти в DLQ. Сторонний сервис обязан поддерживать требуемый контракт.
+**Limit.** An existing publication can remain visible between cancellation and successful compensation. If the receiver is unavailable, the withdrawal can reach the DLQ. A third-party service must support the same contract.
 
-## 14. Реальная граница COMMIT, гонки и отмена
+## 14. Commit timing, races and cancellation
 
-**Изменение.** В `src/agentrt/store.py` и `experiments/exp_events.py` внутреннюю метку перехода отделили от времени возврата транзакции. Для E5 измерение остановки ожидает закрытия попыток. Для E3 сохраняется число публикаций у получателя. В E6 сравниваются исходный approval_id и deadline при рестарте. Записан журнал `events_transitions.jsonl`.
+**Change.** `src/agentrt/store.py` and `experiments/exp_events.py` distinguish the internal transition timestamp from the time the transaction returns. E5 waits for open attempts to close before recording a stop. E3 records the publication count at the receiver. E6 checks the original `approval_id` and deadline across restart. `events_transitions.jsonl` stores the transition history.
 
-**Проверка.** `experiments/ci_check.py` проверил 7 313 переходов E1–E7. E3 дал 50 применений, 200 дублей и 50 публикаций. Для E1 p95 до решения равен 1,312 мс (N=100), до возврата COMMIT 2,602 мс (N=100). `tests/test_ownership.py` проверяет поздний fail_step и исчерпание попыток при recovery.
+**Evidence.** `experiments/ci_check.py` checked 7,313 E1–E7 log entries, including creation. E3 had 50 applications, 200 duplicates and 50 publications. E1 p95 was 1.312 ms to the decision (N=100) and 2.602 ms to return after commit (N=100). `tests/test_ownership.py` checks late `fail_step` calls and budget exhaustion during recovery.
 
-**Ограничение.** Решает первый зафиксированный терминальный переход. Cancel может выиграть после календарного срока до обработки таймера. Approval и завершение шага проверяют deadline внутри транзакции. Время локальной остановки не определяет длительность работы удалённого провайдера.
+**Limit.** The first terminal transition to commit wins. Cancellation can win after the wall-clock deadline while the timer is pending. Approval and step completion check the deadline inside the transaction. Local stop time leaves the duration of remote work unknown.
 
-## 15. Выборка Part 3, возраст и справедливость
+## 15. Part 3 sample selection, age and fairness
 
-**Изменение.** В `experiments/report_data.py` и `experiments/part3_audit.py` для каждой тройки policy × tenant × class берётся одно суммарное ожидание успешной job. Принятые, отклонённые и истёкшие учитываются отдельно. При истечении в очереди возраст рассчитывается до фактического выхода. `experiments/exp_load.py` напрямую сохраняет ряды очереди, активных шагов и возраста по классам.
+**Change.** `experiments/report_data.py` and `experiments/part3_audit.py` use one total wait per successful job within each policy × tenant × class group. They count admissions, rejections and expirations separately. When a job expires in the queue, age runs to the actual queue exit. `experiments/exp_load.py` records queue length, active steps and age by class directly.
 
-**Проверка.** `tests/test_analysis.py` сверяет выборку с raw и интерполяцией стандартной библиотеки. В исторической группе Windows FIFO heavy/short из 1 172 принятых истекли 502. Для 670 успешных p95 равен 52,29 с (N=670). Для общих успешных заявок FIFO и DRR получены 25,93 с (N=540) и 44,72 с (N=540). См. `results/tables/windows/groups.csv` и `matched.csv`. Новые серии выделяются в `results/tables/current/` и `results/tables/current_approval/`.
+**Evidence.** `tests/test_analysis.py` checks sample selection against raw data and verifies quantiles with standard-library interpolation. In the historical Windows FIFO heavy/short group, 502 of 1,172 admitted jobs expired. Among 670 successes, p95 was 52.29 s (N=670). For matching successes under both policies, FIFO and DRR had p95 values of 25.93 s (N=540) and 44.72 s (N=540) respectively. See `results/tables/windows/groups.csv` and `matched.csv`. New results are in `results/tables/current/` and `results/tables/current_approval/`.
 
-**Ограничение.** На попадание в выборку успешных влияет политика. Сравнение пересечения также исключает неуспехи. Конечный эксперимент не доказывает отсутствие starvation при произвольной нагрузке. Невытесняемый длинный шаг и возврат в очередь после каждого шага увеличивают ожидание коротких job.
+**Limit.** The policy affects which jobs succeed. Matching successful arrivals also excludes failures. A finite experiment cannot rule out starvation at arbitrary loads. Long nonpreemptive steps and requeueing after each step can increase waits for short jobs.
 
-## 16. Неполные доказательства и сохранность результатов
+## 16. Incomplete evidence and preservation of results
 
-**Изменение.** `experiments/ci_check.py` возвращает ошибку для пустого каталога, неполных серий и противоречивых итогов. Для исторических данных требуется явный `--archived`. `Makefile` и `scripts/run_all_experiments.*` сохраняют новые серии отдельно. В `scripts/run_linux.*` вывод последней строки больше не скрывает ошибку pytest. `scripts/make_submission.py` экспортирует Git HEAD без истории и неотслеживаемых файлов.
+**Change.** `experiments/ci_check.py` rejects empty directories, incomplete series and contradictory totals. Historical checks require explicit `--archived`. `Makefile` and `scripts/run_all_experiments.*` preserve new series separately. Displaying the final line in `scripts/run_linux.*` no longer masks a pytest error. `scripts/make_submission.py` exports Git HEAD without history or untracked files.
 
-**Проверка.** `tests/test_ci_evidence.py` включает отрицательные случаи и обе исходные серии. Архив проверен на временном клоне с локальным .env. Для проверки новых измерений из корня проекта доступны команды ниже.
+**Evidence.** `tests/test_ci_evidence.py` includes negative cases and both original series. The archive was checked in a temporary clone with a local `.env`. Run these checks from the repository root.
 
 ```text
 python -m experiments.ci_check results/verified --reps 10 --race-reps 300
@@ -141,4 +141,4 @@ python -m experiments.ci_check results/raw --archived --with-load --approval
 python -m experiments.ci_check results/raw_linux --archived --with-load
 ```
 
-**Ограничение.** В старых CSV не было чисел публикаций для E3, исходного ID для E6 и построчной истории переходов. Историческая проверка явно пропускает отсутствующие поля. Экспорт HEAD намеренно исключает незакоммиченные правки. Проверка архива не очищает старую Git-историю.
+**Limit.** The old CSVs lack E3 publication counts, original E6 IDs and row-level transition history. The historical check explicitly skips missing fields. A HEAD export omits uncommitted changes. Inspecting the archive leaves earlier Git history untouched.

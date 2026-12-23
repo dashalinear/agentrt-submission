@@ -14,7 +14,7 @@ The simulator experiments used macOS, Python 3.12.16 and SQLite 3.55.0. The fail
 
 | Check | Result |
 |---|---|
-| `python scripts/test_offline.py` | 51 checks passed on two runs of the standard-library subset. See `results/verified/offline_tests.txt`. |
+| `python scripts/test_offline.py` | The standard-library subset passed all 51 checks on repeated runs. See `results/verified/offline_tests.txt`. |
 | `python -m experiments.ci_check results/verified --reps 10 --race-reps 300 --with-load --approval` | 70 recovery trials, E1–E7 including 300 races, 15 main runs and 5 runs with approval passed the evidence checks. |
 | Lost acknowledgements | Each S3 variant recorded 20 requests, 10 logical publications and zero duplicates. |
 | Events | 7,313 state log entries including creation. No invalid transitions or changes after termination. |
@@ -29,3 +29,35 @@ The simulator experiments used macOS, Python 3.12.16 and SQLite 3.55.0. The fail
 The complete pytest suite, HTTP path, Windows PowerShell, Docker and the pinned interpreter require checks outside the local environment. The local environment could not resolve the package index. The presentation was rendered in LibreOffice. The new GitHub workflow must be checked on the branch SHA. Past runs on main apply to the previous code only.
 
 External calls can repeat. The receiver's key contract is necessary for publication deduplication. The simulator uses accelerated virtual time for load. Five seeds cannot establish a starvation bound. See `ACCEPTANCE_AUDIT.md` and `FIXES_AND_LIMITATIONS.md` for the test matrix, evidence and residual limitations.
+
+## Review checklist
+
+The numbers match the approved remediation list. Each row points to an implementation or a reproducible check. A configured job still needs a successful run on the published revision.
+
+| # | Change | Evidence or open check |
+|---|---|---|
+| 1 | Isolate SQLite writes by HTTP request and close each file connection. | `src/agentrt/api.py` and `tests/test_idempotency.py`. Eight parallel database connections passed locally. The HTTP client test awaits dependencies. |
+| 2 | Reserve admission throughout approval, independently of open step slots. | `tests/test_admission.py` and the single-reservation case in `tests/test_submission.py`. The sample peak with approvals was 150. |
+| 3 | Fail on absent data, corrupt summaries and incomplete load phases. | `experiments/ci_check.py`, `tests/test_ci_evidence.py` and `tests/test_submission.py`. |
+| 4 | Propagate the pytest exit status through make. | `Makefile` and the positive and failing stub in `tests/test_submission.py`. |
+| 5 | Bound outbox retries, cap backoff before overflow and allow explicit DLQ replay. | `tests/test_relay.py` exercises stale ACKs, exhaustion and replay. |
+| 6 | Fence worker incarnations and attempts even when labels collide. | `tests/test_ownership.py` and the two-process test in `tests/test_admission.py`. Worker names remain labels. |
+| 7 | Align E5 with the planned ±50 ms cancellation window. | `experiments/exp_events.py` and `results/verified/events_e5_races.csv`. |
+| 8 | Distinguish application transition time, commit return and local stop time. | `REPORT.md` section 2. A remote call may continue. |
+| 9 | Extend regression coverage for failures and concurrency. | The named 51-check subset and [five separate regressions](results/verified/submission_checks.txt) passed. |
+| 10 | Pin Python 3.13.7 in CI, Docker and .python-version. | Python 3.12.16 was available locally. |
+| 11 | Exercise all three scheduling policies on seed 11 in CI. | `results/smoke/` contains the local smoke run, separate from the five-seed study. |
+| 12 | Record receiver-side publication counts for E3. | `results/verified/events_e3_duplicates.csv` has 50 successes and one logical publication per job after 250 event deliveries. |
+| 13 | Check the approval ID and original deadline on E6 restart. | `results/verified/events_e6_restart_wait.csv` covers five jobs in each of three variants. |
+| 14 | Rerun the workload with approval reservations enabled. | `results/verified/loadappr_meta.json` and `results/tables/current_approval/` contain five DRR runs and 2,073 successes. |
+| 15 | Separate successful waits, all admissions and matched successes. | `results/tables/current/` includes 18 groups, empirical distributions, per-seed variation and exploratory intervals. |
+| 16 | Translate the current tree to English and mark historical records. | `results/README.md`, historical cross-checks and `scripts/check_english.py`. All 16 raster files received a separate visual check. |
+| 17 | Align the guides, report and PDF with the new measurements. | `scripts/check_report.py` writes `docs/audit/current_crosscheck.csv`. |
+| 18 | Supply a 16:9 presentation and a rendered PDF. | `presentation.pptx` and `presentation.pdf` include 23 main slides and two backup slides. |
+| 19 | Include English presenter notes on every slide. | `speaker_notes.md` and the embedded notes come from `defence/notes.json`. |
+| 20 | Add interactive Bash and Windows PowerShell demos with separate settings. | `demo.sh`, `demo.ps1` and `configs/`. The Bash run passed. Windows still needs verification. |
+| 21 | Provide a clearly labelled replay. | `demo_recorded_output.txt` and `demo/screenshots/` show a recorded run. |
+| 22 | Prepare 30 defence questions and individual answers to the six report questions. | `qa_cheatsheet.md` and `docs/answers.md`. |
+| 23 | Supply an A4 reference. | `one_page_cheatsheet.pdf` has one page. |
+| 24 | Link slide claims and numbers to evidence. | `slide_source_map.md` and `python -m defence.check`. |
+| 25 | Export the committed tree and prepare the pull request. | `python scripts/make_submission.py` builds the source archive. This document supplies the PR body. GitHub publication and CI require separate confirmation. |
