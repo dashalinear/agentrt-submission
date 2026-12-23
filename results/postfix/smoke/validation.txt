@@ -1,0 +1,8 @@
+## AgentRT evidence checks
+
+Part 1 • 7 jobs, 7 variants, publisher local
+Part 2 • E1–E7 jobs by scenario [15, 40, 50, 40, 30, 15, 45]
+E5 final {'SUCCEEDED': 20, 'TIMED_OUT': 4, 'CANCELLED': 6}
+Part 3 • 3 runs with load_ data, matched arrivals and checked slot limits
+
+All requested evidence checks passed.
