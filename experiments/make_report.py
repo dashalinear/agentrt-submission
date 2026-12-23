@@ -448,7 +448,7 @@ API or CLI → Store → SQLite WAL. The worker claims a step. The agent calls t
 
 **Same worker name?** Check incarnation, open attempt, token and lease expiry. Defaults are a 3 s lease, 0.25 s heartbeat and backoff from a 0.5 s base up to 8 s. Part 1 uses a 2 s lease. The outbox commits with the transition. The relay retries up to eight total attempts before the DLQ. See `config.py`, `tests/test_ownership.py` and `tests/test_relay.py`.
 
-**Race?** The first terminal commit wins. Approval checks `approval_id` and time. Cancellation can beat the timer. Late results cannot advance a job. Publication can be retracted. E5 ran {len(e['e5'])} races at ±50 ms with seed 7. E3 detected {sum(col(e['e3'],'duplicates'))} duplicates. E1 transition p50 / p95 (N) was {ins[0]} / {ins[1]} ms. E7 RUNNING was {stop[0]} / {stop[1]} ms. The tail estimate is tentative.
+**Race?** The first terminal commit wins. Approval checks `approval_id` and time. Cancellation can beat the timer. Late results cannot advance a job. Publication can be retracted. E5 scheduled {len(e['e5'])} cancels within ±50 ms using seed 7. E3 detected {sum(col(e['e3'],'duplicates'))} duplicates. E1 transition p50 / p95 (N) was {ins[0]} / {ins[1]} ms. E7 RUNNING was {stop[0]} / {stop[1]} ms. The tail estimate is tentative.
 
 > See `results/verified/recovery_runs.csv` and `events_e*.csv`. Archived real LLM runs in `results/real_llm/summary.json` and `real_llm_server/summary.json` had 3 jobs each, with 9 and 6 calls respectively. Only the first series recorded model decisions, all `request_approval`.
 
