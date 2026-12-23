@@ -184,3 +184,25 @@ class DefenseRegressions(unittest.IsolatedAsyncioTestCase):
             self.assertGreater(store.conn.execute("SELECT served_work FROM scheduler").fetchone()[0], 0)
             store.complete_step(claim, StepCompletion({}, next_step="draft#0.0"))
             store.close()
+
+    def test_invalid_controls_rejected_before_registration(self):
+        for limits in ({"max_token": 10}, {"max_attempts": 0}, {"max_steps": -1},
+                       {"step_timeout_s": "slow"}, {"deadline_s": float("inf")}, {"max_tokens": True}):
+            with self.subTest(limits=limits), self.assertRaises(ValueError):
+                self.store.create_job("A", limits=limits)
+        for params in ({"require_approval": "false"}, {"max_output_tokens": -700}, {"decide_mode": "raw"}):
+            with self.subTest(params=params), self.assertRaises(ValueError):
+                self.store.create_job("A", params=params)
+        self.assertEqual(self.store.counts()["QUEUED"], 0)
+        first, _ = self.store.create_job("A", "k", limits={"max_tool_calls": 0, "max_revisions": 0})
+        replay, created = self.store.create_job("A", "k", limits={"max_attempts": 0})
+        self.assertFalse(created)
+        self.assertEqual(replay["job_id"], first["job_id"])
+
+    def test_invalid_profile_rejected_and_defaults_preserved(self):
+        self.assertEqual(Config.from_dict({}), Config())
+        self.assertEqual(Config.from_dict(Config().to_dict()), Config())
+        for profile in ({"time_scale": 0}, {"global_concurrency": -1}, {"tenant_weights": {"A": 0}},
+                        {"max_queue_per_user": 2}, {"max_queue_size": True}, {"outbox_max_attempts": None}):
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                Config.from_dict(profile)

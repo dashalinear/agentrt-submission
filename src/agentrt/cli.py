@@ -118,10 +118,13 @@ def main(argv=None) -> int:
     if args.cmd == "create":
         from .store import Rejected
 
-        limits = {"deadline_s": args.deadline} if args.deadline else {}
+        limits = {"deadline_s": args.deadline} if args.deadline is not None else {}
         try:
             job, created = store.create_job(args.tenant, args.key, args.job_class, args.priority,
                                             {"require_approval": not args.no_approval}, limits)
+        except ValueError as ex:
+            print(json.dumps({"status": "INVALID", "reason": str(ex)}))
+            return 2
         except Rejected as ex:
             print(json.dumps({"status": "REJECTED", "reason": ex.reason}))
             return 2

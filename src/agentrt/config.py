@@ -8,9 +8,39 @@ multiplies them by ``time_scale`` to obtain real (wall-clock) seconds.  With
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
+
+
+def _check_keys(cls, values: dict) -> None:
+    if not isinstance(values, dict):
+        raise ValueError(f"{cls.__name__} must be an object")
+    unknown = values.keys() - {f.name for f in fields(cls)}
+    if unknown:
+        raise ValueError(f"unknown {cls.__name__} fields: {sorted(unknown)}")
+
+
+def _integer(name: str, value, minimum: int = 1) -> None:
+    if type(value) is not int or not minimum <= value < 2 ** 63:
+        raise ValueError(f"{name} must be an integer between {minimum} and {2 ** 63 - 1}")
+
+
+def _positive(name: str, value) -> None:
+    if type(value) not in (int, float) or not 0 < value <= 2 ** 63 - 1 or not math.isfinite(value):
+        raise ValueError(f"{name} must be a positive finite number")
+
+
+def validate_params(params: dict, priority: int) -> None:
+    """Check fields that affect admission, call sizes and the approval guard."""
+    _integer("priority", priority, -(2 ** 63))
+    _integer("max_output_tokens", params.get("max_output_tokens", 200))
+    _integer("min_docs", params.get("min_docs", 0), 0)
+    if type(params.get("require_approval", True)) is not bool:
+        raise ValueError("require_approval must be a boolean")
+    if params.get("decide_mode", "rules") not in ("llm", "rules"):
+        raise ValueError("decide_mode must be llm or rules")
 
 
 @dataclass
@@ -27,9 +57,14 @@ class JobLimits:
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "JobLimits":
-        d = d or {}
-        known = {f.name for f in fields(cls)}
-        return cls(**{k: v for k, v in d.items() if k in known})
+        values = {} if d is None else d
+        _check_keys(cls, values)
+        for key, value in values.items():
+            if key in ("deadline_s", "step_timeout_s"):
+                _positive(key, value)
+            else:
+                _integer(key, value, 0 if key in ("max_tokens", "max_tool_calls", "max_revisions") else 1)
+        return cls(**values)
 
 
 @dataclass
@@ -84,8 +119,23 @@ class Config:
 
     @classmethod
     def from_dict(cls, d: dict) -> "Config":
-        known = {f.name for f in fields(cls)}
-        return cls(**{k: v for k, v in d.items() if k in known})
+        _check_keys(cls, d)
+        cfg = cls(**d)
+        if cfg.policy not in ("fifo", "drr") or cfg.decide_mode not in ("rules", "llm"):
+            raise ValueError("invalid policy or decide_mode")
+        for key in ("global_concurrency", "per_tenant_concurrency", "max_queue_size", "outbox_max_attempts"):
+            _integer(key, getattr(cfg, key))
+        for key in ("max_queue_per_tenant", "worker_concurrency"):
+            if getattr(cfg, key) is not None:
+                _integer(key, getattr(cfg, key))
+        for key in ("time_scale", "lease_timeout_s", "heartbeat_interval_s", "reaper_interval_s",
+                    "poll_interval_s", "drr_quantum_s", "aging_interval_s", "backoff_base_s", "backoff_cap_s"):
+            _positive(key, getattr(cfg, key))
+        if not isinstance(cfg.tenant_weights, dict):
+            raise ValueError("tenant_weights must be an object")
+        for tenant, weight in cfg.tenant_weights.items():
+            _positive(f"weight for {tenant}", weight)
+        return cfg
 
     @classmethod
     def load(cls, path: str | None) -> "Config":

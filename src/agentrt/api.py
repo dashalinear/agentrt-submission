@@ -59,6 +59,8 @@ def create_app(db_path: str, cfg: Config | None = None) -> FastAPI:
             try:
                 job, created = store.create_job(body.tenant_id, idempotency_key, body.job_class, body.priority,
                                                 body.params, body.limits)
+            except ValueError as e:
+                raise HTTPException(422, str(e)) from e
             except Rejected as e:
                 return JSONResponse({"status": "REJECTED", "reason": e.reason}, status_code=429,
                                     headers={"Retry-After": "1"})

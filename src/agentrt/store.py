@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass
 
 from . import states as S
-from .config import Config, JobLimits
+from .config import Config, JobLimits, validate_params
 from .db import bump_counter, connect, init_db, tx
 from .logs import get_logger, log
 
@@ -117,7 +117,6 @@ class Store:
                    priority: int = 0, params: dict | None = None, limits: dict | None = None,
                    job_id: str | None = None) -> tuple[dict, bool]:
         """Returns (job, created). Raises Rejected('queue_full'|...) on admission control."""
-        lim = JobLimits.from_dict(limits)
         params = {"collection_id": "default", "require_approval": True, "min_docs": 0, **(params or {})}
         now = self.now()
         rejected = None
@@ -127,6 +126,9 @@ class Store:
                               (tenant_id, idempotency_key)).fetchone()
                 if r is not None:
                     return row_to_job(r), False
+            # Validate new requests after key lookup so that replays remain idempotent.
+            lim = JobLimits.from_dict(limits)
+            validate_params(params, priority)
             # A waiting job reserves admission capacity but has no open step_run.
             # Returning from approval must never bypass either admission quota.
             active = c.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('QUEUED','RUNNING','WAITING_EVENT')").fetchone()[0]
