@@ -1,6 +1,6 @@
 # AgentRT · 30 questions for the oral defence
 
-Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, give an example and explain where the guarantee ends. Use the links to open the relevant code or measurements if asked. Figures labelled “original Windows run” come from the archived simulator experiments before the fixes. Keep those figures separate from the current results in the presentation.
+Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, give an example and explain where the guarantee ends. Use the links to open the relevant code or measurements if asked. The simulator results below use the primary [macOS study](results/verified) published at `276114c`. Keep its samples separate from the archived real-model runs and later regression checks.
 
 ## Recovery and idempotency
 
@@ -74,9 +74,9 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 ### 12. Can you cancel an HTTP request or an LLM generation that has already started?
 
-**I can stop local work, but the remote operation may continue.** Once cancellation commits, the scheduler stops issuing steps for that job. When the worker detects lost ownership, it can cancel the running coroutine. Closing the connection still leaves the provider free to finish the generation. For publication, a withdrawal tells the receiver to remember the blocked key, so a late POST after DELETE cannot create an active publication. That compensation depends on delivery and cannot refund model work already performed.
+**I can stop local work, but the remote operation may continue.** Once cancellation commits, the scheduler stops issuing steps for that job. The worker rechecks ownership and deadline before publishing. Cancellation can still race with the send. Closing the connection still leaves the provider free to finish the generation. For publication, a withdrawal tells the receiver to remember the blocked key, so a late POST after DELETE cannot create an active publication. That compensation depends on delivery and cannot refund model work already performed.
 
-[Worker cancellation](src/agentrt/worker.py) · [Cancellation tests](tests/test_cancel.py) · [Both POST and DELETE orderings](tests/test_relay.py)
+[Worker cancellation](src/agentrt/worker.py) · [Before and after the send](tests/test_defense_regressions.py) · [Cancellation tests](tests/test_cancel.py) · [Both POST and DELETE orderings](tests/test_relay.py)
 
 ### 13. How does automatic recovery work?
 
@@ -86,9 +86,9 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 ### 14. How do you handle an LLM call with an unknown outcome?
 
-**Without a reply, both the outcome and the exact usage remain uncertain.** The experiment records a call before sending it to the provider. If the process dies before it logs completion, I flag that attempt separately. A step without a checkpoint may run again within its retry budget. The report separates recorded tokens from estimates for interrupted calls. Text length is only a rough proxy for tokenization, so an estimate based on prompt length and a response limit cannot establish a strict upper bound on the actual bill.
+**Without a reply, both the outcome and the exact usage remain uncertain.** The experiment records a call before sending it to the provider. If the process dies before it logs completion, I flag that attempt separately. A step without a checkpoint may run again within its retry budget. The report separates recorded tokens from estimates for interrupted calls. I check reported usage before advancing and require explicit input and output prices for cost estimates. A rough prompt estimate cannot establish a strict upper bound on the bill.
 
-[Call ledger](src/agentrt/ledger.py) · [Token estimate](src/agentrt/llm.py) · [Recovery calculations](experiments/exp_recovery.py)
+[Call ledger](src/agentrt/ledger.py) · [Token estimate](src/agentrt/llm.py) · [Pricing checks](tests/test_experiment_boundaries.py) · [Recovery calculations](experiments/exp_recovery.py)
 
 ### 15. How does the dead-letter queue work?
 
@@ -108,7 +108,7 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 **I handle fairness across tenants separately from ordering within a tenant’s queue.** With deficit round robin, each eligible tenant earns credit according to its weight. An expensive step can accumulate enough credit over several rounds. Within a queue, waiting raises a ready step’s effective priority. With bounded priorities, older requests gain an advantage over new arrivals. Each new step starts aging again. A long experiment may reveal starvation, but a finite trace with deadlines cannot prove that every possible arrival pattern gives every job a turn.
 
-[`DrrPolicy`](src/agentrt/scheduler.py) · [Older low-priority step test](tests/test_scheduling.py) · [Group maxima from the original Windows run](results/tables/windows/groups.csv)
+[`DrrPolicy`](src/agentrt/scheduler.py) · [Older low-priority step test](tests/test_scheduling.py) · [Group maxima](results/tables/current/groups.csv)
 
 ### 18. How does DRR differ from FIFO?
 
@@ -120,25 +120,25 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 **A few observations can determine the tail of a small sample.** With 17 successful jobs, linear interpolation places p95 between the two largest waits. One unusually long delay can move it substantially. I sum all ready-to-start intervals for each successful job, grouping by policy, tenant and class. Extra attempts do not increase the number of observations. I show the median, maximum, sample size and variation across seeds alongside p95. This small sample gives a poor basis for predicting future extreme waits.
 
-[`percentile` and `waiting`](experiments/part3_audit.py) · [Group sizes and percentiles from the original Windows run](results/tables/windows/by_seed.csv)
+[`percentile` and `waiting`](experiments/part3_audit.py) · [Group sizes and percentiles](results/tables/current/by_seed.csv)
 
 ### 20. What does the bootstrap interval tell you?
 
 **It shows how sensitive the estimate is to the mix of observed arrival traces.** Jobs in one run share a queue, so I resample entire traces with replacement. With five seeds, I can enumerate all 3,125 ordered samples. For each sample I recompute the quantile, then take percentiles of those estimates. When comparing policies I use the same sampled indices for both, preserving the shared input. The original evidence still consists of only five traces. The interval is approximate and depends on the workload model.
 
-[`boot` and `interval`](experiments/part3_audit.py) · [Original Windows group intervals](results/tables/windows/groups.csv) · [Paired comparisons](results/tables/windows/matched.csv)
+[`boot` and `interval`](experiments/part3_audit.py) · [Primary group intervals](results/tables/current/groups.csv) · [Paired comparisons](results/tables/current/matched.csv)
 
 ### 21. Why might fairness reduce throughput?
 
-**A hard tenant limit can leave slots idle when other tenants have no work.** In the original Windows run, FIFO completed 0.839 jobs per virtual second and DRR completed 0.861. Adding hard quotas in `drr_iso` reduced the rate to 0.773. A busy tenant that hits its cap cannot use spare slots while its neighbors are quiet. The mix of long and short jobs also affects the completion count. I check utilization, expirations and work shares separately. One set of traces cannot establish a universal cost of fairness.
+**A hard tenant limit can leave slots idle when other tenants have no work.** In the five-seed simulator study, FIFO completed 0.870 jobs per virtual second and DRR completed 0.882. Adding hard quotas in `drr_iso` reduced the rate to 0.785. A busy tenant that hits its cap cannot use spare slots while its neighbors are quiet. The mix of long and short jobs also affects the completion count. I check utilization, expirations and work shares separately. One set of traces cannot establish a universal cost of fairness.
 
-[Original Windows policy summary](results/tables/windows/policies.csv) · [Policy settings](experiments/exp_load.py)
+[Primary policy summary](results/tables/current/policies.csv) · [Policy settings](experiments/exp_load.py)
 
 ### 22. Why can a long step delay a short job?
 
 **The scheduler can assign another step only when an eligible slot becomes available.** If long calls occupy all the slots, a short job’s priority cannot interrupt them. Even when it gets a slot, it completes one step and has to compete again. That explains how a job with little actual computation can wait a long time. I add the ready intervals across the job and measure execution separately. Splitting long work into smaller steps shortens each uninterrupted stretch but adds claims and checkpoint transactions.
 
-[Dispatch loop](src/agentrt/worker.py) · [`wait_total_v` calculation](experiments/exp_load.py) · [Original Windows step durations](results/raw/load_step_runs.csv)
+[Dispatch loop](src/agentrt/worker.py) · [`wait_total_v` calculation](experiments/exp_load.py) · [Primary step durations](results/verified/load_step_runs.csv)
 
 ### 23. Why should waiting for approval release an execution slot?
 
@@ -154,15 +154,15 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 ### 25. How do you isolate tenants?
 
-**Separate quotas limit how many jobs a tenant can admit and how many steps it can run concurrently.** DRR chooses among jobs already admitted. With only a shared admission limit, one tenant can fill the queue before others arrive. In the original Windows run, DRR rejected 15 requests from light1 and 24 from light2. Under `drr_iso` neither tenant saw a rejection in those runs. The quotas cost some throughput. They also leave a separate requirement to authenticate the client supplying `tenant_id`.
+**Separate quotas limit how many jobs a tenant can admit and how many steps it can run concurrently.** DRR chooses among jobs already admitted. With only a shared admission limit, one tenant can fill the queue before others arrive. In the primary study, DRR rejected 20 requests from light1 and 19 from light2. Under `drr_iso` neither tenant saw a rejection in those runs. The quotas cost some throughput. They also leave a separate requirement to authenticate the client supplying `tenant_id`.
 
-[Original Windows rejection counts](results/tables/windows/policies.csv) · [Two processes and quotas](tests/test_admission.py) · [Recorded ADMISSION stage](demo_recorded_output.txt)
+[Primary rejection counts](results/tables/current/policies.csv) · [Two processes and quotas](tests/test_admission.py) · [Recorded ADMISSION stage](demo_recorded_output.txt)
 
 ### 26. How do you measure the time it takes cancellation to stop work?
 
 **Experiment E7 measures how long it takes to close a local step after cancellation.** I wait until the job has no open attempts. For a job cancelled while `RUNNING`, I subtract the job’s `finished_at` from the last step’s `ended_at` and convert seconds to milliseconds. The method assigns zero to `QUEUED` and `WAITING_EVENT` jobs because no computation was active. I group by the actual state at cancellation. Heartbeat frequency affects detection latency without setting a strict upper bound. The provider’s stopping time remains unknown.
 
-[`e7_cancel_stop`](experiments/exp_events.py) · [Cancellation tests](tests/test_cancel.py) · [Original Windows measurements](results/raw/events_e7_cancel_stop.csv)
+[`e7_cancel_stop`](experiments/exp_events.py) · [Cancellation tests](tests/test_cancel.py) · [Primary measurements](results/verified/events_e7_cancel_stop.csv)
 
 ## Reproducibility, model choice and future work
 
@@ -182,7 +182,7 @@ Rehearse each answer aloud for 30–60 seconds. Start with the bold statement, g
 
 **I prioritized recovery that I could verify and explicit limits on resource use.** Saving every step reduces repeated work after a crash but adds transactions. A lease lets another worker recover a step, yet a short lease risks a needless retry if a heartbeat arrives late. Quotas protect neighboring tenants at the cost of possible idle time. Even the choice to measure waits among successes changes the interpretation. I report rejections and expirations too, and compare the same arrivals that succeeded under both policies. That selection still excludes failures.
 
-[State transitions](src/agentrt/store.py) · [Settings](src/agentrt/config.py) · [Shared successes from the original Windows run](results/tables/windows/matched.csv)
+[State transitions](src/agentrt/store.py) · [Settings](src/agentrt/config.py) · [Shared successes](results/tables/current/matched.csv)
 
 ### 30. What would need to change for production deployment?
 
