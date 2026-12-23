@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from contextlib import closing
 import time
@@ -47,6 +48,33 @@ CASES = {
 }
 
 
+def real_prices():
+    """Only explicit rates support a monetary estimate. Zero is a valid rate."""
+    values = (os.getenv("PRICE_PER_1K_PROMPT"), os.getenv("PRICE_PER_1K_COMPLETION"))
+    if any(v is None or not v.strip() for v in values):
+        return None
+    rates = tuple(map(float, values))
+    if not all(math.isfinite(v) and v >= 0 for v in rates):
+        raise ValueError("Rates must be nonnegative and finite")
+    return rates
+
+
+def validate_real_recovery(rows, cases, reps):
+    """Missing fault injection is not a successful recovery trial."""
+    expected = {(case, i) for case in cases for i in range(reps)}
+    if not expected or len(rows) != len(expected) or {(r["case"], r["rep"]) for r in rows} != expected:
+        raise ValueError("Incomplete real recovery series")
+    for r in rows:
+        case = r["case"]
+        if (r["final_state"] != "SUCCEEDED" or r["publish_logical"] != 1
+                or r["checkpointed_step_reexecuted"] or r["logical_duplicates"]):
+            raise ValueError(f"{case} failed checkpoint or publication checks")
+        if case.startswith("s2") and not (r["repeated_llm_calls"] >= 1 and r["unknown_outcome_calls"] >= 1):
+            raise ValueError("No evidence of an interrupted model call and retry")
+        if case.startswith("s3") and r["publish_physical"] < 2:
+            raise ValueError("Publication retry not observed")
+
+
 def job_terminal(db, job_id):
     with closing(ro(db)) as c:
         r = c.execute("SELECT state FROM jobs WHERE job_id=?", (job_id,)).fetchone()
@@ -61,6 +89,9 @@ def run_case(case: str, rep: int, pub_url: str | None, pub_db: str, llm: str, se
     if faults.get("crash_after_publish_response"):
         faults["crash_marker"] = os.path.join(d, "crashed.marker")
     cfg = Config(**BASE, faults=faults, seed=seed)
+    rates = real_prices() if llm == "real" else None
+    if rates is not None:
+        cfg.price_per_1k_prompt, cfg.price_per_1k_completion = rates
     cfg.dump(cfg_path)
     store = Store(db, cfg)
     if spec.get("publisher_lose_ack"):
@@ -177,6 +208,10 @@ def run_case(case: str, rep: int, pub_url: str | None, pub_db: str, llm: str, se
         "publish_physical": phys, "publish_logical": logical, "logical_duplicates": max(0, logical - 1),
         "transient_attempts": len(transient_runs), "retry_pauses_s": json.dumps(pauses),
     }
+    if llm == "real" and rates is None:
+        for field in row:
+            if field.startswith("cost_"):
+                row[field] = None
     for r in runs:
         r.pop("lease_token", None)
         if llm != "sim" and r["detail"]:
@@ -229,9 +264,11 @@ def main(argv=None):
     write_jsonl(os.path.join(a.out, f"recovery_calls{suffix}.jsonl"), all_calls)
     with open(os.path.join(a.out, f"recovery_meta{suffix}.json"), "w") as fh:
         json.dump({"env": environment(), "publisher": a.publisher, "config": BASE,
+                   "price_per_1k": real_prices() if a.llm == "real" else "illustrative defaults",
                    "cases": {k: CASES[k] for k in a.cases.split(",")}, "reps": a.reps,
                    "estimate_note": "Legacy upper fields are estimates only: prompt length heuristic + 200 completion tokens per interrupted LLM call.",
                    "seeds": [1000 + r for r in range(a.reps)], "time_scale": 1.0}, fh, indent=2)
+    return rows
 
 
 if __name__ == "__main__":

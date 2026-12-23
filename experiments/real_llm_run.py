@@ -69,8 +69,9 @@ def main(argv=None):
     from agentrt.ledger import CallLedger
     from agentrt.store import Store
 
-    pp = float(os.environ.get("PRICE_PER_1K_PROMPT", "0.00015"))
-    pc = float(os.environ.get("PRICE_PER_1K_COMPLETION", "0.0006"))
+    from experiments import exp_recovery
+    rates = exp_recovery.real_prices()
+    pp, pc = rates or (0.0, 0.0)
     d = fresh_dir("real_llm")
     db, ledger = os.path.join(d, "s.db"), os.path.join(d, "ledger.db")
     cfg = Config(time_scale=1.0, poll_interval_s=0.01, lease_timeout_s=30, heartbeat_interval_s=1.0,
@@ -122,7 +123,8 @@ def main(argv=None):
         "llm_latency_s": {"n": len(lat), "p50": statistics.median(lat) if lat else None,
                           "max": max(lat) if lat else None},
         "prompt_tokens": ptok, "completion_tokens": ctok,
-        "cost_usd": round(ptok / 1000 * pp + ctok / 1000 * pc, 6), "price_per_1k": [pp, pc],
+        "cost_usd": round(ptok / 1000 * pp + ctok / 1000 * pc, 6) if rates else None,
+        "price_per_1k": rates,
     }
     write_jsonl(os.path.join(out, "calls.jsonl"), calls)
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as fh:
@@ -130,10 +132,14 @@ def main(argv=None):
     print(json.dumps({k: v for k, v in summary.items() if k != "env"}, indent=2, default=str))
 
     if not a.skip_recovery:
-        from experiments import exp_recovery
-
-        exp_recovery.main(["--reps", str(a.recovery_reps), "--llm", "real", "--out", out,
-                           "--cases", "baseline,s2b_kill_during_llm_restart,s3a_crash_after_publish"])
+        cases = ["baseline", "s2b_kill_during_llm_restart", "s3a_crash_after_publish"]
+        rows = exp_recovery.main(["--reps", str(a.recovery_reps), "--llm", "real", "--out", out,
+                                  "--cases", ",".join(cases)])
+        try:
+            exp_recovery.validate_real_recovery(rows, cases, a.recovery_reps)
+        except ValueError as exc:
+            print(f"Real recovery failed: {exc}", file=sys.stderr)
+            return 1
     return 0 if all(r["state"] == "SUCCEEDED" for r in job_rows) else 1
 
 
