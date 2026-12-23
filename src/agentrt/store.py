@@ -324,9 +324,13 @@ class Store:
         return current
 
     def abort_attempt(self, job: dict, reason: str) -> None:
-        """Close a locally interrupted step only after ownership has been lost."""
+        """Close a locally interrupted step on lost ownership or an elapsed deadline."""
         with tx(self.conn) as c:
-            self._active_claim(c, job, self.now(), f"aborted_{reason}")
+            now = self.now()
+            cur = self._active_claim(c, job, now, f"aborted_{reason}")
+            if cur is not None and now >= cur["deadline"]:
+                self.close_run(job["_run_id"], "deadline", conn=c)
+                self._cas(c, cur, S.TIMED_OUT, f"deadline passed during step {job['next_step']}", _now=now)
 
     def close_run(self, run_id: int, outcome: str, detail: str | None = None, conn=None) -> None:
         sql = "UPDATE step_runs SET ended_at=?, outcome=?, detail=? WHERE id=? AND ended_at IS NULL"
@@ -337,8 +341,9 @@ class Store:
                 c.execute(sql, (self.now(), outcome, detail, run_id))
 
     def is_owner(self, job_id: str, token: str) -> bool:
+        now = self.now()
         r = self.conn.execute("SELECT 1 FROM jobs WHERE job_id=? AND lease_token=? AND state='RUNNING' "
-                              "AND lease_expires_at>?", (job_id, token, self.now())).fetchone()
+                              "AND lease_expires_at>? AND deadline>?", (job_id, token, now, now)).fetchone()
         return r is not None
 
     def step_result(self, job_id: str, step_key: str) -> dict | None:

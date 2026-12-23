@@ -15,7 +15,7 @@ import uuid
 from collections import Counter
 
 from .config import DEFAULT_SIM, Config
-from .errors import BudgetExceeded, PermanentError
+from .errors import BudgetExceeded, LeaseLost, PermanentError
 from .llm import CallMeta, LLMClient, estimate_tokens
 from .store import StepCompletion, Store
 
@@ -181,12 +181,12 @@ class ReportAgent:
     async def step_publish(self, job, idx) -> StepCompletion:
         row = self.store.conn.execute("SELECT body FROM reports WHERE job_id=?", (job["job_id"],)).fetchone()
         body = json.loads(row[0])
-        # fence check right before the external side effect (narrows, does not close, the race window)
-        if not self.store.is_owner(job["job_id"], job["lease_token"]):
-            from .errors import LeaseLost
-            raise LeaseLost("lost lease before publish")
         await self._work(self.sim(job)["publish"])
         key = f"{job['job_id']}:publish"
+        # Check after local preparation, as close to I/O as possible. A concurrent
+        # cancellation during the send still requires receiver-side compensation.
+        if not self.store.is_owner(job["job_id"], job["lease_token"]):
+            raise LeaseLost("lease or deadline lost before publish")
         rec = await self.publisher.publish(key, body)
         f = self.cfg.faults
         if f.get("crash_after_publish_response"):
