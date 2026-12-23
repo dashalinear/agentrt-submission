@@ -86,6 +86,14 @@ SQLite serializes writers. `BEGIN IMMEDIATE` keeps reads, checks and writes insi
 3. **Complete.** The owner checks state, lease token, process instance, open attempt, lease expiry and deadline. It commits the result, associated records, next step or state, attempt closure and any notifications together. A stale attempt cannot close another attempt’s row. See the [ownership tests](../tests/test_ownership.py).
 4. **Recover.** A queued job resumes without repeating completed steps. After a crash in `RUNNING`, the reaper waits for lease expiry even if a replacement worker uses the same name. The lost attempt counts against the budget. An expired deadline leads to `TIMED_OUT`. Exhausted attempts lead to `FAILED`. Otherwise, the same unfinished step can run again. Queueing also affects the time to resume.
 
+### Consistent reads and control limits
+
+[HTTP status](../src/agentrt/api.py) calls `Store.status`. It reads the job, completed step keys and history inside one SQLite read transaction. A concurrent cancellation becomes visible together with its new history on a later read. The CLI status command has a smaller response and does not provide that history. See [the snapshot regression](../tests/test_defense_regressions.py).
+
+[Configuration](../src/agentrt/config.py) checks field names and numerical limits. Each decision accepts one full allowed label with optional final punctuation. Negated or ambiguous replies fall back to rules. The preflight estimate includes system text and the requested output allowance. The model client preserves explicit zero usage and estimates missing values. If the returned usage exceeds the remaining budget, the store records consumption, closes the attempt and fails the job without checkpointing the excess result. An interrupted remote call can still consume tokens outside the recorded total.
+
+The worker supervises attempt heartbeats. An unexpected heartbeat task failure stops the worker and leaves an abandoned attempt recoverable after lease expiry. No heartbeat can prevent a remote service from continuing work. [Focused regressions](../tests/test_defense_regressions.py) cover these boundaries.
+
 ## Event format and races
 
 `POST /jobs/{job_id}/events` takes the job ID in the path and the event fields in a JSON body.
@@ -124,6 +132,8 @@ python -m agentrt.cli dlq --db results/work/manual/state.db --retry MESSAGE_ID
 
 **Publication.** The test service compares `<job_id>:publish` and a hash of the saved body. The first publication returns 201. An identical request returns the original record and 200. A different body returns 409. In the [lost ACK demo](../demo_recorded_output.txt), two requests produced one logical record. Deduplication depends on retaining the receiver’s database. LLM and tool calls can repeat.
 
+**Send boundary.** After local preparation the [publication step](../src/agentrt/agent.py) checks the active lease, token and deadline immediately before sending. Cancellation during preparation prevents that send. The check and the external request cannot share one SQLite transaction. If the receiver has already accepted the request, recovery relies on deduplication and withdrawal. The [before and after tests](../tests/test_defense_regressions.py) exercise both orders.
+
 **Compensation.** If the job terminates unsuccessfully after `publish` starts, the store adds a withdrawal request to the outbox. The relay waits for the job’s open attempts to close. The receiver remembers the withdrawn key even if DELETE arrives before POST. A late POST returns 410. Check the DLQ if withdrawal exhausts its budget. See [relay tests](../tests/test_relay.py).
 
 ## Defaults
@@ -158,6 +168,8 @@ A claim counts open `step_runs` across workers and by tenant, then selects the n
 | Main `drr_iso` | 6 / 3 | 150 / 100 | [exp_load.py](../experiments/exp_load.py) |
 | Demo FIFO and DRR | 2 / 1 | 6 / no separate quota | [FIFO](../configs/demo_fifo.json), [DRR](../configs/demo_overload.json) |
 | Demo `drr_iso` | 2 / 1 | 6 / 3 | [DRR with a quota](../configs/demo_overload_iso.json) |
+
+The [scheduler](../src/agentrt/scheduler.py) refreshes a persisted tenant weight from the active profile before granting future credit. The existing deficit remains. Deploy matching profiles to all workers sharing a database.
 
 FIFO and DRR use the same arrival traces and limits. In the main study, `drr_iso` changes two quotas at once. Slots can remain idle when a busy tenant hits its cap. Rejection occurs at admission. Expiry affects jobs already accepted. The results list successful jobs, rejections and expirations separately.
 

@@ -1,12 +1,27 @@
 # AgentRT · fixes and remaining limitations
 
-Items 1–9 cover the original revision requests. Items 10–16 group additional findings from the audit of [43fdfc0](https://github.com/dashalinear/agentrt-submission/commit/43fdfc0a67611ad653499a949ce4e925713354e1). The numbering reflects this review, as the original material did not supply a verbatim list of 16 findings.
+Items 1–9 cover the original revision requests. Items 10–16 group additional findings from the audit of `43fdfc0`. The numbering reflects this review, as the original material did not supply a verbatim list of 16 findings.
 
 ## Reading the evidence
 
 - `results/raw/` and `results/raw_linux/` hold earlier Windows and Linux measurements. Use them to check formulas and earlier conclusions. They predate the runtime changes.
-- `results/verified/` contains the simulator study on macOS, Python 3.12.16 and SQLite 3.55.0. Part 1 killed real processes. With `--publisher local`, the test receiver opened its own SQLite database inside the worker process. An exception after persistence simulated a lost ACK. Earlier HTTP experiments exercised a network 503 response.
+- `results/verified/` contains the primary simulator study published at `276114c` on macOS, Python 3.12.16 and SQLite 3.55.0. Part 1 killed real processes. With `--publisher local`, the test receiver opened its own SQLite database inside the worker process. An exception after persistence simulated a lost ACK. Earlier HTTP experiments exercised a network 503 response.
 - The [offline subset](results/verified/offline_tests.txt) passed 51 checks using the standard library. The local run excluded the full pytest suite. The historical pytest output and successful GitHub Actions run belong to another revision. Check the workflow for the new commit separately. The sections below identify tests that require additional dependencies.
+
+### Follow-up checks
+
+The 16 sections below cover the initial issues. This table records subsequent findings. The [results guide](results/README.md) distinguishes the original study from the later `results/postfix/` checks. A successful test of one interleaving does not cover every network failure.
+
+| Commit | Implementation and regression | Remaining boundary |
+|---|---|---|
+| `b0ce695` | [Evidence checker](experiments/ci_check.py) and [negative tests](tests/test_submission.py) reject altered event quantiles, the wrong population, a missing age column and a truncated series. | A complete file can still be interpreted incorrectly. |
+| `df8adc4` | [Publication](src/agentrt/agent.py) checks ownership and deadline after local preparation. [Tests](tests/test_defense_regressions.py) cancel before send, cancel after receiver commit, expire before send and exhaust a timed-out step. | Cancellation cannot undo an in-flight call. Compensation can require retries. |
+| `5e405d5`, `269a2c9` | [Decision](src/agentrt/agent.py) accepts one action label and includes the system message in token estimates. [Model client](src/agentrt/llm.py) distinguishes missing usage from zero. [Store](src/agentrt/store.py) records overruns and fails before applying the result. [Boundary tests](tests/test_defense_regressions.py) cover exact limits, overshoot and malformed replies. | An external provider may already have incurred costs. Missing usage is an estimate. |
+| `b45db3f` | [HTTP status](src/agentrt/api.py) reads one transaction snapshot. [DRR](src/agentrt/scheduler.py) refreshes weights for future credits. [Tests](tests/test_defense_regressions.py) interleave cancellation and change profiles on restart. | Reads can become stale after return. Workers must share settings. |
+| `50f170f`, `9de3ab3` | [Configuration](src/agentrt/config.py) validates limits before registration. [Worker](src/agentrt/worker.py) stops on a failed heartbeat task. [Tests](tests/test_defense_regressions.py) check validation and subsequent recovery. | Recovery may wait for lease expiry. Validation provides no authentication. |
+| `7a246e6` | [Real-model runner](experiments/real_llm_run.py) verifies the requested recovery cases. [Tests](tests/test_experiment_boundaries.py) omit a fault or a price. | Both explicit per-thousand-token rates are required for new cost estimates. Historical rates and provider bills remain unverified. |
+| `db28733` | [Report generator](experiments/make_report.py) derives E7 state counts and separates the arrival cohort from the expiry window. [Regression](tests/test_report_scope.py) checks both. | The original observations stay fixed. Actual outcomes vary on rerun. |
+| `ab3fd47`, `b57d05c`, `58556c3` | [Demo driver](demo/run.py) exposes the worker and tests late cancellation after three terminal outcomes. [Tests](tests/test_defense_demo.py), [fallback](demo_recorded_output.txt) and [pacing evidence](demo/rehearsal/README.md) document separate checks. | Automated Enter presses do not measure a human speaker. The earlier Windows run predates these checks. |
 
 ## 1. E5 cancellation window
 
@@ -76,7 +91,7 @@ Items 1–9 cover the original revision requests. Items 10–16 group additional
 
 **Change.** `Store.create_job` in `src/agentrt/store.py` reserves admission capacity for every nonterminal job, including `WAITING_EVENT`. Only open attempts occupy execution slots. `drr_iso` also enforces a tenant quota.
 
-**Evidence.** `tests/test_admission.py` covers return from approval and two processes sharing a worker label. In the earlier Windows study, standard DRR rejected 15 `light1` and 24 `light2` submissions. See `results/tables/windows/policies.csv`. Under the previous admission rule, one sample showed 146 queued and 6 running with a limit of 150. See [the archived sample](results/raw/loadappr_timeseries.csv#L1405).
+**Evidence.** `tests/test_admission.py` covers return from approval and two processes sharing a worker label. In the earlier Windows study, standard DRR rejected 15 `light1` and 24 `light2` submissions. See `results/tables/windows/policies.csv`. Under the previous admission rule, one sample showed 146 queued and 6 running with a limit of 150. See [the archived sample](results/raw/loadappr_timeseries.csv).
 
 **Limit.** Reserving capacity leaves less room for new arrivals. With a shared limit, DRR can still reject light tenants. Zero rejections in one study with quotas gives no general guarantee of admission.
 
@@ -94,7 +109,7 @@ Items 1–9 cover the original revision requests. Items 10–16 group additional
 
 **Evidence.** `tests/test_idempotency.py` adds `test_http_concurrent_create_cancel_and_approval_use_separate_connections`, which runs concurrent operations through FastAPI.
 
-**Limit.** The HTTP test requires FastAPI and httpx. The local Store checks exclude routing, the thread pool and network failures. [CI for `276114c`](results/ci-276114c/README.md) exercised the unchanged HTTP test. The additional tests require another run on the translated revision.
+**Limit.** The HTTP test requires FastAPI and httpx. The local Store checks exclude routing, the thread pool and network failures. [CI for `276114c`](results/ci-276114c/README.md) exercised the unchanged HTTP test. The changed runtime and additional tests require a new pinned run.
 
 ## 12. Prolonged outbox failure and the DLQ
 

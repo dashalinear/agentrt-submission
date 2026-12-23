@@ -55,7 +55,7 @@ The custom Python runtime makes each failure boundary directly observable. SQLit
 - The next step is in the same database transaction as its checkpoint. The runtime also writes any required outbox entry in the transaction. A relay sends it after commit. After 8 delivery attempts by default, a failed message goes to the DLQ. Inspect with `python -m agentrt.cli dlq --db results/work/manual/state.db`. Add `--retry MESSAGE_ID` after resolving the cause.
 - LLM and tool calls can repeat when their outcome is unknown. The [publisher](src/agentrt/publisher.py) deduplicates the same body under `<job_id>:publish` while its database is retained. The demo observes two requests and one logical publication after ACK loss. Compensation for a failed job that started publication may itself require retries.
 
-Additional limits include up to 3 extra document fetches, 1 draft revision and a budget of 20,000 tokens. Unknown remote outcomes limit cost accuracy.
+Additional limits include up to 3 extra document fetches, 1 draft revision and a budget of 20,000 tokens. The runtime accounts for an overrun and fails the job before the next checkpoint. A lost response can leave the actual provider charge unknown.
 
 ## Manual lifecycle
 
@@ -119,17 +119,27 @@ python -m experiments.part3_audit
 python -m experiments.make_report
 ```
 
-The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16 using `python scripts/test_offline.py`. [Windows data](results/raw), [Linux data](results/raw_linux) and [previous test output](results/pytest_output.txt) predate the fixes. Check the full pinned pytest suite, Bash demo, Windows PowerShell demo and one-seed load smoke against the relevant SHA in [Actions](https://github.com/dashalinear/agentrt-submission/actions).
+The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16 using `python scripts/test_offline.py`. [Windows data](results/raw), [Linux data](results/raw_linux) and [previous test output](results/pytest_output.txt) predate the fixes. Check the full pinned pytest suite, Bash demo, Windows PowerShell demo and one-seed load smoke against the relevant SHA in GitHub Actions.
 
 For an isolated Linux container run, use `bash scripts/run_linux.sh` or `.\scripts\run_linux.ps1`. In a Git checkout, `python scripts/make_submission.py` exports the committed HEAD to `submission.zip`. Uncommitted changes are excluded.
+
+### Evidence by revision
+
+The report and presentation use the primary simulator observations in [results/verified](results/verified), first published in `276114c`. The [results guide](results/README.md) keeps the later regression checks in `results/postfix/` separate. Repeat runs can establish that a job resumes and a publication stays unique even when the observed timings and race proportions change.
+
+See [runtime regressions](tests/test_defense_regressions.py) for the token budget, action parsing, status snapshots, changed DRR weights, heartbeat failure and cancellation before and after sending. The [demo tests](tests/test_defense_demo.py) also correlate worker identity and check late cancellation against the receiver. Run `python -m unittest discover -s tests -p "test_defense*.py" -v` for this subset.
 
 ## Real model evidence
 
 The [local qwen3.5:4b archive](results/real_llm/summary.json) records 9 model calls across three ordinary jobs, including three decisions to request approval. The separate [qwen3.8-27b archive](results/real_llm_server/summary.json) records 6 draft calls across three jobs. [Decision tests](tests/test_decide.py) exercise the tool branch. These samples do not establish its frequency.
 
+Fresh real-model runs require both `PRICE_PER_1K_PROMPT` and `PRICE_PER_1K_COMPLETION` for a monetary estimate. Missing rates leave cost unknown. Zero is an explicit rate. A provider can still charge for a lost response. The [experiment checks](tests/test_experiment_boundaries.py) require a complete recovery series and evidence that each requested fault occurred.
+
 To make a new potentially billable request, configure a private `.env` from [.env.example](.env.example) and run `python -m experiments.real_llm_run --jobs 1 --decide-mode llm --skip-recovery`. Keep credentials and private endpoints out of version control.
 
 ## Oral defence
+
+The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open the offline presentation file `AgentRT_Defense.html` in a browser after downloading the file. The interactive load charts are a separate analysis tool.
 
 [Slides](presentation.pptx) · [Slide PDF](presentation.pdf) · [Notes](speaker_notes.md) · [Evidence map](slide_source_map.md) · [Build guide](defence/README.md) · [A4 summary](one_page_cheatsheet.pdf) · [Six answers](docs/answers.md) · [Acceptance audit](ACCEPTANCE_AUDIT.md)
 

@@ -38,7 +38,7 @@ python -m pytest -v -p no:cacheprovider
 
 For a live presentation, run `bash demo.sh` or `.\demo.ps1` and press Enter between stages. The [demo guide](demo_script.md) lists individual commands, expected results and backup screenshots. The [driver](demo/run.py) starts CLI processes, kills its own worker, checks which steps survived and tests duplicate events, late events, a lost acknowledgement (ACK) and overload. It uses dedicated [demo configurations](configs) and working directories under `results/work`.
 
-Run `python scripts/test_offline.py` without third-party packages. The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16. The pinned Linux pytest step and Windows demo passed in [CI for `276114c`](results/ci-276114c/README.md). Check the updated test suite separately after publication. The [workflow](.github/workflows/ci.yml) defines Linux checks for pytest, HTTP recovery, E1–E7, a seed 11 load smoke test, Bash and the report build. A separate Windows job runs PowerShell. Check the commit SHA in [Actions](https://github.com/dashalinear/agentrt-submission/actions) and look for the Linux artifact `ci-results`.
+Run `python scripts/test_offline.py` without third-party packages. The [offline subset](results/verified/offline_tests.txt) passed 51 checks on Python 3.12.16. The earlier Linux pytest step and Windows demo passed in [CI for `276114c`](results/ci-276114c/README.md). Check the updated test suite separately after publication. The [workflow](.github/workflows/ci.yml) defines Linux checks for pytest, HTTP recovery, E1–E7, a seed 11 load smoke test, Bash and the report build. A separate Windows job runs PowerShell. Check the commit SHA in GitHub Actions and look for the Linux artifact `ci-results`.
 
 Five additional [regressions](tests/test_submission.py) exercise admission with a single reservation, eight concurrent connections, the Makefile exit status and negative checks on the metric tables. Run `python -m unittest discover -s tests -p test_submission.py -v`. The [separate log](results/verified/submission_checks.txt) records these checks. The parallel connection test exercises SQLite directly. The concurrent HTTP test in [test_idempotency.py](tests/test_idempotency.py) runs under pytest.
 
@@ -65,6 +65,8 @@ The [API](src/agentrt/api.py) and [CLI](src/agentrt/cli.py) share a [Store](src/
 
 A new job defaults to priority 0 and a 600 s deadline. Its budgets allow 30 steps, 20,000 tokens, 3 additional tool calls and 1 revision after rejection. Use `limits` in the `POST /jobs` body to override budgets. A lost model response can leave the actual token charge unknown.
 
+The runtime checks system and user text plus the requested output before a decision call. If the returned usage pushes the job over budget, it records the overrun and fails the job before the next checkpoint. An ambiguous model reply falls back to the rule policy. See [decision logic](src/agentrt/agent.py) and [step completion](src/agentrt/store.py).
+
 ## Test the CLI and HTTP API manually
 
 Start the worker in one terminal. Activate the same environment and set `PYTHONPATH` in each terminal.
@@ -90,7 +92,7 @@ Start the API with `python -m agentrt.cli serve --db results/work/manual/state.d
 | Method and path | Request and response |
 |---|---|
 | `POST /jobs` | Send `{"tenant_id":"student","job_class":"short","priority":0,"params":{"require_approval":true}}` with `Idempotency-Key: exam-01`. A new job returns 201, an existing key returns 200 without comparing bodies, and an admission refusal returns 429. |
-| `GET /jobs/{job_id}` | Get the current status, completed step keys in `steps_done` and transition history. |
+| `GET /jobs/{job_id}` | Get status, completed keys in `steps_done` and transition history in one read snapshot. |
 | `POST /jobs/{job_id}/events` | Deliver an event and check `outcome` in the 202 response. |
 | `POST /jobs/{job_id}/cancel` | Request cancellation. |
 | `GET /health`, `GET /metrics` | Check database availability through the API and read current counters. |
@@ -148,6 +150,8 @@ The [scheduler](src/agentrt/scheduler.py) implements first-in, first-out (FIFO) 
 - [Per-seed results](results/tables/current/by_seed.csv), [empirical distributions](results/tables/current/ecdf.csv), [matched successes](results/tables/current/matched.csv) and [time series](results/tables/current/timeseries.csv) help assess selection effects. Small groups have unstable tails. Bootstrap intervals over five seeds are exploratory.
 - The [policy totals](results/tables/current/policies.csv) show that DRR completed 2135 jobs compared with 2108 under FIFO. Of the admitted jobs, 631 expired under DRR and 532 under FIFO. Neither light tenant saw a rejection under `drr_iso`. Throughput fell to 0.785 jobs per virtual second under ISO from 0.882 under DRR. Burst work shares measure time spent on successful steps. A job that later expires can still contribute.
 
+A job can arrive during the burst and expire later. Among DRR heavy short jobs admitted from burst arrivals, 580 eventually expired. Only 154 expired during the burst. The other 426 expired later. The [report](REPORT.md) and [regression test](tests/test_report_scope.py) distinguish the two clocks.
+
 **Rebuild the repository tables.** These commands use the saved measurements. Scratch runs in `results/work` leave the inputs unchanged.
 
 ```text
@@ -160,13 +164,23 @@ The [Windows data](results/raw), [Linux data](results/raw_linux), [historical fi
 
 For an isolated Linux container run, use `bash scripts/run_linux.sh` or `.\scripts\run_linux.ps1`. In a Git checkout, `python scripts/make_submission.py` exports the committed HEAD to `submission.zip`. Uncommitted changes are excluded.
 
+### Evidence by revision
+
+The report and presentation use the primary simulator observations in [results/verified](results/verified), first published in `276114c`. The [results guide](results/README.md) keeps the later regression checks in `results/postfix/` separate. Repeat runs can establish that a job resumes and a publication stays unique even when the observed timings and race proportions change.
+
+See [runtime regressions](tests/test_defense_regressions.py) for the token budget, action parsing, status snapshots, changed DRR weights, heartbeat failure and cancellation before and after sending. The [demo tests](tests/test_defense_demo.py) also correlate worker identity and check late cancellation against the receiver. Run `python -m unittest discover -s tests -p "test_defense*.py" -v` for this subset.
+
 ## Real model runs
 
 The [local qwen3.5:4b archive](results/real_llm/summary.json) records 9 model calls across three ordinary jobs, including 3 `request_approval` decisions. The separate [qwen3.8-27b server archive](results/real_llm_server/summary.json) records 6 draft calls across three jobs. [Decision tests](tests/test_decide.py) exercise `call_tool`. Three observed decisions cannot establish how often a model chooses that branch.
 
+Fresh real-model runs require both `PRICE_PER_1K_PROMPT` and `PRICE_PER_1K_COMPLETION` for a monetary estimate. Missing rates leave cost unknown. Zero is an explicit rate. A provider can still charge for a lost response. The [experiment checks](tests/test_experiment_boundaries.py) require a complete recovery series and evidence that each requested fault occurred.
+
 To make a new potentially billable request, configure a private `.env` using [.env.example](.env.example). Keep the file, server address and credentials private. Run `python -m experiments.real_llm_run --jobs 1 --decide-mode llm --skip-recovery` for a trial without forced crashes. See the [real-model experiment](experiments/real_llm_run.py) for recovery scenarios.
 
 ## Oral defence
+
+The two presentations follow the same 12 main slides and 13 reserve slides. Use the main slides for 10 minutes, run the [four-minute demo](demo_script.md) and leave one minute for transitions. The repository editions use English slides and speaker notes. Open the offline presentation file `AgentRT_Defense.html` in a browser after downloading the file. The interactive load charts are a separate analysis tool.
 
 [Slides](presentation.pptx) · [Slide PDF](presentation.pdf) · [Speaker notes](speaker_notes.md) · [Evidence map](slide_source_map.md) · [Build guide](defence/README.md)
 
