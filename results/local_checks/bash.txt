@@ -1,0 +1,46 @@
+AgentRT | CLI + worker processes | simulated LLM | local test publisher
+Darwin | Python 3.12.16 | SQLite 3.55.0
+Evidence: results/work/demo-xj2q18om
+
+[1/8] CREATE | One tenant, one key
+  create #1 job-27642e8017284f3e created=true
+  create #2 job-27642e8017284f3e created=false  jobs=1
+
+[2/8] RESTART | Stop after extract COMMIT, start a different worker
+  killed pid=25255  QUEUED  checkpoints=extract#0,fetch_documents#0
+  new pid=25257  WAITING_EVENT  approval_id=apr-eb53dd4be19d
+  fetch starts=1  extract starts=1  open runs=0
+
+[3/8] APPROVAL | Same event_id, same approval_id
+  approval-1: applied -> duplicate  transitions=1
+  SUCCEEDED  publish requests=1  logical=1
+  SUCCEEDED -> approval=ignored_terminal cancel=already_terminal
+  SUCCEEDED  version=14->14  active publications=1
+
+[4/8] LOGS | Correlate actual JSON records by job_id
+  step start: job_id=job-27642e8017284f3e step=draft#0.0 attempt=1
+              worker=after:6039f168a18a497da56377357579ad68
+  event applied: job_id=job-27642e8017284f3e event_id=approval-1
+  event duplicate: job_id=job-27642e8017284f3e event_id=approval-1
+
+[5/8] LATE | Late approvals and cancellations after cancel and timeout
+  CANCELLED -> approval=ignored_terminal cancel=already_terminal
+  CANCELLED  version=10->10  active publications=0
+  TIMED_OUT -> approval=ignored_terminal cancel=already_terminal
+  TIMED_OUT  version=10->10  active publications=0
+
+[6/8] ACK | Lose one reply after committing a publication
+  job-7ea3a042a7664ef3:publish  created+ack_lost -> replay
+  SUCCEEDED  publish requests=2  logical=1
+
+[7/8] FAIRNESS | Identical backlog: heavy x3 long, then light1 and light2 short
+  fifo first two claims=heavy,light1  peak global=2 tenant=1  SUCCEEDED=5
+  drr  first two claims=light1,light2  peak global=2 tenant=1  SUCCEEDED=5
+
+[8/8] ADMISSION | Eight creates without draining: heavy x6, light1, light2
+  drr     heavy=6/6  light1=queue_full  light2=queue_full
+          REJECTED=2  reason=queue_full  CLI exit=2
+  drr_iso heavy=3/6  light1=accepted  light2=accepted
+          REJECTED=3  reason=tenant_queue_full  CLI exit=2
+
+PASS | stage=all | elapsed=14.95 s including pauses

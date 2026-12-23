@@ -1,0 +1,98 @@
+Offline subset / stdlib unittest / Darwin 3.12.16
+unittest.case.FunctionTestCase (call_test)
+test_admission.test_approval_keeps_both_admission_reservations_without_a_slot ... ok
+unittest.case.FunctionTestCase (call_test)
+test_admission.test_limits_with_two_processes_same_worker_label ... ok
+unittest.case.FunctionTestCase (call_test)
+test_cancel.test_cancel_queued ... ok
+unittest.case.FunctionTestCase (call_test)
+test_cancel.test_cancel_running_stops_step_and_no_new_steps ... ok
+unittest.case.FunctionTestCase (call_test)
+test_cancel.test_cancel_waiting ... ok
+unittest.case.FunctionTestCase (call_test)
+test_cancel.test_late_step_result_after_cancel_is_discarded ... ok
+test_empty_input_is_failure (test_ci_evidence.TestEvidence.test_empty_input_is_failure) ... ok
+test_historical_both_platforms_all_seeds (test_ci_evidence.TestEvidence.test_historical_both_platforms_all_seeds) ... ok
+test_legacy_schema_cannot_pass_as_current (test_ci_evidence.TestEvidence.test_legacy_schema_cannot_pass_as_current) ... ok
+test_missing_recovery_case (test_ci_evidence.TestEvidence.test_missing_recovery_case) ... ok
+test_missing_transition_log_is_invalid (test_ci_evidence.TestEvidence.test_missing_transition_log_is_invalid) ... ok
+test_real_model_export_does_not_expose_endpoint (test_ci_evidence.TestEvidence.test_real_model_export_does_not_expose_endpoint) ... ok
+test_wrong_approval_count_or_restart_outcome (test_ci_evidence.TestEvidence.test_wrong_approval_count_or_restart_outcome) ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_approval_after_cancel_or_timeout_does_not_change_state ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_duplicate_event_applied_once ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_event_in_wrong_state_is_ignored_and_logged ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_outbox_notifies_approval_request_and_terminal_state ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_rejection_revises_then_fails ... ok
+unittest.case.FunctionTestCase (call_test)
+test_events.test_stale_approval_id_is_ignored ... ok
+unittest.case.FunctionTestCase (call_test)
+test_ownership.test_deadline_precedes_late_failure_and_recovery_exhaustion ... ok
+unittest.case.FunctionTestCase (call_test)
+test_ownership.test_expired_lease_cannot_be_extended_or_commit_even_before_reaper ... ok
+unittest.case.FunctionTestCase (call_test)
+test_ownership.test_mixed_attempt_identity_cannot_write_or_close_someone_elses_run ... ok
+unittest.case.FunctionTestCase (call_test)
+test_ownership.test_owner_changes_between_claim_commit_and_caller_resuming ... ok
+unittest.case.FunctionTestCase (call_test)
+test_ownership.test_reused_or_wildcard_worker_name_does_not_invalidate_live_attempt ... ok
+unittest.case.FunctionTestCase (call_test)
+test_races.test_cancel_beats_deadline_when_timer_not_yet_fired ... ok
+unittest.case.FunctionTestCase (call_test)
+test_races.test_deadline_beats_approval_when_timer_not_yet_fired ... ok
+unittest.case.FunctionTestCase (call_test)
+test_races.test_deadline_beats_step_completion ... ok
+unittest.case.FunctionTestCase (call_test)
+test_races.test_randomized_races_preserve_invariants ... ok
+unittest.case.FunctionTestCase (call_test)
+test_recovery.test_kill_between_steps_does_not_repeat_checkpointed_steps ... ok
+unittest.case.FunctionTestCase (call_test)
+test_recovery.test_kill_during_llm_call_is_retried_after_lease_expiry ... ok
+unittest.case.FunctionTestCase (call_test)
+test_recovery.test_publication_retracted_durably_when_job_cancelled_after_worker_crash ... ok
+unittest.case.FunctionTestCase (call_test)
+test_recovery.test_side_effect_without_ack_is_not_duplicated ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_delete_and_post_in_both_orders_survive_restart ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_dlq_cli_retries_exactly_one_dead_message ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_failed_message_goes_to_dlq_without_blocking_healthy_messages ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_outbox_crashed_send_is_counted_and_stale_ack_ignored ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_outbox_migration_preserves_pending_and_acked_rows ... ok
+unittest.case.FunctionTestCase (call_test)
+test_relay.test_relay_crash_after_delivery_reuses_message_id ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_backoff_equal_jitter_bounds ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_lease_loss_counts_as_attempt_poison_pill ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_permanent_error_fails_immediately ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_repeated_transient_error_bounded_then_failed ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_token_budget_and_max_steps ... ok
+unittest.case.FunctionTestCase (call_test)
+test_retry.test_transient_then_success ... ok
+unittest.case.FunctionTestCase (call_test)
+test_smoke.test_happy_path_with_approval ... ok
+unittest.case.FunctionTestCase (call_test)
+test_timers_and_slots.test_deadline_in_queue_fires_after_restart ... ok
+unittest.case.FunctionTestCase (call_test)
+test_timers_and_slots.test_deadline_while_waiting_survives_worker_restart ... ok
+unittest.case.FunctionTestCase (call_test)
+test_timers_and_slots.test_waiting_job_does_not_occupy_execution_slot ... ok
+test_cluster_resampling_keeps_seeds_paired (test_analysis.TestAnalysis.test_cluster_resampling_keeps_seeds_paired) ... ok
+test_queued_expiry_uses_actual_exit (test_analysis.TestAnalysis.test_queued_expiry_uses_actual_exit) ... ok
+test_wait_sample_is_exactly_one_per_successful_job (test_analysis.TestAnalysis.test_wait_sample_is_exactly_one_per_successful_job) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 23.875s
+
+OK
