@@ -131,12 +131,12 @@ add('Stricter isolation costs throughput',
     pol+['results/tables/{windows,linux,current}/groups.csv, minimum N_wait over tenant and class, each policy separately. src/agentrt/scheduler.py.'],
     'throughput',values=[round(r['jobs_per_v_s'],3) for r in p])
 add('Which results can we reproduce?',
-    'The open PR and the default branch have different code. These checks belong to commit 276114c',
+    'The open PR and the default branch have different code. These checks belong to commit 57499ee',
     [['Recovery checks','Tests cover stale worker writes, duplicate publication and admission during approval. The PR remains open.'],
      ['Pinned CI',f'Python 3.13.7 ran {prior_ci()} tests on Linux. Windows ran the PowerShell demo. The main simulator study used Python 3.12.16 on macOS.'],
      ['Reproduce','python -m pytest -q\npython -m experiments.make_report\nbash demo.sh --auto']],
     'Simulator recovery, N=70 jobs. Real models, 3 jobs each, with 9 local calls and 6 server calls.',
-    ['results/ci-276114c/linux-checks.txt and windows-demo.txt. .github/workflows/ci.yml, .python-version. tests/test_ownership.py, test_admission.py.','results/verified/recovery_meta.json and recovery_runs.csv. README.md, setup.']+llm,'rows')
+    ['results/ci-57499ee/linux-checks.txt and windows-demo.txt. .github/workflows/ci.yml, .python-version. tests/test_ownership.py, test_admission.py.','results/verified/recovery_meta.json and recovery_runs.csv. README.md, setup.']+llm,'rows')
 add('What the evidence supports',
     'One SQLite host, simulated load and two small model samples limit what these results can establish',
     [['Assessment area','Points','Evidence'],
@@ -245,9 +245,9 @@ add('Which changes have regression tests?',
      ['df8adc4','The worker rechecks ownership before sending.','test_defense_regressions.py'],
      ['5e405d5','An over-budget reply stops further work.','test_defense_regressions.py'],
      ['b45db3f','Status reads share a snapshot.','test_defense_regressions.py']],
-    'The 90-test GitHub run covers 276114c. Later local commits require their own CI result.',
+    'The 95-test GitHub run covers 57499ee. Later local commits require their own CI result.',
     ['Git history, feature/agentrt-exam-ready. tests/test_ownership.py, test_admission.py, test_relay.py, test_submission.py and test_defense_regressions.py.',
-     'results/ci-276114c/linux-checks.txt. FIXES_AND_LIMITATIONS.md.'],widths=[184,762,462])
+     'results/ci-57499ee/linux-checks.txt. FIXES_AND_LIMITATIONS.md.'],widths=[184,762,462])
 add('Six questions about the design',
     'The transaction boundary determines which guarantees the harness can offer',
     [['Question','Answer'],

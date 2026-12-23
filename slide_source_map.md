@@ -2,7 +2,7 @@
 
 The order covers 12 main slides and 13 backups. Compare the slide text, table cells and chart observations below against the listed source fields. Slide numbers and axis ticks are navigation and scale marks. The implementation and units are in `defence/slides.py` and `defence/build.mjs`. The English script is in `defence/notes.json`.
 
-The simulator study uses `results/verified/` on macOS, with separate historical Windows and Linux minimum sample counts on slide 10. The real-model archives and CI runs are independent. The PR evidence covers `276114c`. Later local changes are identified on slide 24. All paths start at the repository root. Slide 12 uses the course rubric supplied by the instructor.
+The simulator study uses `results/verified/` on macOS, with separate historical Windows and Linux minimum sample counts on slide 10. The real-model archives and CI runs are independent. The PR evidence covers `57499ee`. Later local changes are identified on slide 24. All paths start at the repository root. Slide 12 uses the course rubric supplied by the instructor.
 
 ## 01 · AgentRT
 
@@ -227,23 +227,23 @@ Five runs per policy. ISO admitted every light arrival. A running step keeps its
 
 ## 11 · Which results can we reproduce?
 
-The open PR and the default branch have different code. These checks belong to commit 276114c
+The open PR and the default branch have different code. These checks belong to commit 57499ee
 
-The test count and Python patch version come from the Linux job summary for 276114c. Windows supplied demo evidence only. Simulator details come from `env` and the recovery row count. The two real-model samples count ordinary jobs and call records only. Reproduction commands assume the environment in the README.
+The test count and Python patch version come from the Linux job summary for 57499ee. Windows supplied demo evidence only. Simulator details come from `env` and the recovery row count. The two real-model samples count ordinary jobs and call records only. Reproduction commands assume the environment in the README.
 
 - **Recovery checks**  Tests cover stale worker writes, duplicate publication and admission during approval. The PR remains open.
-- **Pinned CI**  Python 3.13.7 ran 90 tests on Linux. Windows ran the PowerShell demo. The main simulator study used Python 3.12.16 on macOS.
+- **Pinned CI**  Python 3.13.7 ran 95 tests on Linux. Windows ran the PowerShell demo. The main simulator study used Python 3.12.16 on macOS.
 - **Reproduce**  python -m pytest -q · python -m experiments.make_report · bash demo.sh --auto
 
 Simulator recovery, N=70 jobs. Real models, 3 jobs each, with 9 local calls and 6 server calls.
 
 **Evidence**
 
-- results/ci-276114c/linux-checks.txt and windows-demo.txt. .github/workflows/ci.yml, .python-version. tests/test_ownership.py, test_admission.py.
+- results/ci-57499ee/linux-checks.txt and windows-demo.txt. .github/workflows/ci.yml, .python-version. tests/test_ownership.py, test_admission.py.
 - results/verified/recovery_meta.json and recovery_runs.csv. README.md, setup.
 - results/real_llm/summary.json and calls.jsonl, results/real_llm_server/summary.json and calls.jsonl. Count ordinary draft and decide calls only. REPORT.md, section 4.
 
-[results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
+[results/ci-57499ee/linux-checks.txt](results/ci-57499ee/linux-checks.txt) · [results/ci-57499ee/windows-demo.txt](results/ci-57499ee/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
 
 ## 12 · What the evidence supports
 
@@ -639,7 +639,7 @@ For the same 585 heavy short successes, p95 rose from 29.35 s (N=585) under FIFO
 
 Implementation history on the feature branch. These commits have not merged into main
 
-Compare each short commit ID with its test via `git show <sha> -- tests`. Later local changes require their own verification. The archived CI evidence covers 276114c only.
+Compare each short commit ID with its test via `git show <sha> -- tests`. Later local changes require their own verification. The archived CI evidence covers 57499ee only.
 
 | Commit | Behavior under test | Test file |
 | --- | --- | --- |
@@ -651,14 +651,14 @@ Compare each short commit ID with its test via `git show <sha> -- tests`. Later 
 | 5e405d5 | An over-budget reply stops further work. | test_defense_regressions.py |
 | b45db3f | Status reads share a snapshot. | test_defense_regressions.py |
 
-The 90-test GitHub run covers 276114c. Later local commits require their own CI result.
+The 95-test GitHub run covers 57499ee. Later local commits require their own CI result.
 
 **Evidence**
 
 - Git history, feature/agentrt-exam-ready. tests/test_ownership.py, test_admission.py, test_relay.py, test_submission.py and test_defense_regressions.py.
-- results/ci-276114c/linux-checks.txt. FIXES_AND_LIMITATIONS.md.
+- results/ci-57499ee/linux-checks.txt. FIXES_AND_LIMITATIONS.md.
 
-[tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt)
+[tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-57499ee/linux-checks.txt](results/ci-57499ee/linux-checks.txt) · [results/ci-57499ee/windows-demo.txt](results/ci-57499ee/windows-demo.txt)
 
 ## 25 · Six questions about the design
 

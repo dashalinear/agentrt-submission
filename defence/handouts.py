@@ -16,7 +16,7 @@ GROUPS = TABLES + 'groups.csv'
 POLICIES = TABLES + 'policies.csv'
 RECOVERY = STUDY + 'recovery_runs.csv'
 MODELS = [f'results/{d}/{f}' for d in ('real_llm', 'real_llm_server') for f in ('summary.json', 'calls.jsonl')]
-CI = ['results/ci-276114c/linux-checks.txt', 'results/ci-276114c/windows-demo.txt']
+CI = ['results/ci-57499ee/linux-checks.txt', 'results/ci-57499ee/windows-demo.txt']
 WAIT = ('Each job contributes one `wait_total_v` across its ready intervals. '
         'Use `policy`, `tenant` and `job_class` to locate the row. '
         'Successful jobs use `p50_v`, `p95_v`, `N_wait` and `max_v`. '
@@ -37,7 +37,7 @@ DETAILS = {
     8: ('`PHASES` defines steady load 0–150 s, burst 150–240 s and recovery 240–480 s. `GLOBAL_CONC`, `MAX_QUEUE` and `POLICIES` set the limits. Compare `offered` with the sum of the five arrival traces. `load_meta.json` supplies `seeds` and `time_scale`. The HTTP response is in the create route.', ['experiments/exp_load.py',STUDY+'load_meta.json',POLICIES,SRC+'scheduler.py',SRC+'api.py']),
     9: (WAIT + ' Each displayed pair is p95 (N). Read FIFO, DRR and ISO success and admitted columns independently.', GROUP_PATHS),
     10: ('Take the minimum `N_wait` over six tenant/class pairs within each policy and each operating system. The bar heights are `jobs_per_v_s` from the current macOS series. Check `succeeded`, `expired`, `rejected_light1` and `rejected_light2` before comparing rates.', ['results/tables/'+k+'/groups.csv' for k in ('windows','linux','current')]+[POLICIES,TABLES+'runs.csv','experiments/part3_audit.py']),
-    11: ('The test count and Python patch version come from the Linux job summary for 276114c. Windows supplied demo evidence only. Simulator details come from `env` and the recovery row count. The two real-model samples count ordinary jobs and call records only. Reproduction commands assume the environment in the README.', [*CI,'.github/workflows/ci.yml','.python-version','Dockerfile',STUDY+'recovery_meta.json',RECOVERY,*MODELS,'README.md']),
+    11: ('The test count and Python patch version come from the Linux job summary for 57499ee. Windows supplied demo evidence only. Simulator details come from `env` and the recovery row count. The two real-model samples count ordinary jobs and call records only. Reproduction commands assume the environment in the README.', [*CI,'.github/workflows/ci.yml','.python-version','Dockerfile',STUDY+'recovery_meta.json',RECOVERY,*MODELS,'README.md']),
     12: ('The four point weights come from the supplied course assignment, Acceptance and Grading Criteria. They are rubric weights. The evidence corresponds to the listed experiments and the live demo driver.', ['REPORT.md','ACCEPTANCE_AUDIT.md','demo/run.py','demo_script.md']),
     13: ('Runtime schema, transactions and receiver tables are in the source files below. The receiver has its own database.', [SRC+'db.py',SRC+'store.py',SRC+'publisher.py']),
     14: ('Read `JobLimits` and `Config` for default step, job, lease, retry and capacity limits. `claim_outbox` reserves a delivery attempt before I/O. `retry_dead_letter` preserves its message ID.', [SRC+'config.py',SRC+'store.py','tests/test_relay.py']),
@@ -50,7 +50,7 @@ DETAILS = {
     21: ('`share_heavy_pct`, `share_light1_pct` and `share_light2_pct` use successful step time clipped to the burst. `rejected`, `expired`, `succeeded` and `max_wait_success_v` cover full runs. Subtract FIFO from DRR for the two footer differences.', [POLICIES,STUDY+'load_step_runs.csv','experiments/part3_audit.py']),
     22: ('The model name and ordinary `jobs[].e2e_s` give sample size, median and range. Count `draft` and `decide` in each ordinary call ledger. Exclude all separate recovery trials.', [*MODELS, 'tests/test_decide.py']),
     23: ('`percentile` interpolates at (N−1)q. `boot` enumerates 5⁵ whole-seed resamples with replacement. Read `matched_fifo_p95_v`, `matched_other_p95_v` and both matched Ns in the DRR versus FIFO heavy/short row. Divide total successes by summed run durations including drain.', ['experiments/part3_audit.py',TABLES+'matched.csv',TABLES+'runs.csv','tests/test_analysis.py']),
-    24: ('Compare each short commit ID with its test via `git show <sha> -- tests`. Later local changes require their own verification. The archived CI evidence covers 276114c only.', ['tests/'+p+'.py' for p in ('test_ownership','test_admission','test_relay','test_submission','test_defense_regressions')]+CI),
+    24: ('Compare each short commit ID with its test via `git show <sha> -- tests`. Later local changes require their own verification. The archived CI evidence covers 57499ee only.', ['tests/'+p+'.py' for p in ('test_ownership','test_admission','test_relay','test_submission','test_defense_regressions')]+CI),
     25: ('Question numbers follow the instructor’s six prompts in order. Match Q1 through Q6 to the report headings and the separate answers.', ['REPORT.md','docs/answers.md','tests/test_recovery.py','tests/test_events.py','tests/test_scheduling.py','tests/test_relay.py']),
 }
 
@@ -156,7 +156,7 @@ def source_map(data, private=False):
              '`defence/build.mjs`. The English script is in `defence/notes.json`.', '',
              'The simulator study uses `results/verified/` on macOS, with separate historical Windows and Linux '
              'minimum sample counts on slide 10. The real-model archives and CI runs are independent. '
-             'The PR evidence covers `276114c`. Later local changes are identified on slide 24. '
+             'The PR evidence covers `57499ee`. Later local changes are identified on slide 24. '
              'All paths start at the repository root. Slide 12 uses the course rubric supplied by the instructor.']
     for d in data:
         n = d['n']

@@ -86,11 +86,11 @@ Evidence · [results/tables/windows/groups.csv](results/tables/windows/groups.cs
 
 ## 11 · Which results can we reproduce?
 
-I pinned the Python patch version for the workflow and container. The Linux job at the revision shown here passed ninety tests, including concurrent HTTP requests. Windows ran the PowerShell demo. Later branch changes need their own checks. The report generator rebuilds the tables from saved observations, while a fresh experiment can produce different race proportions. For failure and load tests I used a simulator. Separately, each real model archive contains three ordinary jobs. The local model made nine calls, including three decisions. The server archive records six draft calls. Neither sample establishes performance under production load.
+I pinned the Python patch version for the workflow and container. The Linux job at the revision shown here passed ninety-five tests, including concurrent HTTP requests. Windows ran the PowerShell demo. Later branch changes need their own checks. The report generator rebuilds the tables from saved observations, while a fresh experiment can produce different race proportions. For failure and load tests I used a simulator. Separately, each real model archive contains three ordinary jobs. The local model made nine calls, including three decisions. The server archive records six draft calls. Neither sample establishes performance under production load.
 
 **08:20–09:10** · 97 words · 44.8 s at 130 wpm
 
-Evidence · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
+Evidence · [results/ci-57499ee/linux-checks.txt](results/ci-57499ee/linux-checks.txt) · [results/ci-57499ee/windows-demo.txt](results/ci-57499ee/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
 
 ## 12 · What the evidence supports
 
@@ -215,7 +215,7 @@ Read the test together with the corresponding commit. The first group was presen
 
 **Backup** · 33 words · 15.2 s at 130 wpm
 
-Evidence · [tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt)
+Evidence · [tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-57499ee/linux-checks.txt](results/ci-57499ee/linux-checks.txt) · [results/ci-57499ee/windows-demo.txt](results/ci-57499ee/windows-demo.txt)
 
 ## 25 · Six questions about the design
 
