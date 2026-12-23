@@ -1,0 +1,5 @@
+25 slides with notes, 14 native tables, 3 charts, 583 chart values and all slide texts verified.
+Minimum explicit slide text size in points 18.0
+REPORT 13 A4 pages
+one_page_cheatsheet 1 A4 pages
+30 questions and six distinct report answers verified.

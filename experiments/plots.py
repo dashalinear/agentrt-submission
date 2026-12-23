@@ -1,4 +1,4 @@
-"""Figures for REPORT.md (matplotlib, Agg). Every figure is drawn from results/raw only."""
+"""Historical Matplotlib figures. Use charts/build.py for the versioned report."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch  # noqa: E402
 
-from experiments.common import FIG  # noqa: E402
+from experiments.common import WORK, RUN_ID  # noqa: E402
+
+FIG = os.path.join(WORK, RUN_ID, "historical_plots")
 
 # validated categorical palette (fixed order) + neutral chart chrome
 S1, S2, S3, S4 = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
