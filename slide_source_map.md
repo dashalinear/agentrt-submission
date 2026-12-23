@@ -236,17 +236,17 @@ Evidence · [src/agentrt/worker.py:90-100](src/agentrt/worker.py#L90-L100) · [s
 
 Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/db.py:244-255](src/agentrt/db.py#L244-L255) · [src/agentrt/store.py:70-109](src/agentrt/store.py#L70-L109) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/worker.py:113-137](src/agentrt/worker.py#L113-L137) · [src/agentrt/scheduler.py:37-97](src/agentrt/scheduler.py#L37-L97) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [docs/answers.md](docs/answers.md) · [REPORT.md](REPORT.md).
 
-## 20 · What I verified locally
+## 20 · What the test runs establish
 
-macOS, Python 3.12.16. The offline subset passed 51 checks. The target is Python 3.13.7
+The local subset passed 51 checks. Linux CI passed 90 tests on commit 276114c
 
-- Automated tests · python -m pytest -q The complete dependency set still needs a run on the pinned version.
+- Automated tests · python -m pytest -q CI used Python 3.13.7. Verify each new commit separately.
 - Experiments · python -m experiments.exp_load The 15 main runs took 727.66 wall-clock seconds in total.
 - Rebuild · python -m experiments.make_report The report reads the versioned measurements and checks each cohort.
 
 From the repo root, set PYTHONPATH to src. Start the demo with bash demo.sh.
 
-Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
+Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/submission_checks.txt](results/verified/submission_checks.txt) · [tests/test_submission.py](tests/test_submission.py) · [results/ci-276114c/actions.json:1-12](results/ci-276114c/actions.json#L1-L12) · [results/ci-276114c/linux-checks.txt:1-99](results/ci-276114c/linux-checks.txt#L1-L99) · [results/ci-276114c/windows-demo.txt:1-41](results/ci-276114c/windows-demo.txt#L1-L41) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
 
 ## 21 · Two archived runs used real language models
 

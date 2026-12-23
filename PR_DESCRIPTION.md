@@ -26,7 +26,7 @@ The simulator experiments used macOS, Python 3.12.16 and SQLite 3.55.0. The fail
 
 ## Limitations and review
 
-The complete pytest suite, HTTP path, Windows PowerShell, Docker and the pinned interpreter require checks outside the local environment. The local environment could not resolve the package index. The presentation was rendered in LibreOffice. The new GitHub workflow must be checked on the branch SHA. Past runs on main apply to the previous code only.
+The pinned Linux pytest step and Windows PowerShell demo passed in [CI for `276114c`](results/ci-276114c/README.md). Linux pytest reported 90 passed, two subtests passed and one Starlette test client deprecation warning. The Bash and Windows PowerShell demos took 32.19 s and 22.36 s respectively. Docker and the expanded suite still need verification on the final revision. The local environment could not resolve the package index. The presentation was rendered in LibreOffice. The new GitHub workflow must be checked on the branch SHA. Past runs on main apply to the previous code only.
 
 External calls can repeat. The receiver's key contract is necessary for publication deduplication. The simulator uses accelerated virtual time for load. Five seeds cannot establish a starvation bound. See `ACCEPTANCE_AUDIT.md` and `FIXES_AND_LIMITATIONS.md` for the test matrix, evidence and residual limitations.
 
@@ -36,7 +36,7 @@ The numbers match the approved remediation list. Each row points to an implement
 
 | # | Change | Evidence or open check |
 |---|---|---|
-| 1 | Isolate SQLite writes by HTTP request and close each file connection. | `src/agentrt/api.py` and `tests/test_idempotency.py`. Eight parallel database connections passed locally. The HTTP client test awaits dependencies. |
+| 1 | Isolate SQLite writes by HTTP request and close each file connection. | `src/agentrt/api.py` and `tests/test_idempotency.py`. Eight parallel database connections passed locally. The concurrent HTTP client test ran on Linux at `276114c`. |
 | 2 | Reserve admission throughout approval, independently of open step slots. | `tests/test_admission.py` and the single-reservation case in `tests/test_submission.py`. The sample peak with approvals was 150. |
 | 3 | Fail on absent data, corrupt summaries and incomplete load phases. | `experiments/ci_check.py`, `tests/test_ci_evidence.py` and `tests/test_submission.py`. |
 | 4 | Propagate the pytest exit status through make. | `Makefile` and the positive and failing stub in `tests/test_submission.py`. |
@@ -55,9 +55,9 @@ The numbers match the approved remediation list. Each row points to an implement
 | 17 | Align the guides, report and PDF with the new measurements. | `scripts/check_report.py` writes `docs/audit/current_crosscheck.csv`. |
 | 18 | Supply a 16:9 presentation and a rendered PDF. | `presentation.pptx` and `presentation.pdf` include 23 main slides and two backup slides. |
 | 19 | Include English presenter notes on every slide. | `speaker_notes.md` and the embedded notes come from `defence/notes.json`. |
-| 20 | Add interactive Bash and Windows PowerShell demos with separate settings. | `demo.sh`, `demo.ps1` and `configs/`. The Bash run passed. Windows still needs verification. |
+| 20 | Add interactive Bash and Windows PowerShell demos with separate settings. | `demo.sh`, `demo.ps1` and `configs/`. Bash passed locally. Windows passed at `276114c`. |
 | 21 | Provide a clearly labelled replay. | `demo_recorded_output.txt` and `demo/screenshots/` show a recorded run. |
 | 22 | Prepare 30 defence questions and individual answers to the six report questions. | `qa_cheatsheet.md` and `docs/answers.md`. |
 | 23 | Supply an A4 reference. | `one_page_cheatsheet.pdf` has one page. |
 | 24 | Link slide claims and numbers to evidence. | `slide_source_map.md` and `python -m defence.check`. |
-| 25 | Export the committed tree and prepare the pull request. | `python scripts/make_submission.py` builds the source archive. This document supplies the PR body. GitHub publication and CI require separate confirmation. |
+| 25 | Export the committed tree and prepare the pull request. | `python scripts/make_submission.py` builds the source archive. This document supplies the PR body. Confirm the head of PR #1 and check both jobs after pushing. |

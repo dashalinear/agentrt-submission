@@ -785,6 +785,7 @@ README.md,39,local link,demo_script.md,demo_script.md,working tree,OK
 README.md,39,local link,demo/run.py,demo/run.py,working tree,OK
 README.md,39,local link,configs,configs,working tree,OK
 README.md,41,local link,results/verified/offline_tests.txt,results/verified/offline_tests.txt,working tree,OK
+README.md,41,local link,results/ci-276114c/README.md,results/ci-276114c/README.md,working tree,OK
 README.md,41,local link,.github/workflows/ci.yml,.github/workflows/ci.yml,working tree,OK
 README.md,43,local link,tests/test_submission.py,tests/test_submission.py,working tree,OK
 README.md,43,local link,results/verified/submission_checks.txt,results/verified/submission_checks.txt,working tree,OK
@@ -903,6 +904,7 @@ README.en.md,134,local link,docs/answers.md,docs/answers.md,working tree,OK
 README.en.md,134,local link,ACCEPTANCE_AUDIT.md,ACCEPTANCE_AUDIT.md,working tree,OK
 README.en.md,136,local link,charts/part3.html,charts/part3.html,working tree,OK
 README.en.md,136,local link,results/README.md,results/README.md,working tree,OK
+REPORT.md,23,commit 276114c passed (\d+) pytest tests,90,90,results/ci-276114c/linux-checks.txt,OK
 REPORT.md,17,Offline tests \| (\d+),51,51,results/verified/offline_tests.txt,OK
 README.md,41,(\d+) checks on Python,51,51,results/verified/offline_tests.txt,OK
 README.md,11,Python (\d+\.\d+\.\d+)\],3.13.7,3.13.7,.python-version,OK

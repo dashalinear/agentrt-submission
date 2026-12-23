@@ -20,7 +20,7 @@ The agent collects documents, drafts a report, chooses the next action, waits fo
 
 The primary measurements in `results/verified/` use simulators on macOS-26.3-arm64-arm-64bit with 8 logical CPUs, 8.0 GB RAM, Python 3.12.16 and SQLite 3.55.0. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Section 4 covers real models separately. The Windows and Linux archives predate the runtime changes. `.python-version`, the Dockerfile and CI pin Python 3.13.7. The offline run on a different interpreter leaves the full installation and HTTP path unverified. GitHub Actions results for this revision remain unconfirmed.
+Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed 90 pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. The English revision adds checks and needs its own CI run.
 
 > `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks.
 
@@ -352,9 +352,9 @@ The main and approval load experiments took 727.66 and 252.17 real seconds, resp
 
 | Criterion | Weight | Evidence and limitations |
 | --- | --- | --- |
-| Recovery | 30 | S1–S4 and tests/test_ownership.py. HTTP needs a separate run. |
+| Recovery | 30 | S1–S4 and tests/test_ownership.py. HTTP ran on 276114c. |
 | Lifecycle | 25 | E1–E7 and tests/test_relay.py. Remote cancellation remains unverified. |
 | Scheduling | 25 | Paired traces and slot measurements on five seeds at accelerated speed. |
-| Analysis | 20 | Raw data, scripts and 51 offline checks. Full CI remains unconfirmed. |
+| Analysis | 20 | Raw data, scripts and 51 offline checks. Check CI for the exact revision. |
 
 > The instructor assigns the weights. This report assigns no final grade. See `ACCEPTANCE_AUDIT.md` and `FIXES_AND_LIMITATIONS.md` for full coverage and limitations.

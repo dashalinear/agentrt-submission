@@ -38,7 +38,7 @@ Items 1–9 cover the original revision requests. Items 10–16 group additional
 
 **Evidence.** The [Bash recording](demo_recorded_output.txt) shows job creation, a worker crash, duplicate and late events, ACK loss and overload. The [demo guide](demo_script.md) distinguishes the live run from the [backup screenshots](demo/screenshots/).
 
-**Limit.** The local demo ran in Bash on macOS. The workflow includes a Windows PowerShell job. PowerShell, Docker Compose and Kubernetes still need separate runs. Automated timings exclude narration.
+**Limit.** The local demo ran in Bash on macOS. The workflow includes a Windows PowerShell job. The [Windows run](results/ci-276114c/windows-demo.txt) on `276114c` passed with Python 3.13.7. Docker Compose and Kubernetes still need separate runs. Automated timings exclude narration.
 
 ## 5. Python versions and reproducible installation
 
@@ -46,7 +46,7 @@ Items 1–9 cover the original revision requests. Items 10–16 group additional
 
 **Evidence.** The version declarations agree. The workflow specifies dependency installation, pytest, experiments and the report build. Run `python scripts/test_offline.py` to exercise the dependency-free subset on an available interpreter.
 
-**Limit.** Python 3.13.7 was unavailable locally. Network access prevented installing dependencies with pip. The earlier log showing `65 passed` applies only to its original revision.
+**Limit.** Python 3.13.7 was unavailable locally. Network access prevented installing dependencies with pip. The earlier log showing `65 passed` applies only to its original revision. The pinned pytest step in [CI for `276114c`](results/ci-276114c/README.md) also passed.
 
 ## 6. Small groups and tail estimates
 
@@ -94,7 +94,7 @@ Items 1–9 cover the original revision requests. Items 10–16 group additional
 
 **Evidence.** `tests/test_idempotency.py` adds `test_http_concurrent_create_cancel_and_approval_use_separate_connections`, which runs concurrent operations through FastAPI.
 
-**Limit.** The HTTP test requires FastAPI and httpx. The local Store checks exclude routing, the thread pool and network failures. Verification of the HTTP test requires a separate pytest run.
+**Limit.** The HTTP test requires FastAPI and httpx. The local Store checks exclude routing, the thread pool and network failures. [CI for `276114c`](results/ci-276114c/README.md) exercised the unchanged HTTP test. The additional tests require another run on the translated revision.
 
 ## 12. Prolonged outbox failure and the DLQ
 

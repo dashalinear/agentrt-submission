@@ -3,7 +3,7 @@ from pathlib import Path
 from statistics import mean
 import json
 import re
-from experiments.make_report import BASE, RAW, TAB, read, real, js, data, f, summary
+from experiments.make_report import BASE, RAW, TAB, read, real, js, data, f, summary, prior_ci
 
 rec,e,n,g,p,seeds,runs,matched = read()
 c=rec['cases']
@@ -165,13 +165,13 @@ tbl('Six questions about the execution contract','',
      ['5   What limits overload?','DRR shares work. Admission quotas reject excess demand.'],
      ['6   Who guarantees what?','SQLite commits atomically. Application code defines the policy.']],
     [374,794],refs=['docs/answers.md','REPORT.md'])
-add('What I verified locally',
-    f"macOS, Python 3.12.16. The offline subset passed {n} checks. The target is Python 3.13.7.",[
-    ['Automated tests','python -m pytest -q\nThe complete dependency set still needs a run on the pinned version.'],
+add('What the test runs establish',
+    f"The local subset passed {n} checks. Linux CI passed {prior_ci()} tests on commit 276114c.",[
+    ['Automated tests','python -m pytest -q\nCI used Python 3.13.7. Verify each new commit separately.'],
     ['Experiments',f"python -m experiments.exp_load\nThe 15 main runs took {f(sum(r['wall_s'] for r in runs),2)} wall-clock seconds in total."],
     ['Rebuild','python -m experiments.make_report\nThe report reads the versioned measurements and checks each cohort.']],
     'From the repo root, set PYTHONPATH to src. Start the demo with bash demo.sh.',
-    refs=['results/verified/offline_tests.txt','results/tables/current/checks.json','README.md','.github/workflows/ci.yml','demo.sh'])
+    refs=['results/ci-276114c/actions.json:1-12','results/ci-276114c/linux-checks.txt:1-99','results/ci-276114c/windows-demo.txt:1-41','results/verified/offline_tests.txt','results/tables/current/checks.json','README.md','.github/workflows/ci.yml','demo.sh'])
 tbl('Two archived runs used real language models',
     'Failure injection and load testing used simulators. The model evidence comes from separate runs.',
     [['Model','Jobs','LLM calls','Draft calls','Decision calls']]+[r[:5] for r in real()],

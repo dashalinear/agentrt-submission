@@ -295,6 +295,11 @@ def references():
     if not log.strip().endswith('OK'):
         raise ValueError('Offline test log does not show a successful run')
     passed = int(re.search(r'Ran (\d+) tests', log).group(1))
+    ci = ROOT / 'results/ci-276114c/linux-checks.txt'
+    included = [line for line in ci.read_text(encoding='utf-8').splitlines()
+                if line.startswith('tests/') and ' PASSED ' in line]
+    phrase(REPORT, r'commit 276114c passed (\d+) pytest tests', len(included), str(ci.relative_to(ROOT)))
+    assert any('test_http_concurrent_create_cancel_and_approval' in line for line in included)
     offline_python = log.splitlines()[0].split()[-1]
     measured = json.loads((RAW / 'recovery_meta.json').read_text())['env']['python']
     phrase(REPORT, r'Offline tests \| (\d+)', passed, str(tests.relative_to(ROOT)))

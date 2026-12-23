@@ -39,4 +39,4 @@ Seeds 11–15, scale 0.1. Phases span 0–150, 150–240 and 240–480 s. Limits
 
 `python -m experiments.ci_check results/verified --reps 10 --race-reps 300 --with-load --approval`
 
-The offline subset passed 51 checks on Python 3.12.16 (`results/verified/offline_tests.txt`). Full pytest on 3.13.7, Docker and Windows remain unverified here. Fallback transcript in `demo_recorded_output.txt`.
+Local subset on Python 3.12.16 · 51 checks (`results/verified/offline_tests.txt`). CI for 276114c on Python 3.13.7 · 90 pytest tests and both demos passed (`results/ci-276114c/`). Check new commits separately. Fallback in `demo_recorded_output.txt`.

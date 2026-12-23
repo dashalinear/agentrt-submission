@@ -253,6 +253,22 @@ During the burst, DRR recorded {pri[0]['expired']} expirations among {pri[0]['ad
 > See `results/tables/current/matched.csv` and `by_priority.csv`. Matching uses seed, arrival time, tenant, class, priority and phase, with a uniqueness check."""
 
 
+def prior_ci():
+    """Only count passes on the exact GitHub revision recorded in this snapshot."""
+    folder = HERE / 'ci-276114c'
+    run = js(folder/'actions.json')
+    assert run['head_sha']=='276114cda61ec57f5b95a5a264949732a3441857'
+    assert run['conclusion']=='success'
+    assert {job['runner'] for job in run['jobs'] if job['conclusion']=='success'} == {'linux', 'windows-demo'}
+    lines = (folder/'linux-checks.txt').read_text(encoding='utf-8')
+    count = int(re.search(r'=+ (\d+) passed,',lines).group(1))
+    assert count == len(re.findall(r'^tests/.* PASSED ', lines, re.M))
+    for system in ('linux', 'windows'):
+        log = (folder/f'{system}-demo.txt').read_text(encoding='utf-8')
+        assert 'PASS | stage=all' in log and 'Python 3.13.7' in log
+    return count
+
+
 def intro(rec,e,n,groups,policies,seeds,runs,matched):
     env=rec['meta']['env']
     now=js(TAB/'current/checks.json')
@@ -277,7 +293,7 @@ The agent collects documents, drafts a report, chooses the next action, waits fo
 
 The primary measurements in `results/verified/` use simulators on {env['os']} with {env['cpu_count']} logical CPUs, {env['ram_gb']} GB RAM, Python {env['python']} and SQLite {env['sqlite']}. Other checks ran concurrently during some experiments. Timing depends on OS scheduling and resource contention. First-in, first-out (FIFO) and DRR used identical arrivals and resource limits.
 
-Section 4 covers real models separately. The Windows and Linux archives predate the runtime changes. `.python-version`, the Dockerfile and CI pin Python 3.13.7. The offline run on a different interpreter leaves the full installation and HTTP path unverified. GitHub Actions results for this revision remain unconfirmed.
+Section 4 covers real models separately. The original Windows and Linux experiments predate the fixes. On Python 3.13.7, commit 276114c passed {prior_ci()} pytest tests, including concurrent HTTP requests. Bash and Windows PowerShell demos passed. See `results/ci-276114c/`. The English revision adds checks and needs its own CI run.
 
 > `python -m experiments.make_report` generates the numerical tables. Section 6 explains reproduction and validation. See `docs/audit/` and `ACCEPTANCE_AUDIT.md` for independent checks."""
 
@@ -385,10 +401,10 @@ The main and approval load experiments took {stats['total_recorded_real_seconds'
 `python -m experiments.make_report` validates `results/verified/` and rebuilds the tables, figures, interactive page, report and one-page guide. Run `python scripts/check_report.py` for an independent check. To compare a new run without replacing the saved data, use `python -m experiments.part3_audit --source results/work/recheck --output results/work/comparison`.
 
 {grid('Criterion/Weight/Evidence and limitations',[
-['Recovery',30,'S1–S4 and tests/test_ownership.py. HTTP needs a separate run.'],
+['Recovery',30,'S1–S4 and tests/test_ownership.py. HTTP ran on 276114c.'],
 ['Lifecycle',25,'E1–E7 and tests/test_relay.py. Remote cancellation remains unverified.'],
 ['Scheduling',25,'Paired traces and slot measurements on five seeds at accelerated speed.'],
-['Analysis',20,f'Raw data, scripts and {n} offline checks. Full CI remains unconfirmed.']])}
+['Analysis',20,f'Raw data, scripts and {n} offline checks. Check CI for the exact revision.']])}
 
 > The instructor assigns the weights. This report assigns no final grade. See `ACCEPTANCE_AUDIT.md` and `FIXES_AND_LIMITATIONS.md` for full coverage and limitations."""
 
@@ -435,7 +451,7 @@ Seeds 11–15, scale 0.1. Phases span 0–150, 150–240 and 240–480 s. Limits
 
 `python -m experiments.ci_check results/verified --reps 10 --race-reps 300 --with-load --approval`
 
-The offline subset passed {n} checks on Python 3.12.16 (`results/verified/offline_tests.txt`). Full pytest on 3.13.7, Docker and Windows remain unverified here. Fallback transcript in `demo_recorded_output.txt`.
+Local subset on Python 3.12.16 · {n} checks (`results/verified/offline_tests.txt`). CI for 276114c on Python 3.13.7 · {prior_ci()} pytest tests and both demos passed (`results/ci-276114c/`). Check new commits separately. Fallback in `demo_recorded_output.txt`.
 """
 
 

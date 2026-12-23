@@ -1,6 +1,6 @@
 # AgentRT · speaker notes
 
-The first 23 slides contain 2,252 spoken words. At 120 words per minute the estimated duration is 18.8 minutes. Slides 24 and 25 are for questions. The estimate excludes pauses and the live demo.
+The first 23 slides contain 2,249 spoken words. At 120 words per minute the estimated duration is 18.7 minutes. Slides 24 and 25 are for questions. The estimate excludes pauses and the live demo.
 
 ## 01 · AgentRT
 
@@ -116,11 +116,11 @@ Here are my answers to the six course questions. SQLite stores job state and com
 
 Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/db.py:244-255](src/agentrt/db.py#L244-L255) · [src/agentrt/store.py:70-109](src/agentrt/store.py#L70-L109) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/worker.py:113-137](src/agentrt/worker.py#L113-L137) · [src/agentrt/scheduler.py:37-97](src/agentrt/scheduler.py#L37-L97) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [docs/answers.md](docs/answers.md) · [REPORT.md](REPORT.md).
 
-## 20 · What I verified locally
+## 20 · What the test runs establish
 
-To reproduce the results, check the Python version, install the pinned dependencies and run the test suite. Then run the recovery, event and load experiments separately. Each answers a different question. For example, an ownership test stops one attempt after it claims a step and hands the work to another worker. A load test might never encounter that sequence. I also check which output files exist and how many observations they contain. The environment matters here. An earlier commit passing CI and individual checks run offline leave the current revision’s full pytest run on the pinned version unconfirmed.
+I ran the local subset on macOS and checked the separate GitHub Actions logs for commit 276114c. The local subset passed 51 checks. Linux ran the full suite at that commit on Python 3.13.7 and passed 90 tests, including concurrent HTTP creation, approval and cancellation. The two counts overlap, so I never add them. Both Bash and Windows PowerShell completed all eight demo stages. For reproducibility, I would check the exact revision before citing a green run. The English revision includes five more regression tests and stronger evidence checks. It needs its own CI result.
 
-Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
+Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/submission_checks.txt](results/verified/submission_checks.txt) · [tests/test_submission.py](tests/test_submission.py) · [results/ci-276114c/actions.json:1-12](results/ci-276114c/actions.json#L1-L12) · [results/ci-276114c/linux-checks.txt:1-99](results/ci-276114c/linux-checks.txt#L1-L99) · [results/ci-276114c/windows-demo.txt:1-41](results/ci-276114c/windows-demo.txt#L1-L41) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
 
 ## 21 · Two archived runs used real language models
 

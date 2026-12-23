@@ -32,7 +32,7 @@ If local script execution is disabled, launch the shared [Python driver](demo/ru
 py -3 -B -u .\demo\run.py --auto
 ```
 
-The macOS checks covered Bash in automatic mode, a run with seven Enter presses supplied on standard input and each of the eight `--stage` commands. The [saved Bash run](demo_recorded_output.txt) took 20.23 seconds without human pauses on Python 3.9.6 and SQLite 3.51.0. That Python version differs from the course version. Neither Windows PowerShell nor Docker was available on the recording machine. The recording covers Bash only.
+The macOS checks covered Bash in automatic mode, a run with seven Enter presses supplied on standard input and each of the eight `--stage` commands. The [saved Bash run](demo_recorded_output.txt) took 20.23 seconds without human pauses on Python 3.9.6 and SQLite 3.51.0. That Python version differs from the course version. Neither Windows PowerShell nor Docker was available on the recording machine. That recording covers Bash only. A separate [Windows run](results/ci-276114c/windows-demo.txt) on GitHub Actions used Python 3.13.7 and SQLite 3.50.4. The eight stages ran in 22.36 s on commit `276114c`. See the [CI scope](results/ci-276114c/README.md) before citing this result.
 
 ## Run of show
 
