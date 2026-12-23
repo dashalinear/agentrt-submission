@@ -1,1 +1,1 @@
-{"ts": 1797986404.60937, "level": "INFO", "logger": "agentrt.store", "msg": "job created", "job_id": "job-5be538ca279c4673", "step": null, "attempt": null, "event_id": null, "worker": null, "tenant_id": "student", "state": null, "data": {"job_class": "short"}}
+{"ts": 1797993464.976099, "level": "INFO", "logger": "agentrt.store", "msg": "job created", "job_id": "job-82c0a304b4a84c6d", "step": null, "attempt": null, "event_id": null, "worker": null, "tenant_id": "student", "state": null, "data": {"job_class": "short"}}

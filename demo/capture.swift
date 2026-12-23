@@ -12,7 +12,7 @@ let starts = lines.indices.filter { lines[$0].hasPrefix("[") && lines[$0].contai
 precondition(starts.count == 8 && lines.contains(where: { $0.hasPrefix("PASS | stage=all") }))
 let recordings = [
     ("01-checkpoints", "Job creation, restart and approval", 0, 3),
-    ("02-events", "Correlated logs, late approvals and a lost ACK", 3, 6),
+    ("02-events", "Worker logs, late requests and a lost ACK", 3, 6),
     ("03-load", "Scheduling order and admission rejections", 6, 8)
 ]
 let size = NSSize(width: 1600, height: 900)
@@ -48,7 +48,7 @@ for (name, title, first, last) in recordings {
         if line.isEmpty { top += 20; continue }
         let heading = line.hasPrefix("[") || line.hasPrefix("PASS |")
         row(line, top, heading ? strong : font, heading ? color(0x68E2C0) : color(0xE2E9F1))
-        top += 42
+        top += 39
     }
     precondition(top < 815, "Content overflow")
     row(file + "   /   " + (lines.first { $0.hasPrefix("Darwin |") } ?? "CLI"), 821,
