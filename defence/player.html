@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>AgentRT · Project defence</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;color:#f8f5ec;background:#050a10;font-family:Arial,sans-serif}
+body{display:grid;grid-template-rows:1fr auto;height:100dvh;overflow:hidden}
+main{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+section{display:none;width:min(100vw,calc((100dvh - 44px) * 16 / 9));aspect-ratio:16/9}
+section.on,svg{display:block}svg{width:100%;height:auto}.S{font-family:Georgia,'Times New Roman',serif}.B{font-weight:bold}
+nav{height:44px;background:#0b1420;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,25px);font-size:clamp(10px,1.3vw,16px)}
+button{color:#c1ccda;background:transparent;border:0;cursor:pointer;font:inherit;padding:5px}
+button:focus-visible,button:hover,button[aria-pressed=true],output{color:#62e8c0}
+[hidden]{display:none!important}aside{background:#121f30;position:fixed;right:0;top:0;width:min(620px,96vw);height:calc(100dvh - 44px);z-index:3;overflow:auto;padding:2rem;font-size:clamp(16px,1.3vw,22px);line-height:1.55;border-left:3px solid #62e8c0;overflow-wrap:anywhere}
+h2,h3{color:#62e8c0;margin-top:0}aside button{float:right}aside p{white-space:pre-line}aside h3~p{font-size:.78em;color:#c1ccda}
+#tip{position:fixed;max-width:min(420px,90vw);pointer-events:none;white-space:pre-line;background:#f8f5ec;color:#0b1420;padding:13px;font-size:16px;line-height:1.4;z-index:2;border:2px solid #62e8c0}
+[data-tip]{cursor:help}text[data-tip]:hover{fill:white;text-decoration:underline}rect[data-tip]:hover{fill:#fff;fill-opacity:.09}
+@media(max-width:640px){nav{gap:2px}button{padding:4px 3px}button b{display:none}}
+@page{size:16in 9in;margin:0}
+@media print{html,body,main{display:block;width:100%;height:auto;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}section,section.on{display:block;width:16in;height:9in;break-after:page;break-inside:avoid}section:last-child{break-after:auto}nav,aside,#tip{display:none!important}}
+</style></head>
+<body><main><!--SLIDES--></main>
+<aside id="notes" hidden><button data-do="n" aria-label="Close notes">Close ×</button><h2 id="heading"></h2><div id="copy"></div></aside>
+<div id="tip" role="tooltip" hidden></div>
+<nav aria-label="Presentation">
+<button data-do="ArrowLeft" aria-label="Previous">← <b>Prev</b></button>
+<output aria-live="polite"></output><button data-do="ArrowRight" aria-label="Next">Next →</button>
+<button data-do="b">B <b>Appendix</b></button><button data-do="n" aria-pressed="false">N <b>Notes</b></button>
+<button data-do="f">F <b>Fullscreen</b></button><button data-do="p">P <b>Print PDF</b></button>
+</nav>
+<script>
+'use strict';
+const q=s=>document.querySelector(s),pages=Array.from(document.querySelectorAll('section'));
+const notes=q('#notes'),tip=q('#tip');
+let index=0,back=11;
+function show(next) {
+  pages[index].classList.remove('on');
+  index=Math.max(0,Math.min(pages.length-1,next));
+  const page=pages[index];
+  page.classList.add('on');
+  tip.hidden=true;
+  q('output').textContent=index<12 ? (index+1)+' / 12' : 'A'+(index-11)+' / '+(pages.length-12);
+  q('[data-do="b"]').innerHTML=index<12?'B <b>Appendix</b>':'B <b>Return</b>';
+  q('#heading').textContent=page.querySelector('svg').getAttribute('aria-label');
+  q('#copy').replaceChildren(page.querySelector('template').content.cloneNode(true));
+  notes.scrollTop=0;
+}
+async function act(key){
+  switch(key.length===1 ? key.toLowerCase() : key){
+    case ' ':case 'ArrowRight':case 'ArrowDown':case 'PageDown': show(index+1);break;
+    case 'ArrowLeft':case 'ArrowUp':case 'PageUp': show(index-1);break;
+    case 'Home':show(0);break;
+    case 'End':show(pages.length-1);break;
+    case 'b':if(index<12){back=index;show(12);}else show(back);break;
+    case 'Escape':case 'n':
+      notes.hidden=key==='Escape'||!notes.hidden;
+      q('[data-do="n"]').setAttribute('aria-pressed',String(!notes.hidden));
+      tip.hidden=true;break;
+    case 'p':window.print();break;
+    case 'f':
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      }catch{q('output').textContent='Use browser fullscreen';}
+      break;
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Tab')return;
+  if(e.key===' '&&e.target.tagName==='BUTTON')return;
+  if(e.key!=='Escape'&&e.key!=='Enter')e.preventDefault();
+  act(e.key);
+});
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button){button.blur();act(button.dataset.do);}
+});
+document.addEventListener('pointermove',e=>{
+  const hit=e.target.closest('[data-tip]');
+  tip.hidden=!hit||!notes.hidden;
+  if(tip.hidden)return;
+  tip.textContent=hit.dataset.tip;
+  tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-12))+'px';
+  tip.style.top=Math.max(4,Math.min(e.clientY+12,innerHeight-tip.offsetHeight-12))+'px';
+});
+document.addEventListener('pointerleave',()=>{tip.hidden=true;});
+show(0);
+</script></body></html>

@@ -54,6 +54,8 @@ jobs:
           python -m pip install -r defence/requirements.txt
           python -m defence.slides
           python -m defence.check
+          python -m defence.check_web
+          node defence/check_player.mjs
           python scripts/check_english.py
       - uses: actions/upload-artifact@v4
         if: always()
