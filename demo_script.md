@@ -1,18 +1,17 @@
-# AgentRT · Six-minute defence demo
+# AgentRT · Four-minute live demo
 
-**Start a fresh run.** Keep the [archived output](demo_recorded_output.txt) and three screenshots ready in case the live demo fails. Tell the audience when you switch to the recording.
+**Start at 10:00 and finish by 14:00.** Use one interactive run from the repository root. Press Enter at the end of each of the first seven intervals. The last minute of the 15-minute defence remains free for transitions.
 
 ## Before the talk
 
-- Open the repository root. Check that Python starts and that you can write to `results/work/`. Use the course version in [.python-version](.python-version).
-- The demo uses the [CLI](src/agentrt/cli.py), separate Python processes, local SQLite files, a simulated language model and a [test publisher](src/agentrt/publisher.py). The publisher runs inside the worker process and keeps its own database. You can run the demo offline without credentials, HTTP or Docker.
-- Rehearse once without pauses. Look for `PASS | stage=all` on the last line. Each run creates fresh databases and repeats all checks. A failed check exits with a nonzero status. The path after `Evidence` contains the run data, logs and worker `*.stderr` files.
-- Make the terminal at least 100 characters wide and open the three PNG files locally. During the interactive run, press Enter at each of the seven prompts after explaining the result. Allow another 30 seconds for questions.
-- [demo_overload.json](configs/demo_overload.json) allows six unfinished jobs, two execution slots overall and one slot per tenant. One virtual second lasts 0.1 real seconds. [demo_overload_iso.json](configs/demo_overload_iso.json) adds an admission quota of three jobs per tenant. [demo_fifo.json](configs/demo_fifo.json) changes only the scheduling policy. See [config.py](src/agentrt/config.py) for the runtime defaults.
+- Use the reviewed branch and verify `git rev-parse --short HEAD`. Confirm that the Python interpreter can write to `results/work/`. The project pins [Python 3.13.7](.python-version).
+- Use a terminal at least 100 characters wide. Keep the [recorded output](demo_recorded_output.txt) and three [offline images](demo/screenshots) open. Rehearse once in automatic mode. A successful run ends in `PASS | stage=all`. Every run creates fresh databases. Keep the worker diagnostics under the printed `Evidence` path if any step fails.
+- The [driver](demo/run.py) calls [agentrt.cli](src/agentrt/cli.py) for create, status, worker, event and cancel. It follows the [manual workflow](scripts/demo_manual.ps1) with a deterministic checkpoint barrier. The worker is a separate process. The model is simulated. The [test publisher](src/agentrt/publisher.py) runs in the worker with its own SQLite file. The demo needs only the Python standard library. No HTTP, Docker or model credentials are required.
+- [DRR](configs/demo_overload.json) and [FIFO](configs/demo_fifo.json) use a six-job admission cap, two slots overall, one per tenant and time scale 0.1. [DRR ISO](configs/demo_overload_iso.json) adds three admissions per tenant. These are demo profiles. [Runtime defaults](src/agentrt/config.py) and [research settings](experiments/exp_load.py) differ.
 
-### Bash
+### Bash on Linux or macOS
 
-Rehearse with the first command. Use the second for the interactive demo.
+Use the first command for preflight and the second on stage.
 
 ```bash
 bash demo.sh --auto
@@ -26,56 +25,114 @@ bash demo.sh
 .\demo.ps1
 ```
 
-If local script execution is disabled, launch the shared [Python driver](demo/run.py) directly. Omit `--auto` to restore the pauses.
+If the host blocks script execution, run the common driver using `py -3 -B -u .\demo\run.py` or use the recording. Keep the host policy intact.
 
-```powershell
-py -3 -B -u .\demo\run.py --auto
-```
+## What was verified
 
-The macOS checks covered Bash in automatic mode, a run with seven Enter presses supplied on standard input and each of the eight `--stage` commands. The [saved Bash run](demo_recorded_output.txt) took 20.23 seconds without human pauses on Python 3.9.6 and SQLite 3.51.0. That Python version differs from the course version. Neither Windows PowerShell nor Docker was available on the recording machine. That recording covers Bash only. A separate [Windows run](results/ci-276114c/windows-demo.txt) on GitHub Actions used Python 3.13.7 and SQLite 3.50.4. The eight stages ran in 22.36 s on commit `276114c`. See the [CI scope](results/ci-276114c/README.md) before citing this result.
+The current [Bash recording](demo_recorded_output.txt) took 15.10 s without audience pauses on macOS, Python 3.12.16 and SQLite 3.55.0 at `7a246e6`. The eight individual Bash commands below and an interactive run with scripted Enter presses also passed. [Two regression tests](tests/test_defense_demo.py) verify the displayed worker and late requests against the JSON and SQLite records. The [older Windows PowerShell run](results/ci-276114c/windows-demo.txt) took 22.36 s on `276114c`. It predates the new terminal checks. Windows PowerShell and Docker were unavailable for this local run. Check the Windows job for the exact revision before claiming current Windows coverage.
+
+The [paced Bash rehearsal](demo/rehearsal/README.md) sent seven timed Enter presses. The final PASS line appeared 201.43 seconds after launch. At 130 words per minute the eight quoted passages fit their windows, with an estimated finish at 13:49.12. This is a calculation based on measured output times and 351 words. No human delivery was timed.
 
 ## Run of show
 
-The times include narration and execution. For the live demo, use one interactive run. The commands below **replay individual stages** with new data. Stages 2–4 run their prerequisites automatically. Job IDs and process IDs will change.
+Each command below starts an isolated **rehearsal** of the selected stage. Steps 2–4 run the earlier lifecycle steps automatically. On stage, stay in the single interactive run. The job, process and worker identifiers change each time.
 
-| Time and action | Bash | Windows PowerShell | What to point out |
-|---|---|---|---|
-| 0:00–0:35 · Create twice | `bash demo.sh --auto --stage create` | `.\demo.ps1 -Auto -Stage create` | Both responses have the same `job_id`. The first says `created=true`, the second `false`. Only one job exists. |
-| 0:35–1:25 · Kill and restart | `bash demo.sh --auto --stage restart` | `.\demo.ps1 -Auto -Stage restart` | Two PIDs and two checkpoints. After restart the job reaches `WAITING_EVENT`. Fetch and extract each started once. No attempts remain open. |
-| 1:25–2:05 · Repeat an approval | `bash demo.sh --auto --stage approval` | `.\demo.ps1 -Auto -Stage approval` | `applied -> duplicate`, one transition, one request and one publication. |
-| 2:05–2:35 · Connect the logs | `bash demo.sh --auto --stage logs` | `.\demo.ps1 -Auto -Stage logs` | The same `job_id` appears in `step start`, `event applied` and `event duplicate`. |
-| 2:35–3:20 · Send late approvals | `bash demo.sh --auto --stage late` | `.\demo.ps1 -Auto -Stage late` | Two `ignored_terminal` receipts, unchanged states and versions, zero publications. |
-| 3:20–4:05 · Lose an ACK | `bash demo.sh --auto --stage ack` | `.\demo.ps1 -Auto -Stage ack` | `created+ack_lost -> replay`, two physical requests and one logical publication. |
-| 4:05–5:00 · Compare FIFO and DRR | `bash demo.sh --auto --stage fairness` | `.\demo.ps1 -Auto -Stage fairness` | FIFO claims `heavy` and `light1` first. DRR claims `light1` and `light2`. Concurrency peaks at two overall and one per tenant. |
-| 5:00–5:45 · Show rejections | `bash demo.sh --auto --stage admission` | `.\demo.ps1 -Auto -Stage admission` | DRR rejects both smaller tenants’ requests. `drr_iso` rejects three requests from `heavy`. The child CLI exits with code 2 on rejection. |
-| 5:45–6:00 · Summarize | `cat demo_recorded_output.txt` for replay only | `Get-Content .\demo_recorded_output.txt` for replay only | During a live demo, show the `PASS` line from the run you just completed. |
+### 1. 10:00–10:20 · Create twice
 
-### What to say and how to recover
+> I submit one report twice for the same tenant and key. Both responses point to the same job. The unique constraint protects the pair of tenant and key.
 
-**1. One logical request.** “I’m submitting the same key twice for one tenant. Compare the job IDs in the two responses. A unique SQLite index protects the combination of tenant and key. Job creation does not compare the two request bodies.” If the shell cannot find Python, check the environment. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
+**Expected output**  `created=true, created=false, jobs=1`
 
-**2. Recovery.** “The first worker has finished extraction. A temporary setting pauses it after it commits the step. The driver detects that checkpoint and kills the process. A new worker reads the queue, skips the completed steps and waits for approval. The waiting job holds no execution slot.” The driver uses `Popen.kill()`, which sends SIGKILL on Unix and calls TerminateProcess on Windows. It never edits the job directly. This crash occurs between steps. The [ownership tests](tests/test_ownership.py) cover loss of an active lease. If you see `missed barrier`, report the failure and rerun `restart`. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
+Compare both job IDs. If Python cannot start, check the selected interpreter. Use [recording 1](demo/screenshots/01-checkpoints.png) if needed.
 
-**3. Duplicate approval.** “The job gives me an `approval_id` for this review request. I use that ID and send the same `event_id` twice. The first delivery changes the state. The second gets a duplicate receipt. I check the transition count and the receiver’s records independently.” If you see `ignored_stale_approval`, check that the approval ID came from this run. Use [screen 1](demo/screenshots/01-checkpoints.png) for replay.
+- Bash · `bash demo.sh --auto --stage create`
+- PowerShell · `.\demo.ps1 -Auto -Stage create`
 
-**4. Observability.** “Find the step and attempt first. Then use the same `job_id` to find both deliveries of the approval. Each log record includes the fields relevant to that operation.” If lines wrap, open `lifecycle/after.jsonl` and `lifecycle/cli.jsonl` under the current `Evidence` path. For replay, use [screen 2](demo/screenshots/02-events.png) and the [archived event log](demo/recorded/lifecycle/cli.jsonl).
+### 2. 10:20–10:55 · Kill and resume
 
-**5. Late events.** “I cancel one new job and let another reach its deadline. After each terminal transition, I send the approval for that job’s earlier request. I compare the row versions as well as the final states. A remote request sent earlier could still be running.” The second deadline is 40 virtual seconds, about four real seconds. Expect a pause. If the worker misses `WAITING_EVENT`, rerun `late` on an idle machine. Use [screen 2](demo/screenshots/02-events.png) for replay.
+> The first worker committed fetch and extraction results. A temporary barrier holds it between steps while the driver kills that process. The replacement reads the checkpoints and starts the draft. Notice that fetch and extraction ran once each. The job still counts toward admission while it waits for approval, but no attempt holds an execution slot.
 
-**6. Lost reply.** “The test receiver saves the first publication and drops the reply. The worker retries with the same publication key. We see two physical requests and one stored record. An arbitrary model provider may offer no such guarantee.” The demo injects a lost acknowledgement locally with `set_faults`. On failure check `ack/retry.jsonl`. For replay, use [screen 2](demo/screenshots/02-events.png) and the [archived retry log](demo/recorded/ack/retry.jsonl).
+**Expected output**  `QUEUED, WAITING_EVENT, fetch starts=1, extract starts=1, open runs=0`
 
-**7. Scheduling.** “Both queues start with three long jobs from heavy, then one short job from each smaller tenant. Each tenant can run one step at a time. DRR starts with a quantum of one. The first long step costs an estimated 1.5 units and the short step costs 0.2. With this backlog, the two short jobs start first under DRR. I check concurrency by counting overlaps across all execution intervals.” See [scheduler.py](src/agentrt/scheduler.py) and [config.py](src/agentrt/config.py). If the order changes, inspect the configurations and `schedule.jsonl`. The [report](REPORT.md) covers five seeds. This stage illustrates one backlog. Use [screen 3](demo/screenshots/03-load.png) for replay.
+Point to both PIDs, the step counts and the approval ID. If the checkpoint barrier fails, keep the error and use the recorded run. Use [recording 1](demo/screenshots/01-checkpoints.png) if needed.
 
-**8. Admission control.** “I submit eight requests with no worker draining the queue. Six requests from heavy can fill the shared queue. The tenant quota accepts only three of them, leaving room for both smaller tenants. The CLI gives a rejection reason and exits with code 2. The HTTP API returns 429.” The [HTTP tests](tests/test_idempotency.py) check that response separately. If no requests get rejected, check that you ran `admission` with the demo configurations. Use [screen 3](demo/screenshots/03-load.png) for replay.
+- Bash · `bash demo.sh --auto --stage restart`
+- PowerShell · `.\demo.ps1 -Auto -Stage restart`
 
-**Closing.** “We saw the worker reuse saved results, retry without publishing twice and leave terminal jobs unchanged. We also saw how getting into the queue differs from getting an execution slot. The separate load experiment measures throughput, long waits and the cost of tenant quotas.”
+### 3. 10:55–11:30 · Replay approval
+
+> This approval belongs to a specific review request. I send the same event ID twice. The inbox accepts one transition and the publisher stores one report. Next I send a new approval and cancel the completed job. The version stays fixed and the original publication remains active.
+
+**Expected output**  `applied -> duplicate, transitions=1, logical=1, cancel=already_terminal`
+
+Compare the counts before and after the late requests. If the ID is stale, use the complete stage because it obtains its own approval ID. Use [recording 1](demo/screenshots/01-checkpoints.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage approval`
+- PowerShell · `.\demo.ps1 -Auto -Stage approval`
+
+### 4. 11:30–11:50 · Trace the job
+
+> The step record identifies the replacement worker and its attempt. Look for the same job ID on both event receipts. This connects the worker and the CLI across processes.
+
+**Expected output**  `step=draft#0.0, attempt=1, worker=after:…, event_id=approval-1`
+
+If the line wraps, open lifecycle/after.jsonl and lifecycle/cli.jsonl under the Evidence path. Use [recording 2](demo/screenshots/02-events.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage logs`
+- PowerShell · `.\demo.ps1 -Auto -Stage logs`
+
+### 5. 11:50–12:20 · Test terminal jobs
+
+> I cancel one waiting job and let another reach its deadline. Each then receives a new approval and a cancellation. Both versions stay unchanged. Neither job publishes anything. These are fresh event IDs, so the terminal state itself prevents the transition.
+
+**Expected output**  `CANCELLED, TIMED_OUT, ignored_terminal, already_terminal, active publications=0`
+
+Watch the version before and after each request pair. If timeout takes too long, check the configured time scale after the talk. Use [recording 2](demo/screenshots/02-events.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage late`
+- PowerShell · `.\demo.ps1 -Auto -Stage late`
+
+### 6. 12:20–12:50 · Lose an ACK
+
+> The receiver stores the first request but loses the reply. The worker retries with the same publication key. We see two physical requests and one logical record. This guarantee depends on the receiver retaining that key. An interrupted model call may still run twice.
+
+**Expected output**  `created+ack_lost -> replay, publish requests=2, logical=1`
+
+Point to the replay and both counts. If the first response was delivered, verify fault injection on a fresh isolated database. Use [recording 2](demo/screenshots/02-events.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage ack`
+- PowerShell · `.\demo.ps1 -Auto -Stage ack`
+
+### 7. 12:50–13:20 · Compare scheduling
+
+> Three long jobs arrive first. Two short jobs follow from other tenants. FIFO selects the earliest eligible steps. DRR gives both light tenants a turn first here. Both stay within the same two global slots and one slot per tenant. The full experiment measures tail latency.
+
+**Expected output**  `fifo first two claims=heavy,light1 / drr first two claims=light1,light2 / peak global=2 tenant=1`
+
+Point to the first claims and both peaks. If the order differs, keep the logs. Five jobs only illustrate this backlog. Use [recording 3](demo/screenshots/03-load.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage fairness`
+- PowerShell · `.\demo.ps1 -Auto -Stage fairness`
+
+### 8. 13:20–14:00 · Reject excess work
+
+> Now I submit eight new jobs without a worker draining the queue. Six from the heavy tenant fill the shared queue, so both light requests fail. With the isolation policy, heavy gets three places and both light requests enter. Admission controls who gets in. Scheduling controls who runs next. The final PASS line confirms this run checked all eight stages.
+
+**Expected output**  `queue_full, CLI exit=2, tenant_queue_full, light1=accepted, light2=accepted`
+
+Show both rejection reasons and the final PASS line. If no rejection appears, check that the demo used queue size six and no worker drained it. Use [recording 3](demo/screenshots/03-load.png) if needed.
+
+- Bash · `bash demo.sh --auto --stage admission`
+- PowerShell · `.\demo.ps1 -Auto -Stage admission`
 
 ## Fallback plan
 
-After 20 seconds of troubleshooting, say “I’m switching to a recording of a verified run. The rest of the results you’ll see are archived.” These static screenshots show a log viewer populated from recorded standard output. The original terminal window was not captured. On macOS, run `swift demo/capture.swift` to rebuild them using the [capture script](demo/capture.swift). The [archived logs](demo/recorded) exclude SQLite files and environment variables.
+After ten seconds of trouble, stop troubleshooting on stage. Say “I’m switching to a recording of an earlier Bash run. The remaining output is a replay.” Show the corresponding [archived transcript](demo_recorded_output.txt) using `cat demo_recorded_output.txt` in Bash or `Get-Content .\demo_recorded_output.txt` in PowerShell. For a live failure, leave the original output and `*.stderr` files intact. Skip the scheduling order example if you are behind and move to the admission recording. Do not describe the recording's PASS line as a live result.
+
+The images show a log viewer populated from the recorded stdout. Rebuild them on macOS with `swift demo/capture.swift`. The [JSON records](demo/recorded) come from that same run. [Earlier logs](demo/history/57499ee) predate the terminal checks and remain historical.
 
 1. [Job creation, restart and approval](demo/screenshots/01-checkpoints.png)
-2. [Correlated logs, late approvals and a lost ACK](demo/screenshots/02-events.png)
+2. [Worker logs, late requests and a lost ACK](demo/screenshots/02-events.png)
 3. [Scheduling order and admission rejections](demo/screenshots/03-load.png)
 
 ## Optional HTTP rehearsal with Docker Compose

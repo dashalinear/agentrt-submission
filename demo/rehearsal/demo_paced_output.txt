@@ -1,0 +1,53 @@
+AgentRT | CLI + worker processes | simulated LLM | local test publisher
+Darwin | Python 3.12.16 | SQLite 3.55.0
+Evidence: results/work/demo-55n16dbt
+
+[1/8] CREATE | One tenant, one key
+  create #1 job-19deca0693254e32 created=true
+  create #2 job-19deca0693254e32 created=false  jobs=1
+  [Enter] continue
+
+[2/8] RESTART | Stop after extract COMMIT, start a different worker
+  killed pid=4219  QUEUED  checkpoints=extract#0,fetch_documents#0
+  new pid=4221  WAITING_EVENT  approval_id=apr-6d013bf7120c
+  fetch starts=1  extract starts=1  open runs=0
+  [Enter] continue
+
+[3/8] APPROVAL | Same event_id, same approval_id
+  approval-1: applied -> duplicate  transitions=1
+  SUCCEEDED  publish requests=1  logical=1
+  SUCCEEDED -> approval=ignored_terminal cancel=already_terminal
+  SUCCEEDED  version=14->14  active publications=1
+  [Enter] continue
+
+[4/8] LOGS | Correlate actual JSON records by job_id
+  step start: job_id=job-19deca0693254e32 step=draft#0.0 attempt=1
+              worker=after:195c6f3c4aba486bbe74fab55208423a
+  event applied: job_id=job-19deca0693254e32 event_id=approval-1
+  event duplicate: job_id=job-19deca0693254e32 event_id=approval-1
+  [Enter] continue
+
+[5/8] LATE | Late approvals and cancellations after cancel and timeout
+  CANCELLED -> approval=ignored_terminal cancel=already_terminal
+  CANCELLED  version=10->10  active publications=0
+  TIMED_OUT -> approval=ignored_terminal cancel=already_terminal
+  TIMED_OUT  version=10->10  active publications=0
+  [Enter] continue
+
+[6/8] ACK | Lose one reply after committing a publication
+  job-ad2077722f694ab7:publish  created+ack_lost -> replay
+  SUCCEEDED  publish requests=2  logical=1
+  [Enter] continue
+
+[7/8] FAIRNESS | Identical backlog: heavy x3 long, then light1 and light2 short
+  fifo first two claims=heavy,light1  peak global=2 tenant=1  SUCCEEDED=5
+  drr  first two claims=light1,light2  peak global=2 tenant=1  SUCCEEDED=5
+  [Enter] continue
+
+[8/8] ADMISSION | Eight creates without draining: heavy x6, light1, light2
+  drr     heavy=6/6  light1=queue_full  light2=queue_full
+          REJECTED=2  reason=queue_full  CLI exit=2
+  drr_iso heavy=3/6  light1=accepted  light2=accepted
+          REJECTED=3  reason=tenant_queue_full  CLI exit=2
+
+PASS | stage=all | elapsed=201.35 s including pauses

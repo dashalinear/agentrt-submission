@@ -1,0 +1,7 @@
+test_late_approval_and_cancel_after_cancel_or_timeout (test_defense_demo.TestDefenseDemo.test_late_approval_and_cancel_after_cancel_or_timeout) ... ok
+test_worker_and_late_cancel_after_success (test_defense_demo.TestDefenseDemo.test_worker_and_late_cancel_after_success) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.454s
+
+OK
