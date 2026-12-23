@@ -8,6 +8,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 SOURCES = [
+    ('Policy','Completed jobs per virtual second. results/tables/current/policies.csv, jobs_per_v_s. Five seeds per policy, including drain time.'),
     ('Case','Median job duration in seconds. results/verified/recovery_runs.csv, total_time_s by case, 10 jobs per case.'),
     ('Window start (s)','Queued jobs. results/verified/load_timeseries.csv, queued_total for seed 11, mean per 5 virtual seconds.'),
     ('Window start (s)','Active steps. results/verified/load_timeseries.csv, active_total for seed 11, mean per 5 virtual seconds.'),

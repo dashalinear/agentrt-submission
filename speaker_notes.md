@@ -1,153 +1,226 @@
 # AgentRT · speaker notes
 
-The first 23 slides contain 2,249 spoken words. At 120 words per minute the estimated duration is 18.7 minutes. Slides 24 and 25 are for questions. The estimate excludes pauses and the live demo.
+The first 12 slides contain 1,167 spoken words. At 130 words per minute the script takes 538.6 seconds. The 600-second plan leaves 61.4 seconds for pauses. Only the English paragraphs count toward the estimate. Slide titles and references are silent. Each whitespace-separated token counts as one word. The timings are estimates.
+
+Keep 10:00–14:00 for the live demo and 14:00–15:00 for transitions. Use slides 13–25 only for questions. See [the evidence index](slide_source_map.md) for all figures.
 
 ## 01 · AgentRT
 
-Imagine asking an agent to prepare a report from a set of documents. You approve the draft, the publishing service saves it, and the worker crashes before it can record the reply. When the worker restarts, how can it finish the job without publishing a second copy? That question led me to build AgentRT. I divided the work into steps and tested what happens when a worker stops, an event arrives twice or the queue fills up. I’ll show you where each step saves its result and how I used the receiver’s own records to count publications.
+Imagine approving a report and seeing the worker disappear just as it publishes the result. If I retry, will you receive a second report? If I do nothing, will you receive any report at all? I built AgentRT to answer that question experimentally. I killed workers, delivered approvals more than once, and let one customer fill the queue. I will show where a replacement worker resumes, why the publisher can recognize a retry, and which customers pay for shorter waits elsewhere. Then I will run the same failure and overload mechanisms live on my machine.
 
-Evidence · [src/agentrt/agent.py:48-84](src/agentrt/agent.py#L48-L84) · [src/agentrt/agent.py:130-199](src/agentrt/agent.py#L130-L199) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/publisher.py:136-159](src/agentrt/publisher.py#L136-L159) · [tests/test_recovery.py:120-137](tests/test_recovery.py#L120-L137) · [tests/test_events.py:22-39](tests/test_events.py#L22-L39) · [experiments/exp_load.py:27-43](experiments/exp_load.py#L27-L43) · [results/verified/recovery_runs.csv:52-61](results/verified/recovery_runs.csv#L52-L61).
+**00:00–00:50** · 95 words · 43.8 s at 130 wpm
 
-## 02 · What survives a worker crash?
+Evidence · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [tests/test_recovery.py](tests/test_recovery.py)
 
-The agent decides whether it has enough evidence, whether to call a tool again and when to ask a person to review the draft. The course calls the software that manages execution around the agent a harness. Mine saves progress, limits retries, accepts events and decides which ready step gets the next free slot. Suppose a reviewer goes home with the draft open. I can stop the worker for the night. The approval request and its deadline stay in the database, and another worker can resume the job when the reviewer replies. I tested that behavior independently of writing quality.
+## 02 · Why run the agent on SQLite?
 
-Evidence · [src/agentrt/agent.py:86-162](src/agentrt/agent.py#L86-L162) · [src/agentrt/worker.py:56-137](src/agentrt/worker.py#L56-L137) · [src/agentrt/store.py:205-240](src/agentrt/store.py#L205-L240) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [experiments/exp_events.py:306-359](experiments/exp_events.py#L306-L359) · [tests/test_timers_and_slots.py:22-52](tests/test_timers_and_slots.py#L22-L52) · [src/agentrt/config.py:16-28](src/agentrt/config.py#L16-L28) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16).
+The agent fetches documents, extracts facts and drafts a report. It decides whether to fetch more material, seek approval or finish. The harness is everything that lets this decision survive beyond the current process. I chose a custom runtime because I wanted to expose the transaction behind each guarantee. SQLite gives me durable records across process restarts and serializes writers. The application defines which transitions are legal and when to retry a step. Keeping everything on one host makes failures easy to reproduce. It also means the experiment tells us little about losing the machine itself.
 
-## 03 · Why I chose SQLite for a single host
+**00:50–01:40** · 96 words · 44.3 s at 130 wpm
 
-I built the runtime in Python with SQLite so I could trace a step from the moment a worker claims it to the moment the result becomes durable on one host. SQLite serializes writes and commits related changes together. I defined the allowed state transitions, the unique keys and the rules for reclaiming unfinished work. When a worker dies, SQLite’s write-ahead log lets another process recover committed state. There is a limit to that guarantee. With synchronous set to NORMAL, a power failure can erase recent commits. Testing a whole machine failure would require a separate experiment.
+Evidence · [src/agentrt/agent.py](src/agentrt/agent.py) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/worker.py](src/agentrt/worker.py)
 
-Evidence · [src/agentrt/db.py:44-96](src/agentrt/db.py#L44-L96) · [src/agentrt/db.py:213-255](src/agentrt/db.py#L213-L255) · [src/agentrt/states.py:17-36](src/agentrt/states.py#L17-L36) · [src/agentrt/store.py:426-474](src/agentrt/store.py#L426-L474) · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [src/agentrt/db.py:1-36](src/agentrt/db.py#L1-L36) · [src/agentrt/worker.py:56-137](src/agentrt/worker.py#L56-L137).
+## 03 · What survives a worker restart?
 
-## 04 · The worker calls providers outside the transaction
+Follow a job from left to right. An HTTP request or a CLI command enters the store. A worker claims one ready step, runs it outside the database transaction, and saves the outcome. The job can return to the queue many times. If it needs a person, the worker stores an approval identifier and releases its slot. A valid reply makes the job eligible again. The four terminal states have no outgoing transitions. Notice the separate publisher database. No SQLite transaction in the worker can commit both databases together. That boundary explains why retries need several different identities.
 
-Follow one request through this diagram. I submit a job through the API or the command line. A worker claims a ready step, records the attempt and releases the database write lock before it fetches documents or calls a model. The publishing service keeps its own database and request log. In Docker Compose, the worker contacts that service over HTTP. In the offline experiment, a local client calls the same receiver code. That setup lets me inject a lost reply but tells me little about actual network failures. The job ID connects the attempts, incoming events and publication record.
+**01:40–02:30** · 98 words · 45.2 s at 130 wpm
 
-Evidence · [docker-compose.yml:3-35](docker-compose.yml#L3-L35) · [src/agentrt/runtime.py:11-25](src/agentrt/runtime.py#L11-L25) · [src/agentrt/cli.py:116-152](src/agentrt/cli.py#L116-L152) · [src/agentrt/api.py:56-98](src/agentrt/api.py#L56-L98) · [src/agentrt/worker.py:90-100](src/agentrt/worker.py#L90-L100) · [src/agentrt/worker.py:156-184](src/agentrt/worker.py#L156-L184) · [src/agentrt/publisher.py:203-249](src/agentrt/publisher.py#L203-L249) · [experiments/exp_recovery.py:1-8](experiments/exp_recovery.py#L1-L8) · [src/agentrt/logs.py:12-29](src/agentrt/logs.py#L12-L29) · [results/verified/recovery_meta.json:1-19](results/verified/recovery_meta.json#L1-L19) · [src/agentrt/publisher.py:194-250](src/agentrt/publisher.py#L194-L250).
+Evidence · [src/agentrt/api.py](src/agentrt/api.py) · [src/agentrt/cli.py](src/agentrt/cli.py) · [src/agentrt/runtime.py](src/agentrt/runtime.py) · [src/agentrt/states.py](src/agentrt/states.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py)
 
-## 05 · The queue connects steps and retries
+## 04 · Which retries can change the result?
 
-Look at the arrow from RUNNING back to QUEUED. When a step finishes, the job can rejoin the queue and compete with other jobs for its next step. A draft that needs approval enters WAITING_EVENT. Approval lets the job move forward, while a rejection can send the draft back for revision. A job can end in four ways. It can succeed, fail, be cancelled or time out. Once it reaches any of those states, a database trigger blocks further updates to that job row. I tested this by trying to change the row directly in SQLite.
+Creation uses a key scoped to the tenant. Sending the same request again returns the original job. Approval has two identities. The event identifier detects a replay, while the approval identifier connects the response to the correct draft. For an outgoing notification, the store saves an outbox row with the state change. If the relay crashes after sending, the same message can arrive again. For publication I use a stable key that the receiver remembers. The receiver can return its existing record when a reply disappears. That guarantee stops at this receiver. A model can still perform the same computation twice.
 
-Evidence · [src/agentrt/states.py:12-36](src/agentrt/states.py#L12-L36) · [src/agentrt/db.py:66-96](src/agentrt/db.py#L66-L96) · [src/agentrt/store.py:205-240](src/agentrt/store.py#L205-L240) · [src/agentrt/store.py:373-391](src/agentrt/store.py#L373-L391) · [tests/test_states.py:16-66](tests/test_states.py#L16-L66) · [src/agentrt/states.py:13-36](src/agentrt/states.py#L13-L36).
+**02:30–03:20** · 101 words · 46.6 s at 130 wpm
 
-## 06 · An approval has to match the current draft
+Evidence · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py) · [tests/test_events.py](tests/test_events.py) · [tests/test_idempotency.py](tests/test_idempotency.py) · [tests/test_relay.py](tests/test_relay.py)
 
-Suppose a reviewer approves yesterday’s draft just as a new version arrives. The job ID alone cannot distinguish the two drafts. The request path identifies the job, and the body supplies the event ID, event type and payload. The payload must identify the current approval request. The database checks each event ID globally, so a second delivery counts as a duplicate. Even a fresh event ID cannot make an old approval valid. For a finished job, a late reply adds a receipt and leaves the result intact. Cancellation can arrive in any active state, even before review begins.
+## 05 · A retry can repeat work without a second publication
 
-Evidence · [src/agentrt/api.py:24-27](src/agentrt/api.py#L24-L27) · [src/agentrt/api.py:80-93](src/agentrt/api.py#L80-L93) · [src/agentrt/db.py:128-151](src/agentrt/db.py#L128-L151) · [src/agentrt/store.py:163-229](src/agentrt/store.py#L163-L229) · [tests/test_events.py:22-63](tests/test_events.py#L22-L63) · [results/verified/events_summary.json:86-121](results/verified/events_summary.json#L86-L121) · [src/agentrt/api.py:35-97](src/agentrt/api.py#L35-L97) · [src/agentrt/store.py:175-240](src/agentrt/store.py#L175-L240).
+I tested four failure families with ten jobs per row. After extraction, the next worker reused the saved result. During a model call, the outcome was unknown. Both replacement workers waited for the lease, even when the new process reused the old name. After publication, I tested a crash before the checkpoint and a lost acknowledgement with the worker still alive. Each group sent twenty requests and produced ten logical publications. Finally, persistent errors exhausted four attempts and ended in failure. The zero duplicate count comes from the receiver. An interrupted provider call could still incur a charge.
 
-## 07 · The receiver makes publication retries safe
+**03:20–04:10** · 98 words · 45.2 s at 130 wpm
 
-I use two separate keys. A tenant can repeat a create request with the same key and get the original job ID back. For publication I combine that job ID with the operation name. Suppose the receiver saves the report and the worker crashes before recording success. On retry the worker sends the same saved report under the same publication key. The receiver compares the content hash and returns the original publication ID. In the test, two physical requests produced one logical publication. Changing the content under that key causes a conflict. The receiver must retain its record for this to work.
+Evidence · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/verified/recovery_calls.jsonl](results/verified/recovery_calls.jsonl) · [results/verified/recovery_step_runs.jsonl](results/verified/recovery_step_runs.jsonl) · [experiments/exp_recovery.py](experiments/exp_recovery.py)
 
-Evidence · [src/agentrt/db.py:43-48](src/agentrt/db.py#L43-L48) · [src/agentrt/store.py:116-136](src/agentrt/store.py#L116-L136) · [src/agentrt/agent.py:171-199](src/agentrt/agent.py#L171-L199) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [tests/test_idempotency.py:15-23](tests/test_idempotency.py#L15-L23) · [tests/test_idempotency.py:56-84](tests/test_idempotency.py#L56-L84) · [tests/test_recovery.py:120-137](tests/test_recovery.py#L120-L137).
+## 06 · When cancellation and completion race
 
-## 08 · Recovery time depends on the failed step
+A deadline is a timestamp, while a timeout is a committed state. This distinction matters when messages arrive together. Approval and completion check the clock inside their write transaction. Cancellation can still win after the nominal deadline if the timeout has yet to commit. Once a terminal change commits, the other writers cannot revive the job. Cancellation prevents new claims, although an external operation can finish later. For the test publisher, a withdrawal marker prevents even a delayed request from recreating an active publication. That compensation depends on the receiver. A delivered email would require a different policy.
 
-I measured normal execution first, then introduced four kinds of failure. Between steps, the new worker reused saved results without calling the tools again. During generation, it had to wait for the lease to expire, even when it reused the old worker’s name. I measured recovery from the new worker’s ready signal to the start of the first resumed step. In both publication scenarios the receiver recorded 20 requests for 10 publications, with zero duplicates in each scenario. Finally, I made a transient error recur until the job exhausted its four attempts and failed with a recorded reason.
+**04:10–05:00** · 98 words · 45.2 s at 130 wpm
 
-Evidence · [experiments/exp_recovery.py:27-47](experiments/exp_recovery.py#L27-L47) · [experiments/exp_recovery.py:78-107](experiments/exp_recovery.py#L78-L107) · [experiments/exp_recovery.py:113-132](experiments/exp_recovery.py#L113-L132) · [experiments/exp_recovery.py:147-173](experiments/exp_recovery.py#L147-L173) · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [tests/test_retry.py:14-29](tests/test_retry.py#L14-L29) · [tests/test_ownership.py:60-83](tests/test_ownership.py#L60-L83) · [results/verified/recovery_runs.csv:1-71](results/verified/recovery_runs.csv#L1-L71) · [results/verified/recovery_meta.json:1-80](results/verified/recovery_meta.json#L1-L80) · [experiments/report_data.py:53-94](experiments/report_data.py#L53-L94).
+Evidence · [results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e2_timeout.csv](results/verified/events_e2_timeout.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e5_races.csv](results/verified/events_e5_races.csv) · [results/verified/events_e6_restart_wait.csv](results/verified/events_e6_restart_wait.csv) · [tests/test_races.py](tests/test_races.py) · [tests/test_relay.py](tests/test_relay.py) · [src/agentrt/store.py](src/agentrt/store.py)
 
-## 09 · A lease cannot tell us what the model billed
+## 07 · An approval changes state before work resumes
 
-The hardest case is a model call whose reply disappears. The ledger shows when the call started but has no completion record. The provider may already have generated the text and charged for it. Once the lease expires, another worker can repeat the step. Before saving a result, the runtime checks the worker instance, lease token, expiry and open attempt. This check, called fencing, blocks stale local writes. It cannot recall a request already sent. Both crash variants repeated ten calls each. I estimated the extra tokens separately. Only the provider’s billing records could establish the actual cost.
+The first three rows start when the store receives the event. The transition happens inside the transaction. The caller observes a later return after commit. A worker still has to claim the next step. For cancellation, I measure until the last local attempt closes. Sixteen jobs were actually running when cancellation took effect, so I treat that tail as indicative. This clock cannot tell me when a remote model stopped. A job waiting for a person keeps its admission place but consumes no execution slot. That distinction lets other jobs proceed without opening a hole in the queue limit.
 
-Evidence · [src/agentrt/ledger.py:38-61](src/agentrt/ledger.py#L38-L61) · [src/agentrt/store.py:280-330](src/agentrt/store.py#L280-L330) · [src/agentrt/store.py:353-369](src/agentrt/store.py#L353-L369) · [tests/test_ownership.py:11-58](tests/test_ownership.py#L11-L58) · [experiments/exp_recovery.py:124-145](experiments/exp_recovery.py#L124-L145) · [tests/test_recovery.py:68-89](tests/test_recovery.py#L68-L89) · [results/verified/recovery_runs.csv:1-71](results/verified/recovery_runs.csv#L1-L71) · [results/verified/recovery_meta.json:82-96](results/verified/recovery_meta.json#L82-L96) · [src/agentrt/store.py:290-326](src/agentrt/store.py#L290-L326).
+**05:00–05:50** · 99 words · 45.7 s at 130 wpm
 
-## 10 · The first valid terminal transition wins
+Evidence · [results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e7_cancel_stop.csv](results/verified/events_e7_cancel_stop.csv) · [results/verified/events_transitions.jsonl](results/verified/events_transitions.jsonl) · [tests/test_timers_and_slots.py](tests/test_timers_and_slots.py) · [tests/test_admission.py](tests/test_admission.py)
 
-I tested timely approvals, missing replies, duplicates, late events, races and restarts during review. In 300 race trials I scheduled cancellation within 50 milliseconds on either side of the deadline. The first valid terminal transition to commit wins. Cancellation can still win after the deadline if the timer has yet to commit. A valid approval and a worker finishing a step each check the time inside their transaction. The receiver withdrew 20 publications. No job reached a terminal state twice, and no unsuccessful job retained a publication. The proportions of outcomes can change when we repeat the experiment.
+## 08 · What changes between FIFO and DRR?
 
-Evidence · [experiments/exp_events.py:197-211](experiments/exp_events.py#L197-L211) · [src/agentrt/store.py:163-173](src/agentrt/store.py#L163-L173) · [src/agentrt/store.py:205-229](src/agentrt/store.py#L205-L229) · [src/agentrt/store.py:353-369](src/agentrt/store.py#L353-L369) · [src/agentrt/store.py:400-413](src/agentrt/store.py#L400-L413) · [tests/test_races.py:35-58](tests/test_races.py#L35-L58) · [src/agentrt/store.py:475-490](src/agentrt/store.py#L475-L490) · [src/agentrt/publisher.py:114-131](src/agentrt/publisher.py#L114-L131) · [results/verified/events_summary.json:123-171](results/verified/events_summary.json#L123-L171) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16) · [tests/test_relay.py](tests/test_relay.py) · [src/agentrt/store.py:162-240](src/agentrt/store.py#L162-L240) · [src/agentrt/store.py:353-394](src/agentrt/store.py#L353-L394).
+For the load experiment I generated five arrival traces and replayed each one across the policies. One heavy tenant competes with two lighter tenants for short and long jobs. A steady phase leads into a burst and then recovery. FIFO selects the oldest eligible step. Deficit round robin gives tenants credit and charges the estimated cost of a step. Waiting raises priority within a tenant. The first comparison keeps the resources fixed. The isolation experiment adds both a slot cap and an admission quota per tenant. Every time reported in this experiment uses virtual seconds.
 
-## 11 · Local cancellation can outlast the state change
+**05:50–06:40** · 95 words · 43.8 s at 130 wpm
 
-For 100 timely approvals, I measured the interval from receipt to the timestamp recorded inside the transition. The median was 0.035 milliseconds and the 95th percentile was 1.312 milliseconds. Waiting for the transaction to return raised that percentile to 2.602 milliseconds for the same 100 events. These were local calls. I also measured the time from the cancellation timestamp to the end of an active step. Only 16 jobs were running. Their median was about 48 milliseconds and their estimated 95th percentile was about 95 milliseconds. This experiment cannot tell us how long a remote service kept working.
+Evidence · [experiments/exp_load.py](experiments/exp_load.py) · [results/verified/load_meta.json](results/verified/load_meta.json) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [src/agentrt/scheduler.py](src/agentrt/scheduler.py) · [src/agentrt/api.py](src/agentrt/api.py)
 
-Evidence · [experiments/exp_events.py:69-95](experiments/exp_events.py#L69-L95) · [experiments/exp_events.py:361-400](experiments/exp_events.py#L361-L400) · [src/agentrt/store.py:176-203](src/agentrt/store.py#L176-L203) · [results/verified/events_summary.json:19-55](results/verified/events_summary.json#L19-L55) · [results/verified/events_summary.json:462-490](results/verified/events_summary.json#L462-L490) · [results/verified/events_e1_approval.csv:1-101](results/verified/events_e1_approval.csv#L1-L101) · [results/verified/events_e7_cancel_stop.csv:1-46](results/verified/events_e7_cancel_stop.csv#L1-L46) · [results/verified/events_summary.json:86-121](results/verified/events_summary.json#L86-L121) · [results/verified/events_transitions.jsonl](results/verified/events_transitions.jsonl).
+## 09 · DRR cuts tail waits for both light tenants
 
-## 12 · Waiting for approval frees an execution slot
+Look at the short jobs for light one. Among successful jobs, the ninety-fifth percentile fell from almost forty-eight seconds under FIFO to about one second under DRR. When we include admitted jobs that expired, the FIFO tail rises to roughly fifty-nine seconds. Each number in parentheses counts jobs in that particular group. I sum all ready intervals for one job before computing the percentile. Rejected arrivals have no observed wait. Now look at long jobs from the heavy tenant. Their tail became substantially worse. Improving access for light tenants moved waiting time elsewhere.
 
-I set the execution limit to one slot and submitted a job that needed approval. Once it was waiting, I submitted a second job for the same tenant. The second job finished while the first was still waiting for a reply. Entering WAITING_EVENT closes the current attempt and frees the slot. The waiting job still counts toward the limit on admitted jobs. Imagine filling the queue with new work while hundreds of drafts await review. If the waiting jobs had lost their reservations, a wave of approvals could push the queue over its limit. I tested that case separately.
+**06:40–07:30** · 93 words · 42.9 s at 130 wpm
 
-Evidence · [tests/test_timers_and_slots.py:38-52](tests/test_timers_and_slots.py#L38-L52) · [tests/test_admission.py:8-38](tests/test_admission.py#L8-L38) · [src/agentrt/store.py:125-143](src/agentrt/store.py#L125-L143) · [src/agentrt/store.py:252-267](src/agentrt/store.py#L252-L267) · [src/agentrt/store.py:377-392](src/agentrt/store.py#L377-L392) · [results/verified/loadappr_timeseries.csv](results/verified/loadappr_timeseries.csv) · [results/verified/loadappr_meta.json](results/verified/loadappr_meta.json) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16).
+Evidence · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
 
-## 13 · Scheduling and admission solve different problems
+## 10 · Stricter isolation costs throughput
 
-Imagine one tenant filling the queue with expensive jobs. FIFO selects the eligible step that has been ready longest. Deficit round robin, or DRR, keeps a credit balance for each tenant. On each round I add credit according to the tenant’s weight and charge the estimated duration of each step it receives. Within a tenant’s queue, waiting gradually raises a step’s effective priority. This is called aging. It gives older requests a better chance against new arrivals. Admission happens earlier. A full shared queue can reject even a rare request, so I also tested limits for each tenant.
+The smallest current group has one hundred and twenty-seven successes. Each policy still has only five independent arrival traces. I use whole seeds for resampling because jobs inside a burst affect each other. The older Windows and Linux runs provide context, and I keep them separate. In the current study DRR completed slightly more jobs than FIFO, while more deadlines expired. The isolated variant protected light arrivals but left slots idle when only the heavy tenant had eligible work. Even the best queue policy here cannot interrupt a long step already in progress. That limits the benefit for short jobs.
 
-Evidence · [src/agentrt/scheduler.py:17-97](src/agentrt/scheduler.py#L17-L97) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/api.py:56-67](src/agentrt/api.py#L56-L67) · [experiments/exp_load.py:35-43](experiments/exp_load.py#L35-L43) · [tests/test_scheduling.py:65-77](tests/test_scheduling.py#L65-L77) · [tests/test_scheduling.py:96-116](tests/test_scheduling.py#L96-L116) · [experiments/exp_load.py:27-78](experiments/exp_load.py#L27-L78) · [src/agentrt/api.py](src/agentrt/api.py).
+**07:30–08:20** · 100 words · 46.2 s at 130 wpm
 
-## 14 · Five arrival traces drive all three policies
+Evidence · [results/tables/windows/groups.csv](results/tables/windows/groups.csv) · [results/tables/linux/groups.csv](results/tables/linux/groups.csv) · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/tables/current/runs.csv](results/tables/current/runs.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
 
-I generated five arrival traces in advance using seeds 11 through 15. Every policy saw the same 2,994 requests from three tenants, each with a mix of short and long jobs. I began with moderate demand, increased one tenant’s arrival rate between virtual seconds 150 and 240, then watched the queue recover. One virtual second took a tenth of a real second. Every policy had six execution slots. In the isolation experiment, I limited each tenant to three slots and 100 admitted jobs. That changes two constraints together, so we can only measure their combined effect here.
+## 11 · Which results can we reproduce?
 
-Evidence · [experiments/exp_load.py:27-74](experiments/exp_load.py#L27-L74) · [experiments/exp_load.py:99-113](experiments/exp_load.py#L99-L113) · [experiments/exp_load.py:223-231](experiments/exp_load.py#L223-L231) · [experiments/exp_load.py:243-264](experiments/exp_load.py#L243-L264) · [experiments/part3_audit.py:158-190](experiments/part3_audit.py#L158-L190) · [experiments/part3_audit.py:205-231](experiments/part3_audit.py#L205-L231) · [results/verified/load_meta.json:13-84](results/verified/load_meta.json#L13-L84) · [results/tables/current/runs.csv:1-16](results/tables/current/runs.csv#L1-L16) · [results/tables/current/checks.json](results/tables/current/checks.json).
+I pinned the Python patch version for the workflow and container. The Linux job at the revision shown here passed ninety tests, including concurrent HTTP requests. Windows ran the PowerShell demo. Later branch changes need their own checks. The report generator rebuilds the tables from saved observations, while a fresh experiment can produce different race proportions. For failure and load tests I used a simulator. Separately, each real model archive contains three ordinary jobs. The local model made nine calls, including three decisions. The server archive records six draft calls. Neither sample establishes performance under production load.
 
-## 15 · DRR cuts tail waits for both smaller tenants
+**08:20–09:10** · 97 words · 44.8 s at 130 wpm
 
-Look at short jobs from light1. Under FIFO, the 95th percentile wait was 47.80 virtual seconds across 301 successful jobs. With DRR it fell to 1.19 seconds across 345 successes, even though the median rose slightly. Long jobs from heavy saw a longer tail under DRR. To get one observation per successful job, I added every interval it spent waiting for a ready step to start. The report shows the variation across runs. For the bootstrap I resampled entire traces to preserve dependencies within each one. With just five traces, the interval is approximate, especially for small groups.
+Evidence · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
 
-Evidence · [experiments/exp_load.py:174-196](experiments/exp_load.py#L174-L196) · [experiments/part3_audit.py:37-46](experiments/part3_audit.py#L37-L46) · [experiments/part3_audit.py:64-92](experiments/part3_audit.py#L64-L92) · [experiments/part3_audit.py:254-269](experiments/part3_audit.py#L254-L269) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [results/tables/current/groups.csv:1-19](results/tables/current/groups.csv#L1-L19) · [results/tables/current/by_seed.csv:1-91](results/tables/current/by_seed.csv#L1-L91) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv).
+## 12 · What the evidence supports
 
-## 16 · Tenant quotas protect admission at a cost
+For recovery, the strongest evidence is in the receiving service. I can count actual publication records independently of how many requests the worker sent. For lifecycle correctness, I can inspect the transition history and compare it with the legal states. For scheduling, I can replay the same arrivals and show who waited, who finished and who lost admission. Finally, the repository keeps the raw measurements and the scripts needed to check those claims. The limits are a single host and small model samples. I will now stop a real worker and show the records it leaves behind.
 
-DRR completed 2,135 jobs compared with 2,108 for FIFO. It admitted more work and also let more jobs reach their deadlines unfinished. The two smaller tenants saw 20 and 19 rejections respectively. With tenant quotas, both counts fell to zero, but total throughput dropped. I calculate throughput by dividing successful completions by the total run time in virtual seconds. The work shares answer a different question. They count the time each tenant spent on successful steps during the burst, including steps from jobs that later expired. That explains why resource shares can differ from shares of finished reports.
+**09:10–10:00** · 97 words · 44.8 s at 130 wpm
 
-Evidence · [experiments/part3_audit.py:253-296](experiments/part3_audit.py#L253-L296) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [experiments/exp_load.py:99-113](experiments/exp_load.py#L99-L113) · [experiments/exp_load.py:165-201](experiments/exp_load.py#L165-L201) · [results/tables/current/policies.csv:1-4](results/tables/current/policies.csv#L1-L4) · [experiments/part3_audit.py:270-299](experiments/part3_audit.py#L270-L299).
+Evidence · [REPORT.md](REPORT.md) · [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md) · [demo/run.py](demo/run.py) · [demo_script.md](demo_script.md)
 
-## 17 · The queue drains as the burst subsides
+## 10:00–14:00 · Live demonstration
 
-Both charts use the arrival trace for seed 11. I first look at how the queue grows as demand rises, then compare it with the number of active steps. If jobs are waiting while slots sit idle, I check which tenants own those jobs and which quotas apply. A single point on the chart cannot establish the cause. The five-second averages can also hide short peaks, and periodic samples can miss them entirely. To verify the limits, I counted overlaps across every recorded step interval and calculated the maximum for the whole system and for each tenant.
+The [demo script](demo_script.md) contains 351 spoken words in eight passages. At 130 words per minute that is 162.0 seconds of speech. The [paced Bash test](demo/rehearsal/README.md) measured the terminal output and pauses. For the estimate, start each passage when the result appears.
 
-Evidence · [experiments/exp_load.py:115-143](experiments/exp_load.py#L115-L143) · [experiments/exp_load.py:210-227](experiments/exp_load.py#L210-L227) · [experiments/exp_load.py:257-264](experiments/exp_load.py#L257-L264) · [experiments/part3_audit.py:50-58](experiments/part3_audit.py#L50-L58) · [experiments/part3_audit.py:205-240](experiments/part3_audit.py#L205-L240) · [results/verified/load_timeseries.csv](results/verified/load_timeseries.csv) · [results/tables/current/runs.csv:1-16](results/tables/current/runs.csv#L1-L16) · [defence/slides.py](defence/slides.py).
+| Window | Stage | Words | Speech (s) | Margin (s) |
+| --- | --- | --- | --- | --- |
+| 10:00–10:20 | Create twice | 28 | 12.9 | 6.8 |
+| 10:20–10:55 | Kill and resume | 56 | 25.8 | 8.7 |
+| 10:55–11:30 | Replay approval | 47 | 21.7 | 12.7 |
+| 11:30–11:50 | Trace the job | 29 | 13.4 | 6.6 |
+| 11:50–12:20 | Test terminal jobs | 41 | 18.9 | 5.8 |
+| 12:20–12:50 | Lose an ACK | 44 | 20.3 | 9.2 |
+| 12:50–13:20 | Compare scheduling | 46 | 21.2 | 1.8 |
+| 13:20–14:00 | Reject excess work | 60 | 27.7 | 10.9 |
 
-## 18 · The comparison changes with the set of jobs
+## 14:00–15:00 · Reserve
 
-A short job can wait behind a long step because the scheduler only assigns a slot when it becomes available. The job must compete again after each step. For short jobs from heavy, the 95th percentile waits across all successes were close, with DRR slightly lower. The two groups contained different arrivals. I kept the 585 arrivals that succeeded under both policies. For those same jobs, the 95th percentile was 29.35 virtual seconds under FIFO and 53.62 under DRR. The comparison reversed. This selection still excludes rejections and missed deadlines, so I report losses and throughput alongside wait times.
+Leave this minute for switching windows, slower commands and closing remarks. If a live step fails, identify any recording before showing it.
 
-Evidence · [src/agentrt/worker.py:90-100](src/agentrt/worker.py#L90-L100) · [src/agentrt/store.py:373-391](src/agentrt/store.py#L373-L391) · [experiments/part3_audit.py:270-296](experiments/part3_audit.py#L270-L296) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [experiments/part3_audit.py:339-354](experiments/part3_audit.py#L339-L354) · [results/tables/current/matched.csv:1-2](results/tables/current/matched.csv#L1-L2) · [results/tables/current/by_priority.csv](results/tables/current/by_priority.csv) · [src/agentrt/scheduler.py:18-100](src/agentrt/scheduler.py#L18-L100).
+## Backup slides
 
-## 19 · Six questions about the execution contract
+## 13 · Where each record lives
 
-Here are my answers to the six course questions. SQLite stores job state and completed step results. When a transition requires a notification, the same transaction adds it to the outbox so a relay can send it after a crash. Unfinished computations can repeat. The receiver uses a key to prevent duplicate publications. In a race, the first valid terminal commit wins after the handler applies its time checks. DRR allocates work, while admission quotas reject excess requests. Finally, SQLite supplies local atomicity. I implemented the transition rules, recovery policy and message delivery logic in the application.
+The jobs row points to the continuation. A checkpoint stores output for a logical step. An attempt can end without that checkpoint. The outbox and the external publication database answer different recovery questions.
 
-Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/db.py:244-255](src/agentrt/db.py#L244-L255) · [src/agentrt/store.py:70-109](src/agentrt/store.py#L70-L109) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/worker.py:113-137](src/agentrt/worker.py#L113-L137) · [src/agentrt/scheduler.py:37-97](src/agentrt/scheduler.py#L37-L97) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [docs/answers.md](docs/answers.md) · [REPORT.md](REPORT.md).
+**Backup** · 33 words · 15.2 s at 130 wpm
 
-## 20 · What the test runs establish
+Evidence · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py)
 
-I ran the local subset on macOS and checked the separate GitHub Actions logs for commit 276114c. The local subset passed 51 checks. Linux ran the full suite at that commit on Python 3.13.7 and passed 90 tests, including concurrent HTTP creation, approval and cancellation. The two counts overlap, so I never add them. Both Bash and Windows PowerShell completed all eight demo stages. For reproducibility, I would check the exact revision before citing a green run. The English revision includes five more regression tests and stronger evidence checks. It needs its own CI result.
+## 14 · How retries stop
 
-Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/submission_checks.txt](results/verified/submission_checks.txt) · [tests/test_submission.py](tests/test_submission.py) · [results/ci-276114c/actions.json:1-12](results/ci-276114c/actions.json#L1-L12) · [results/ci-276114c/linux-checks.txt:1-99](results/ci-276114c/linux-checks.txt#L1-L99) · [results/ci-276114c/windows-demo.txt:1-41](results/ci-276114c/windows-demo.txt#L1-L41) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
+The relay reserves an attempt before sending so a crash cannot reset its retry budget. A dead letter requires explicit replay. Keep the receiver's deduplication key stable even when an operator intervenes.
 
-## 21 · Two archived runs used real language models
+**Backup** · 32 words · 14.8 s at 130 wpm
 
-I kept the two archived runs with real models separate. In the local Ollama run, three jobs made nine calls. Six generated text and three selected an action. Each of those three decisions requested approval. The server run has six draft calls for three jobs and no recorded model decisions. Pooling the call counts would obscure that difference. These records also give us too little evidence to assess how well a model chooses tools. Separate tests exercise the tool branch. For repeatable crashes and large loads, I used a simulator whose delays I could control.
+Evidence · [src/agentrt/config.py](src/agentrt/config.py) · [src/agentrt/store.py](src/agentrt/store.py) · [tests/test_relay.py](tests/test_relay.py)
 
-Evidence · [results/real_llm/summary.json:1-5](results/real_llm/summary.json#L1-L5) · [results/real_llm/summary.json:26-108](results/real_llm/summary.json#L26-L108) · [results/real_llm/calls.jsonl:1-9](results/real_llm/calls.jsonl#L1-L9) · [results/real_llm_server/summary.json:26-80](results/real_llm_server/summary.json#L26-L80) · [results/real_llm_server/calls.jsonl:1-6](results/real_llm_server/calls.jsonl#L1-L6) · [tests/test_decide.py:40-73](tests/test_decide.py#L40-L73) · [experiments/exp_recovery.py:27-47](experiments/exp_recovery.py#L27-L47) · [experiments/exp_load.py:70-98](experiments/exp_load.py#L70-L98) · [tests/test_decide.py](tests/test_decide.py).
+## 15 · How long recovery takes
 
-## 22 · What would change in production?
+Job duration includes downtime. Ready to resume starts later, after the replacement process announces availability. The interrupted scenarios recorded ten uncertain calls each. A price estimate does not establish a provider bill.
 
-Before deploying this service, I would define how much downtime and load we could tolerate. Today all coordination depends on one host and SQLite allows a single writer at a time. I would test restoring a backup and simulate losing the entire host. Moving to several machines would require shared storage and new tests for how workers claim steps during failover. I would also add tenant authorization, alerts for undelivered messages and reconciliation against provider bills. Throughout that change I would keep the receiver’s deduplication contract. A local transaction alone cannot prevent an external service from publishing twice.
+**Backup** · 32 words · 14.8 s at 130 wpm
 
-Evidence · [src/agentrt/db.py:213-255](src/agentrt/db.py#L213-L255) · [docker-compose.yml:3-35](docker-compose.yml#L3-L35) · [src/agentrt/api.py:30-100](src/agentrt/api.py#L30-L100) · [src/agentrt/store.py:501-548](src/agentrt/store.py#L501-L548) · [src/agentrt/publisher.py:69-134](src/agentrt/publisher.py#L69-L134) · [experiments/exp_recovery.py:124-145](experiments/exp_recovery.py#L124-L145) · [FIXES_AND_LIMITATIONS.md](FIXES_AND_LIMITATIONS.md) · [src/agentrt/store.py:493-549](src/agentrt/store.py#L493-L549).
+Evidence · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/verified/recovery_calls.jsonl](results/verified/recovery_calls.jsonl) · [experiments/exp_recovery.py](experiments/exp_recovery.py)
 
-## 23 · What the live demo can establish
+## 16 · What happened in the event trials?
 
-I’ll finish with four checks we can repeat here. First, I’ll stop a worker and show which step the next worker starts. Second, I’ll submit the same approval twice and check how many publications the receiver actually recorded. Third, I’ll fill the queue and show what an extra request receives. We can then compare a shared limit with tenant quotas and see what happens to another tenant. Finally, we can pick a row from the results table and recalculate it from the underlying observations. I’ll point out which checks still need a run in the target environment.
+Five restarts per variant establish the observed behavior. When the deadline expired during downtime, the worker could finalize the job just before its readiness marker. That ordering explains a small negative interval in the raw log.
 
-Evidence · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [tests/test_events.py:22-39](tests/test_events.py#L22-L39) · [tests/test_admission.py:8-38](tests/test_admission.py#L8-L38) · [tests/test_scheduling.py:65-77](tests/test_scheduling.py#L65-L77) · [experiments/part3_audit.py:254-269](experiments/part3_audit.py#L254-L269) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [demo_script.md](demo_script.md) · [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md) · [results/verified/recovery_runs.csv:42-61](results/verified/recovery_runs.csv#L42-L61).
+**Backup** · 36 words · 16.6 s at 130 wpm
 
-## 24 · Backup  /  How to trace a single job
+Evidence · [results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e2_timeout.csv](results/verified/events_e2_timeout.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e5_races.csv](results/verified/events_e5_races.csv) · [results/verified/events_e6_restart_wait.csv](results/verified/events_e6_restart_wait.csv) · [results/verified/events_e7_cancel_stop.csv](results/verified/events_e7_cancel_stop.csv) · [experiments/exp_events.py](experiments/exp_events.py)
 
-To reconstruct a job’s history, I start with the jobs table. It gives me the current state, version, deadline and next step. Then I compare step_results with step_runs. A composite key identifies the saved result for each step, while each physical attempt has its own row in step_runs. That lets me spot repeated work even when there is only one saved result. The transitions table shows the sequence of states. For incoming events, I compare unique events with all delivery receipts. For outgoing messages, I inspect the outbox. Finally, I look up the publication key in the receiver’s database.
+## 17 · FIFO waiting times by tenant and class
 
-Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:55-96](src/agentrt/db.py#L55-L96) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/publisher.py:22-43](src/agentrt/publisher.py#L22-L43) · [src/agentrt/publisher.py:136-159](src/agentrt/publisher.py#L136-L159) · [experiments/exp_recovery.py:113-132](experiments/exp_recovery.py#L113-L132) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py).
+FIFO exposes how excluding expired jobs changes the tail. Compare light one short across both columns and check the number of deadline losses in the same row.
 
-## 25 · Backup  /  Retries have separate limits
+**Backup** · 27 words · 12.5 s at 130 wpm
 
-These are the service defaults. A worker takes a lease for three seconds and aims to renew it every 250 milliseconds. A new process with the same name must still wait for the previous lease to expire. Each step gets up to four attempts. Retry delays grow exponentially with a cap and some random variation. Outgoing notifications have a separate counter. After eight unacknowledged attempts, a message can enter the dead-letter queue, or DLQ. I use the dlq command to inspect the cause, fix the problem and replay the original message ID so the receiver can recognize a repeat.
+Evidence · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
 
-Evidence · [src/agentrt/config.py:17-26](src/agentrt/config.py#L17-L26) · [src/agentrt/config.py:35-62](src/agentrt/config.py#L35-L62) · [src/agentrt/store.py:394-451](src/agentrt/store.py#L394-L451) · [src/agentrt/store.py:492-548](src/agentrt/store.py#L492-L548) · [src/agentrt/cli.py:82-85](src/agentrt/cli.py#L82-L85) · [src/agentrt/cli.py:129-135](src/agentrt/cli.py#L129-L135) · [src/agentrt/publisher.py:132-140](src/agentrt/publisher.py#L132-L140) · [tests/test_relay.py:59-116](tests/test_relay.py#L59-L116) · [tests/test_relay.py:119-158](tests/test_relay.py#L119-L158) · [src/agentrt/config.py:16-64](src/agentrt/config.py#L16-L64) · [src/agentrt/cli.py](src/agentrt/cli.py) · [tests/test_relay.py](tests/test_relay.py).
+## 18 · DRR waiting times by tenant and class
+
+Under DRR both light tenants avoid expiry in these traces, but the queue can still reject their arrivals. The heavy short group carries the deadline losses.
+
+**Backup** · 26 words · 12.0 s at 130 wpm
+
+Evidence · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 19 · ISO waiting times by tenant and class
+
+ISO trades more rejections for isolation. The two quotas change together, so this study cannot assign the entire effect to either quota alone.
+
+**Backup** · 23 words · 10.6 s at 130 wpm
+
+Evidence · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 20 · How the queue drains after the burst
+
+These series come from the same seed. A falling queue can reflect a completion or an expiry. Check the terminal counts before calling it recovery. A sampled series alone cannot prove peak concurrency.
+
+**Backup** · 33 words · 15.2 s at 130 wpm
+
+Evidence · [results/verified/load_arrivals_seed11.csv](results/verified/load_arrivals_seed11.csv) · [results/verified/load_timeseries.csv](results/verified/load_timeseries.csv) · [experiments/exp_load.py](experiments/exp_load.py) · [defence/slides.py](defence/slides.py)
+
+## 21 · Who receives execution time?
+
+The fractions describe successful step time during the burst. Some work belongs to jobs which eventually expired. The shares reflect demand as well as policy, and cannot be interpreted as configured weights.
+
+**Backup** · 32 words · 14.8 s at 130 wpm
+
+Evidence · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_step_runs.csv](results/verified/load_step_runs.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 22 · What the real models actually did
+
+The two archives cover different configurations. The server recorded no decision calls. In the other sample all three decisions requested approval. The optional tool branch has test coverage without a real-model example.
+
+**Backup** · 32 words · 14.8 s at 130 wpm
+
+Evidence · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [tests/test_decide.py](tests/test_decide.py)
+
+## 23 · Which denominator answers the question?
+
+Matching the same successful arrivals changes the conclusion for heavy short jobs. Selective completion can alter a percentile even without helping the same jobs. Matching still leaves the rejected and expired populations out.
+
+**Backup** · 33 words · 15.2 s at 130 wpm
+
+Evidence · [experiments/part3_audit.py](experiments/part3_audit.py) · [results/tables/current/matched.csv](results/tables/current/matched.csv) · [results/tables/current/runs.csv](results/tables/current/runs.csv) · [tests/test_analysis.py](tests/test_analysis.py)
+
+## 24 · Which changes have regression tests?
+
+Read the test together with the corresponding commit. The first group was present in the published PR. The later changes have local regression evidence. A successful older workflow cannot certify a newer revision.
+
+**Backup** · 33 words · 15.2 s at 130 wpm
+
+Evidence · [tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt)
+
+## 25 · Six questions about the design
+
+The common thread is the scope of a transaction. SQLite commits internal changes, the application enforces its transition rules, and the receiving service must recognize an operation that crosses that boundary.
+
+**Backup** · 31 words · 14.3 s at 130 wpm
+
+Evidence · [REPORT.md](REPORT.md) · [docs/answers.md](docs/answers.md) · [tests/test_recovery.py](tests/test_recovery.py) · [tests/test_events.py](tests/test_events.py) · [tests/test_scheduling.py](tests/test_scheduling.py) · [tests/test_relay.py](tests/test_relay.py)

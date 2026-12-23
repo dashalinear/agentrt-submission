@@ -1,314 +1,684 @@
-# AgentRT · slide evidence
+# AgentRT · evidence by slide
 
-Paths start at the repository root. Each section gives the slide claim, figures in table order and supporting evidence. `defence/slides.py` builds the tables from the measurements. Real model records and simulator trials are reported separately.
+The order covers 12 main slides and 13 backups. Compare the slide text, table cells and chart observations below against the listed source fields. Slide numbers and axis ticks are navigation and scale marks. The implementation and units are in `defence/slides.py` and `defence/build.mjs`. The English script is in `defence/notes.json`.
+
+The simulator study uses `results/verified/` on macOS, with separate historical Windows and Linux minimum sample counts on slide 10. The real-model archives and CI runs are independent. The PR evidence covers `276114c`. Later local changes are identified on slide 24. All paths start at the repository root. Slide 12 uses the course rubric supplied by the instructor.
 
 ## 01 · AgentRT
 
-How a report-writing agent recovers after a crash
+Long-running agent tasks and an event-driven harness
 
-After losing an ACK, the worker can retry without publishing twice.
+S1 checks checkpoint reuse. S3b compares requests with logical receiver records. Compare successful waits by tenant and class for FIFO and DRR.
 
-Evidence · [src/agentrt/agent.py:48-84](src/agentrt/agent.py#L48-L84) · [src/agentrt/agent.py:130-199](src/agentrt/agent.py#L130-L199) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/publisher.py:136-159](src/agentrt/publisher.py#L136-L159) · [tests/test_recovery.py:120-137](tests/test_recovery.py#L120-L137) · [tests/test_events.py:22-39](tests/test_events.py#L22-L39) · [experiments/exp_load.py:27-43](experiments/exp_load.py#L27-L43) · [results/verified/recovery_runs.csv:52-61](results/verified/recovery_runs.csv#L52-L61).
+- **Recovery**  A new worker resumes from a durable checkpoint.
+- **Redelivery**  The test receiver records one publication after a lost reply.
+- **Scheduling**  DRR shortens the longest waits for light tenants at a cost to heavy jobs.
 
-## 02 · What survives a worker crash?
+**Evidence**
 
-A report can take longer to approve than the worker process lives
+- results/verified/recovery_runs.csv, grouped by case. N counts jobs. Repeats sum repeated_llm_calls and repeated_tool_calls separately.
+- REPORT.md, sections 1 and 1.1. Recovery starts at worker readiness. results/verified/recovery_calls.jsonl and recovery_step_runs.jsonl.
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
 
-- The agent · Retrieves documents, drafts a report and decides whether to fetch more evidence, ask for approval or finish.
-- The harness · Saves each completed step, schedules the next attempt and limits retries, tokens and tool calls.
-- After a restart · A new worker reads the pending step. An approval request keeps its original ID and deadline.
+[results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [tests/test_recovery.py](tests/test_recovery.py)
 
-Evidence · [src/agentrt/agent.py:86-162](src/agentrt/agent.py#L86-L162) · [src/agentrt/worker.py:56-137](src/agentrt/worker.py#L56-L137) · [src/agentrt/store.py:205-240](src/agentrt/store.py#L205-L240) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [experiments/exp_events.py:306-359](experiments/exp_events.py#L306-L359) · [tests/test_timers_and_slots.py:22-52](tests/test_timers_and_slots.py#L22-L52) · [src/agentrt/config.py:16-28](src/agentrt/config.py#L16-L28) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16).
+## 02 · Why run the agent on SQLite?
 
-## 03 · Why I chose SQLite for a single host
+A report can outlive its worker, its approval request or the connection to the publisher
 
-One local transaction can save a checkpoint and the work it triggers
+The agent chooses actions in `step_decide`. Database triggers validate transitions. The store claims and commits steps, while the worker coordinates execution.
 
-- SQLite in WAL mode · Serializes writes, enforces unique keys and runs the transition triggers defined by the application.
-- Python and asyncio · Workers claim a step, release the write lock and call the provider. The runtime manages timers, retries and quotas.
-- Failure boundary · A committed step survives a process exit. With synchronous=NORMAL, a power loss can still erase recent commits.
+- **Report agent**  Fetch documents and draft a report. A decision step can request more evidence, ask for approval or finish.
+- **SQLite WAL**  Transactions commit a step and its checkpoint together. Database triggers reject illegal transitions. One writer serializes changes.
+- **AgentRT**  The harness decides when to retry, which worker may write and who gets the next execution slot.
 
-Evidence · [src/agentrt/db.py:44-96](src/agentrt/db.py#L44-L96) · [src/agentrt/db.py:213-255](src/agentrt/db.py#L213-L255) · [src/agentrt/states.py:17-36](src/agentrt/states.py#L17-L36) · [src/agentrt/store.py:426-474](src/agentrt/store.py#L426-L474) · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [src/agentrt/db.py:1-36](src/agentrt/db.py#L1-L36) · [src/agentrt/worker.py:56-137](src/agentrt/worker.py#L56-L137).
+A single host makes process failures easy to reproduce. Losing the host is outside this experiment.
 
-## 04 · The worker calls providers outside the transaction
+**Evidence**
 
-The API and worker share a state file. The receiver owns its publication records
+- README.md, Why build a runtime? src/agentrt/agent.py, decision and publication steps.
+- src/agentrt/db.py, connection and triggers. src/agentrt/store.py, _cas and complete_step.
 
-Compose uses HTTP. The recovery test uses a local client and a separate receiver database.
+[src/agentrt/agent.py](src/agentrt/agent.py) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/worker.py](src/agentrt/worker.py)
 
-The component diagram follows `docs/architecture.md`, from the API and CLI through the store and worker to the external services.
+## 03 · What survives a worker restart?
 
-Evidence · [docker-compose.yml:3-35](docker-compose.yml#L3-L35) · [src/agentrt/runtime.py:11-25](src/agentrt/runtime.py#L11-L25) · [src/agentrt/cli.py:116-152](src/agentrt/cli.py#L116-L152) · [src/agentrt/api.py:56-98](src/agentrt/api.py#L56-L98) · [src/agentrt/worker.py:90-100](src/agentrt/worker.py#L90-L100) · [src/agentrt/worker.py:156-184](src/agentrt/worker.py#L156-L184) · [src/agentrt/publisher.py:203-249](src/agentrt/publisher.py#L203-L249) · [experiments/exp_recovery.py:1-8](experiments/exp_recovery.py#L1-L8) · [src/agentrt/logs.py:12-29](src/agentrt/logs.py#L12-L29) · [results/verified/recovery_meta.json:1-19](results/verified/recovery_meta.json#L1-L19) · [src/agentrt/publisher.py:194-250](src/agentrt/publisher.py#L194-L250).
+The store records the next step, completed results, deadlines and approval identity
 
-## 05 · The queue connects steps and retries
+The HTTP API and CLI enter the store. A worker calls tools, the model and the separate test publisher. The diagram shows QUEUED to RUNNING and back, RUNNING to WAITING_EVENT and WAITING_EVENT back to QUEUED. Repeated QUEUED labels denote one state. See `ALLOWED_TRANSITIONS` for terminal edges, including failure on rejection after the revision budget runs out.
 
-Workers claim queued jobs. The four terminal states have no outgoing transitions
+Any active job can cancel or time out. Running and waiting jobs can fail. Only a running job can succeed.
 
-- From · Other allowed destinations
-- QUEUED · CANCELLED or TIMED_OUT
-- RUNNING · SUCCEEDED, FAILED, CANCELLED or TIMED_OUT
-- WAITING_EVENT · FAILED, CANCELLED or TIMED_OUT
+**Evidence**
 
-The arrows between active states and the table of other transitions account for all 13 pairs in `ALLOWED_TRANSITIONS`.
+- src/agentrt/states.py, ALLOWED_TRANSITIONS. src/agentrt/db.py, jobs and step_results.
+- src/agentrt/store.py, claim_next, _apply_event and complete_step. src/agentrt/worker.py, outbox relay. src/agentrt/publisher.py, receiver storage.
 
-Evidence · [src/agentrt/states.py:12-36](src/agentrt/states.py#L12-L36) · [src/agentrt/db.py:66-96](src/agentrt/db.py#L66-L96) · [src/agentrt/store.py:205-240](src/agentrt/store.py#L205-L240) · [src/agentrt/store.py:373-391](src/agentrt/store.py#L373-L391) · [tests/test_states.py:16-66](tests/test_states.py#L16-L66) · [src/agentrt/states.py:13-36](src/agentrt/states.py#L13-L36).
+[src/agentrt/api.py](src/agentrt/api.py) · [src/agentrt/cli.py](src/agentrt/cli.py) · [src/agentrt/runtime.py](src/agentrt/runtime.py) · [src/agentrt/states.py](src/agentrt/states.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py)
 
-## 06 · An approval has to match the current draft
+## 04 · Which retries can change the result?
 
-The job ID comes from the route. The event body carries event_id, type and payload
+An approval carries event_id, job_id, type and payload. The payload identifies the approval request
 
-- Incoming event · Decision recorded in the same transaction
-- Repeated event_id · Record a duplicate receipt. Skip the transition.
-- Approval outside the wait · Record ignored_state for an active job in the wrong state.
-- Old approval_id · Record ignored_stale_approval. Keep the current draft.
-- Valid approval or rejection · Queue the next step or fail if revisions are exhausted.
-- Job already terminal · Record ignored_terminal for a new event. Preserve the result.
+`create_job` looks up the tenant and key. `submit_event` records an event and its receipt. `_apply_event` checks `approval_id`. `_cas` inserts outbox messages. The test receiver checks the key and request body before replay.
 
-An approval must include the current approval_id. A corrected event needs a new ID.
+| Boundary | Identity | What happens on replay |
+| --- | --- | --- |
+| Create | Tenant and key | The same key returns the existing job within that tenant. |
+| Approval | event_id and approval_id | The inbox detects duplicates. A wrong state or stale approval cannot advance the job. |
+| Notification | Outbox message ID | One transaction writes the state and outbox row. A relay retries delivery. |
+| Publication | Idempotency-Key | After a lost ACK, the receiver returns the existing record for job_id:publish. |
 
-Evidence · [src/agentrt/api.py:24-27](src/agentrt/api.py#L24-L27) · [src/agentrt/api.py:80-93](src/agentrt/api.py#L80-L93) · [src/agentrt/db.py:128-151](src/agentrt/db.py#L128-L151) · [src/agentrt/store.py:163-229](src/agentrt/store.py#L163-L229) · [tests/test_events.py:22-63](tests/test_events.py#L22-L63) · [results/verified/events_summary.json:86-121](results/verified/events_summary.json#L86-L121) · [src/agentrt/api.py:35-97](src/agentrt/api.py#L35-L97) · [src/agentrt/store.py:175-240](src/agentrt/store.py#L175-L240).
+LLM and tool attempts can repeat. The receiver’s durable key limits the logical publication to one.
 
-## 07 · The receiver makes publication retries safe
+**Evidence**
 
-A worker can crash after the external write but before saving its own checkpoint
+- src/agentrt/api.py, EventIn and routes. src/agentrt/store.py, create_job, submit_event and _outbox.
+- src/agentrt/publisher.py, publish and notify. tests/test_idempotency.py, tests/test_relay.py.
+- results/verified/recovery_runs.csv, grouped by case. N counts jobs. Repeats sum repeated_llm_calls and repeated_tool_calls separately.
+- REPORT.md, sections 1 and 1.1. Recovery starts at worker readiness. results/verified/recovery_calls.jsonl and recovery_step_runs.jsonl.
 
-- Create once · A tenant and an idempotency key identify one job. A repeated create returns the original job ID.
-- Publish again · The worker reuses the saved report body and the key job_id:publish. The receiver compares the content hash.
-- Check the result · Matching content returns the original publication ID. A different body under the same key causes a conflict.
+[src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py) · [tests/test_events.py](tests/test_events.py) · [tests/test_idempotency.py](tests/test_idempotency.py) · [tests/test_relay.py](tests/test_relay.py)
 
-This guarantee depends on the receiver retaining the key.
+## 05 · A retry can repeat work without a second publication
 
-Evidence · [src/agentrt/db.py:43-48](src/agentrt/db.py#L43-L48) · [src/agentrt/store.py:116-136](src/agentrt/store.py#L116-L136) · [src/agentrt/agent.py:171-199](src/agentrt/agent.py#L171-L199) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [tests/test_idempotency.py:15-23](tests/test_idempotency.py#L15-L23) · [tests/test_idempotency.py:56-84](tests/test_idempotency.py#L56-L84) · [tests/test_recovery.py:120-137](tests/test_recovery.py#L120-L137).
+Simulator, 10 jobs per row. Resume time is the median from worker readiness to the next step
 
-## 08 · Recovery time depends on the failed step
+For each `case`, count jobs and sum `repeated_llm_calls`, `repeated_tool_calls`, `logical_duplicates`, `unknown_outcome_calls`, `publish_physical` and `publish_logical`. Take the median of recorded `resume_after_ready_s`. A displayed zero may reflect rounding. A dash means no replacement worker. S4 counts retries following the first failure.
 
-Simulator with a local receiver. Each case has 10 jobs. S4 ends in FAILED
+| Failure scenario | N | LLM repeats | Tool repeats | Duplicates | Resume (s) |
+| --- | --- | --- | --- | --- | --- |
+| S1   Between steps | 10 | 0 | 0 | 0 | 0.000 |
+| S2a   LLM call, new worker label | 10 | 10 | 0 | 0 | 2.007 |
+| S2b   LLM call, same label | 10 | 10 | 0 | 0 | 2.006 |
+| S3a   After publisher commit | 10 | 0 | 0 | 0 | 1.809 |
+| S3b   Lost ACK, worker alive | 10 | 0 | 0 | 0 | – |
+| S4   Repeated transient errors | 10 | 30 | 0 | 0 | – |
 
-- Case · Job p50 (s) · Ready p50 (s)
-- Control · 2.724 · –
-- S1   Between steps · 3.041 · 0.000
-- S2a  Mid-call, new name · 5.131 · 2.007
-- S2b  Mid-call, same name · 5.156 · 2.006
-- S3a  After publishing · 4.772 · 1.809
-- S3b  Lost ACK · 3.289 · –
-- S4   Retry limit · 7.335 · –
+Each interrupted-call group had 10 unknown outcomes. Each lost-reply group sent 20 requests for 10 records.
 
-Each S3 case produced 20 requests, 10 publications and 0 duplicates. Ready measures the delay to the next step.
+**Evidence**
 
-Evidence · [experiments/exp_recovery.py:27-47](experiments/exp_recovery.py#L27-L47) · [experiments/exp_recovery.py:78-107](experiments/exp_recovery.py#L78-L107) · [experiments/exp_recovery.py:113-132](experiments/exp_recovery.py#L113-L132) · [experiments/exp_recovery.py:147-173](experiments/exp_recovery.py#L147-L173) · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [tests/test_retry.py:14-29](tests/test_retry.py#L14-L29) · [tests/test_ownership.py:60-83](tests/test_ownership.py#L60-L83) · [results/verified/recovery_runs.csv:1-71](results/verified/recovery_runs.csv#L1-L71) · [results/verified/recovery_meta.json:1-80](results/verified/recovery_meta.json#L1-L80) · [experiments/report_data.py:53-94](experiments/report_data.py#L53-L94).
+- results/verified/recovery_runs.csv, grouped by case. N counts jobs. Repeats sum repeated_llm_calls and repeated_tool_calls separately.
+- REPORT.md, sections 1 and 1.1. Recovery starts at worker readiness. results/verified/recovery_calls.jsonl and recovery_step_runs.jsonl.
+- experiments/exp_recovery.py, CASES. S4 exhausted all four attempts. A dash means no replacement worker.
 
-## 09 · A lease cannot tell us what the model billed
+[results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/verified/recovery_calls.jsonl](results/verified/recovery_calls.jsonl) · [results/verified/recovery_step_runs.jsonl](results/verified/recovery_step_runs.jsonl) · [experiments/exp_recovery.py](experiments/exp_recovery.py)
 
-Both mid-call crashes leave an unfinished provider record
+## 06 · When cancellation and completion race
 
-- Uncertain outcome · Each variant has 10 calls with no recorded response and 10 repeated LLM calls. The provider may have processed both attempts.
-- Fencing · The database verifies the worker instance, lease token, open attempt and expiry before it accepts a result.
-- Cost estimate · An assumed 200 output tokens per interruption gives 2,994 extra tokens per variant including prompts. Actual usage is unknown.
+The first terminal transaction wins. Approval and completion also check the deadline inside the transaction
 
-Evidence · [src/agentrt/ledger.py:38-61](src/agentrt/ledger.py#L38-L61) · [src/agentrt/store.py:280-330](src/agentrt/store.py#L280-L330) · [src/agentrt/store.py:353-369](src/agentrt/store.py#L353-L369) · [tests/test_ownership.py:11-58](tests/test_ownership.py#L11-L58) · [experiments/exp_recovery.py:124-145](experiments/exp_recovery.py#L124-L145) · [tests/test_recovery.py:68-89](tests/test_recovery.py#L68-L89) · [results/verified/recovery_runs.csv:1-71](results/verified/recovery_runs.csv#L1-L71) · [results/verified/recovery_meta.json:82-96](results/verified/recovery_meta.json#L82-L96) · [src/agentrt/store.py:290-326](src/agentrt/store.py#L290-L326).
+E1 to E6 map to driver functions for timely approval, no reply, duplication, late delivery, races and restart. For E5 inspect `terminal_from`, `final` and `terminal_ts_minus_deadline_ms`. Check the withdrawal marker independently of job state.
 
-## 10 · The first valid terminal transition wins
+- **E1 and E2**  A matching approval resumes work. Without a reply, the deadline covers both queueing and waiting.
+- **E3 and E4**  The inbox filters a repeated event. A late approval leaves a cancelled or timed-out job unchanged.
+- **E5 and E6**  Cancel can win after the deadline if the timer has yet to commit. Restart preserves the approval ID and deadline.
 
-E1–E6 cover approval, timeout, duplicates, late replies, races and restart
+After cancel, new claims stop. A remote call may finish. The receiver can retract a publication and reject a late POST.
 
-- Approval · The job must be waiting and the approval ID must match. If the deadline has passed, the job times out.
-- Cancel or finish · Cancel can win before the timer commits, even past the deadline. Completion checks the deadline and the active lease.
-- Late work · The worker discards a late result. If publication began, the outbox records a withdrawal. The receiver blocks a delayed write.
+**Evidence**
 
-E5 scheduled cancel at deadline ±50 ms. 20 publications were withdrawn across 300 races.
+- REPORT.md, section 2. results/verified/events_e1_approval.csv through events_e7_cancel_stop.csv. experiments/exp_events.py, e1_approval_on_time through e7_cancel_stop.
+- results/verified/events_transitions.jsonl, src/agentrt/store.py, cancel, _apply_event and complete_step.
+- tests/test_races.py and tests/test_relay.py. src/agentrt/publisher.py, retract and publish.
 
-Evidence · [experiments/exp_events.py:197-211](experiments/exp_events.py#L197-L211) · [src/agentrt/store.py:163-173](src/agentrt/store.py#L163-L173) · [src/agentrt/store.py:205-229](src/agentrt/store.py#L205-L229) · [src/agentrt/store.py:353-369](src/agentrt/store.py#L353-L369) · [src/agentrt/store.py:400-413](src/agentrt/store.py#L400-L413) · [tests/test_races.py:35-58](tests/test_races.py#L35-L58) · [src/agentrt/store.py:475-490](src/agentrt/store.py#L475-L490) · [src/agentrt/publisher.py:114-131](src/agentrt/publisher.py#L114-L131) · [results/verified/events_summary.json:123-171](results/verified/events_summary.json#L123-L171) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16) · [tests/test_relay.py](tests/test_relay.py) · [src/agentrt/store.py:162-240](src/agentrt/store.py#L162-L240) · [src/agentrt/store.py:353-394](src/agentrt/store.py#L353-L394).
+[results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e2_timeout.csv](results/verified/events_e2_timeout.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e5_races.csv](results/verified/events_e5_races.csv) · [results/verified/events_e6_restart_wait.csv](results/verified/events_e6_restart_wait.csv) · [tests/test_races.py](tests/test_races.py) · [tests/test_relay.py](tests/test_relay.py) · [src/agentrt/store.py](src/agentrt/store.py)
 
-## 11 · Local cancellation can outlast the state change
+## 07 · An approval changes state before work resumes
 
-E3 detected 200 duplicates. E4 ignored 40 late approvals. No terminal state changed
+200 duplicate and 40 late deliveries. No illegal transitions or terminal changes in 7,313 records
 
-- Local interval · p50 (ms) · p95 in ms (N) · Range (ms)
-- Receipt to transition · 0.035 · 1.312 (100) · 0.015–19.748
-- Receipt to commit return · 0.165 · 2.602 (100) · 0.085–19.839
-- Receipt to next step · 1.706 · 3.943 (100) · 0.261–20.977
-- Cancel in RUNNING · 47.545 · 94.945 (16) · 14.330–95.020
-- Cancel in QUEUED · 0.000 · 0.000 (14) · 0.000–0.000
-- Cancel in WAITING_EVENT · 0.000 · 0.000 (15) · 0.000–0.000
+For E1 use `event_to_transition_ms`, `event_to_commit_return_ms` and `event_to_next_step_start_ms`. Take E7 `stop_latency_ms` where `cancel_in=RUNNING`. Each row gives the median, interpolated 95th percentile, sample count and extremes. Sum E3 `duplicates`, count E4 late rows and inspect `version_changed`. Count all transition records including creation and check edges and terminal states.
 
-The running sample is small. Zero means no step was active. A remote call may continue.
+| Measured interval | p50 (ms) | p95 (ms) and N | Range (ms) |
+| --- | --- | --- | --- |
+| E1   Event to transition | 0.035 | 1.312 (100) | 0.015–19.748 |
+| E1   Return after commit | 0.165 | 2.602 (100) | 0.085–19.839 |
+| E1   Next step starts | 1.706 | 3.943 (100) | 0.261–20.977 |
+| E7   Running attempt stops | 47.545 | 94.945 (16) | 14.330–95.020 |
 
-Evidence · [experiments/exp_events.py:69-95](experiments/exp_events.py#L69-L95) · [experiments/exp_events.py:361-400](experiments/exp_events.py#L361-L400) · [src/agentrt/store.py:176-203](src/agentrt/store.py#L176-L203) · [results/verified/events_summary.json:19-55](results/verified/events_summary.json#L19-L55) · [results/verified/events_summary.json:462-490](results/verified/events_summary.json#L462-L490) · [results/verified/events_e1_approval.csv:1-101](results/verified/events_e1_approval.csv#L1-L101) · [results/verified/events_e7_cancel_stop.csv:1-46](results/verified/events_e7_cancel_stop.csv#L1-L46) · [results/verified/events_summary.json:86-121](results/verified/events_summary.json#L86-L121) · [results/verified/events_transitions.jsonl](results/verified/events_transitions.jsonl).
+The stop-time tail is indicative. WAITING_EVENT reserves admission capacity and releases the execution slot.
 
-## 12 · Waiting for approval frees an execution slot
+**Evidence**
 
-Admission still counts the waiting job because it may return to the queue
+- REPORT.md, section 2. results/verified/events_e1_approval.csv through events_e7_cancel_stop.csv. experiments/exp_events.py, e1_approval_on_time through e7_cancel_stop.
+- results/verified/events_transitions.jsonl, src/agentrt/store.py, cancel, _apply_event and complete_step.
+- tests/test_timers_and_slots.py, tests/test_admission.py. E7 measures local closure after jobs.finished_at.
 
-- One-slot test · Job A waits for approval. Job B belongs to the same tenant and finishes while A is still waiting.
-- Restart test · All 15 restart cases kept their deadline and approval ID. No execution attempt stayed open during the wait.
-- Under load · At most 29 jobs were waiting in a sample. Admitted jobs peaked at 150 with a limit of 150.
+[results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e7_cancel_stop.csv](results/verified/events_e7_cancel_stop.csv) · [results/verified/events_transitions.jsonl](results/verified/events_transitions.jsonl) · [tests/test_timers_and_slots.py](tests/test_timers_and_slots.py) · [tests/test_admission.py](tests/test_admission.py)
 
-Evidence · [tests/test_timers_and_slots.py:38-52](tests/test_timers_and_slots.py#L38-L52) · [tests/test_admission.py:8-38](tests/test_admission.py#L8-L38) · [src/agentrt/store.py:125-143](src/agentrt/store.py#L125-L143) · [src/agentrt/store.py:252-267](src/agentrt/store.py#L252-L267) · [src/agentrt/store.py:377-392](src/agentrt/store.py#L377-L392) · [results/verified/loadappr_timeseries.csv](results/verified/loadappr_timeseries.csv) · [results/verified/loadappr_meta.json](results/verified/loadappr_meta.json) · [results/verified/events_e6_restart_wait.csv:1-16](results/verified/events_e6_restart_wait.csv#L1-L16).
+## 08 · What changes between FIFO and DRR?
 
-## 13 · Scheduling and admission solve different problems
+Three tenants submit short and long jobs. Five seeds (11–15) generate 2,994 arrivals per policy
 
-The scheduler chooses among eligible steps. Admission can reject a job before that choice
+`PHASES` defines steady load 0–150 s, burst 150–240 s and recovery 240–480 s. `GLOBAL_CONC`, `MAX_QUEUE` and `POLICIES` set the limits. Compare `offered` with the sum of the five arrival traces. `load_meta.json` supplies `seeds` and `time_scale`. The HTTP response is in the create route.
 
-- Policy · Next step · Limits per tenant
-- FIFO · The earliest ready step goes first. Priority has no effect. · 6 slots and a shared queue
-- DRR · Each tenant earns credit and spends the estimated cost of a step. Waiting raises priority. · 6 slots and a shared queue
-- DRR ISO · The same scheduler also enforces two tenant quotas. · 3 slots and 100 admitted jobs
+| Policy | Which ready step runs next? | Limits per tenant |
+| --- | --- | --- |
+| FIFO | The oldest eligible ready step goes first. | 6 slots, shared admission |
+| DRR | Tenants earn credit and pay estimated step costs. Waiting raises priority within a tenant. | 6 slots, shared admission |
+| DRR ISO | DRR with two additional quotas. This comparison measures isolation as well as scheduling. | 3 slots, 100 admissions |
 
-Every policy has 6 global slots and an admission limit of 150. A full queue returns HTTP 429.
+All policies allow 6 slots and 150 unfinished jobs. Full capacity returns HTTP 429. Scale 0.1 means 1 virtual second takes 0.1 real seconds.
 
-Evidence · [src/agentrt/scheduler.py:17-97](src/agentrt/scheduler.py#L17-L97) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/api.py:56-67](src/agentrt/api.py#L56-L67) · [experiments/exp_load.py:35-43](experiments/exp_load.py#L35-L43) · [tests/test_scheduling.py:65-77](tests/test_scheduling.py#L65-L77) · [tests/test_scheduling.py:96-116](tests/test_scheduling.py#L96-L116) · [experiments/exp_load.py:27-78](experiments/exp_load.py#L27-L78) · [src/agentrt/api.py](src/agentrt/api.py).
+**Evidence**
 
-## 14 · Five arrival traces drive all three policies
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+- src/agentrt/scheduler.py, DRR. src/agentrt/api.py, HTTP 429. src/agentrt/store.py, create_job.
 
-Seeds 11–15 give 2,994 arrivals per policy. One virtual second lasts 0.1 wall-clock seconds
+[experiments/exp_load.py](experiments/exp_load.py) · [results/verified/load_meta.json](results/verified/load_meta.json) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [src/agentrt/scheduler.py](src/agentrt/scheduler.py) · [src/agentrt/api.py](src/agentrt/api.py)
 
-- Phase · Virtual time (s) · heavy · light1 · light2
-- Steady load · 0 to 150 · 0.5 · 0.2 · 0.2
-- Burst · 150 to 240 · 3.0 · 0.2 · 0.2
-- Recovery · 240 to 480 · 0.3 · 0.2 · 0.2
+## 09 · DRR cuts tail waits for both light tenants
 
-Rates are jobs per virtual second. Short and long jobs need about 1 and 9.5 seconds of work. Their deadlines are 60 and 200 seconds.
+Waiting time in virtual seconds, p95 (N). Success counts completed jobs. All includes admitted jobs that expired
 
-Evidence · [experiments/exp_load.py:27-74](experiments/exp_load.py#L27-L74) · [experiments/exp_load.py:99-113](experiments/exp_load.py#L99-L113) · [experiments/exp_load.py:223-231](experiments/exp_load.py#L223-L231) · [experiments/exp_load.py:243-264](experiments/exp_load.py#L243-L264) · [experiments/part3_audit.py:158-190](experiments/part3_audit.py#L158-L190) · [experiments/part3_audit.py:205-231](experiments/part3_audit.py#L205-L231) · [results/verified/load_meta.json:13-84](results/verified/load_meta.json#L13-L84) · [results/tables/current/runs.csv:1-16](results/tables/current/runs.csv#L1-L16) · [results/tables/current/checks.json](results/tables/current/checks.json).
+Each job contributes one `wait_total_v` across its ready intervals. Use `policy`, `tenant` and `job_class` to locate the row. Successful jobs use `p50_v`, `p95_v`, `N_wait` and `max_v`. All admitted jobs use `admitted_p50_v`, `admitted_p95_v` and `N_admitted`. The last unclaimed interval counts when a queued job expires. Rejected arrivals have no observed wait. Each displayed pair is p95 (N). Read FIFO, DRR and ISO success and admitted columns independently.
 
-## 15 · DRR cuts tail waits for both smaller tenants
+| Tenant / class | FIFO success | FIFO all | DRR success | DRR all | ISO success | ISO all |
+| --- | --- | --- | --- | --- | --- | --- |
+| heavy / short | 53.92 (730) | 59.15 (1185) | 53.53 (629) | 59.68 (1260) | 45.36 (463) | 59.70 (1024) |
+| heavy / long | 107.15 (533) | 107.15 (533) | 145.66 (572) | 145.66 (572) | 181.73 (466) | 190.13 (492) |
+| light1 / short | 47.80 (301) | 59.09 (339) | 1.19 (345) | 1.19 (345) | 1.01 (362) | 1.01 (362) |
+| light1 / long | 100.15 (127) | 100.15 (127) | 3.67 (129) | 3.67 (129) | 1.80 (132) | 1.80 (132) |
+| light2 / short | 49.37 (277) | 59.09 (316) | 1.42 (320) | 1.42 (320) | 0.79 (332) | 0.79 (332) |
+| light2 / long | 101.07 (140) | 101.07 (140) | 4.11 (140) | 4.11 (140) | 2.45 (147) | 2.45 (147) |
 
-Each cell shows p50 / p95 (N) in virtual seconds. Each successful job contributes one total wait
+Heavy long jobs wait longer. Each job contributes one total wait across its steps. Rejected arrivals have no wait measurement.
 
-- Tenant and class · FIFO · DRR · DRR ISO
-- heavy short · 0.46 / 53.92 (730) · 0.06 / 53.53 (629) · 0.24 / 45.36 (463)
-- heavy long · 64.25 / 107.15 (533) · 88.31 / 145.66 (572) · 103.48 / 181.73 (466)
-- light1 short · 0.04 / 47.80 (301) · 0.06 / 1.19 (345) · 0.03 / 1.01 (362)
-- light1 long · 0.14 / 100.15 (127) · 0.40 / 3.67 (129) · 0.08 / 1.80 (132)
-- light2 short · 0.04 / 49.37 (277) · 0.06 / 1.42 (320) · 0.03 / 0.79 (332)
-- light2 long · 1.03 / 101.07 (140) · 0.91 / 4.11 (140) · 0.06 / 2.45 (147)
+**Evidence**
 
-Long jobs from heavy wait longer under DRR. Small samples make individual seed estimates uncertain.
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
 
-Evidence · [experiments/exp_load.py:174-196](experiments/exp_load.py#L174-L196) · [experiments/part3_audit.py:37-46](experiments/part3_audit.py#L37-L46) · [experiments/part3_audit.py:64-92](experiments/part3_audit.py#L64-L92) · [experiments/part3_audit.py:254-269](experiments/part3_audit.py#L254-L269) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [results/tables/current/groups.csv:1-19](results/tables/current/groups.csv#L1-L19) · [results/tables/current/by_seed.csv:1-91](results/tables/current/by_seed.csv#L1-L91) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv).
+[results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
 
-## 16 · Tenant quotas protect admission at a cost
+## 10 · Stricter isolation costs throughput
 
-DRR rejected 20 jobs from light1 and 19 from light2. DRR ISO accepted every job from both
+Smallest successful group across six tenant and class pairs per policy. The three datasets stay separate
 
-- Across five traces · FIFO · DRR · DRR ISO
-- Successful jobs · 2108 · 2135 · 1902
-- Jobs per virtual second · 0.870 · 0.882 · 0.785
-- Rejected at admission · 354 · 228 · 505
-- Expired after admission · 532 · 631 · 587
-- Max successful wait (s) · 111.06 · 152.58 · 190.11
-- Oldest queued job (s) · 120.24 · 161.71 · 200.04
-- Burst work by tenant (%) · 85.6 / 5.9 / 8.5 · 76.8 / 9.9 / 13.3 · 64.2 / 15.2 / 20.6
+Take the minimum `N_wait` over six tenant/class pairs within each policy and each operating system. The bar heights are `jobs_per_v_s` from the current macOS series. Check `succeeded`, `expired`, `rejected_light1` and `rejected_light2` before comparing rates.
 
-Burst shares list heavy, light1 and light2 in order. They measure time spent on successful steps.
+| Minimum N | FIFO | DRR | ISO |
+| --- | --- | --- | --- |
+| Windows archive | 128 | 130 | 132 |
+| Linux archive | 127 | 130 | 132 |
+| macOS study | 127 | 129 | 132 |
 
-Evidence · [experiments/part3_audit.py:253-296](experiments/part3_audit.py#L253-L296) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [experiments/exp_load.py:99-113](experiments/exp_load.py#L99-L113) · [experiments/exp_load.py:165-201](experiments/exp_load.py#L165-L201) · [results/tables/current/policies.csv:1-4](results/tables/current/policies.csv#L1-L4) · [experiments/part3_audit.py:270-299](experiments/part3_audit.py#L270-L299).
+Five runs per policy. ISO admitted every light arrival. A running step keeps its slot until it yields, so short jobs can still wait.
 
-## 17 · The queue drains as the burst subsides
+**Plotted observations**
 
-Seed 11, five-second means. The burst lasts from 150 to 240 virtual seconds
+| Policy | Successful jobs per virtual second |
+| --- | --- |
+| FIFO | 0.870 |
+| DRR | 0.882 |
+| ISO | 0.785 |
 
-Means of `queued_total` and `active_total` for seed 11 by policy in 96 half-open windows of five virtual seconds each. The final window is [475, 480).
+**Evidence**
 
-Evidence · [experiments/exp_load.py:115-143](experiments/exp_load.py#L115-L143) · [experiments/exp_load.py:210-227](experiments/exp_load.py#L210-L227) · [experiments/exp_load.py:257-264](experiments/exp_load.py#L257-L264) · [experiments/part3_audit.py:50-58](experiments/part3_audit.py#L50-L58) · [experiments/part3_audit.py:205-240](experiments/part3_audit.py#L205-L240) · [results/verified/load_timeseries.csv](results/verified/load_timeseries.csv) · [results/tables/current/runs.csv:1-16](results/tables/current/runs.csv#L1-L16) · [defence/slides.py](defence/slides.py).
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+- results/tables/{windows,linux,current}/groups.csv, minimum N_wait over tenant and class, each policy separately. src/agentrt/scheduler.py.
 
-## 18 · The comparison changes with the set of jobs
+[results/tables/windows/groups.csv](results/tables/windows/groups.csv) · [results/tables/linux/groups.csv](results/tables/linux/groups.csv) · [results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/tables/current/runs.csv](results/tables/current/runs.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
 
-A running step keeps its slot. A short job must also compete again after each step
+## 11 · Which results can we reproduce?
 
-- Heavy tenant, short jobs · FIFO p95 (N) · DRR p95 (N)
-- All successful arrivals · 53.92 (730) · 53.53 (629)
-- Same arrivals successful in both · 29.35 (585) · 53.62 (585)
+The open PR and the default branch have different code. These checks belong to commit 276114c
 
-Waits are in virtual seconds. Neither comparison includes rejected jobs. Aging reduces the risk of starvation but gives no fixed wait bound.
+The test count and Python patch version come from the Linux job summary for 276114c. Windows supplied demo evidence only. Simulator details come from `env` and the recovery row count. The two real-model samples count ordinary jobs and call records only. Reproduction commands assume the environment in the README.
 
-Evidence · [src/agentrt/worker.py:90-100](src/agentrt/worker.py#L90-L100) · [src/agentrt/store.py:373-391](src/agentrt/store.py#L373-L391) · [experiments/part3_audit.py:270-296](experiments/part3_audit.py#L270-L296) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [experiments/part3_audit.py:339-354](experiments/part3_audit.py#L339-L354) · [results/tables/current/matched.csv:1-2](results/tables/current/matched.csv#L1-L2) · [results/tables/current/by_priority.csv](results/tables/current/by_priority.csv) · [src/agentrt/scheduler.py:18-100](src/agentrt/scheduler.py#L18-L100).
+- **Recovery checks**  Tests cover stale worker writes, duplicate publication and admission during approval. The PR remains open.
+- **Pinned CI**  Python 3.13.7 ran 90 tests on Linux. Windows ran the PowerShell demo. The main simulator study used Python 3.12.16 on macOS.
+- **Reproduce**  python -m pytest -q · python -m experiments.make_report · bash demo.sh --auto
 
-## 19 · Six questions about the execution contract
+Simulator recovery, N=70 jobs. Real models, 3 jobs each, with 9 local calls and 6 server calls.
 
-- Course question · Answer for this implementation
-- 1   Where is state? · SQLite stores jobs, attempts, timers and step results.
-- 2   What if sending fails? · The outbox survives commit. A relay retries pending messages.
-- 3   What can repeat? · Model and tool calls can repeat. The receiver deduplicates writes.
-- 4   Which event wins? · The first valid terminal commit wins after the relevant time checks.
-- 5   What limits overload? · DRR shares work. Admission quotas reject excess demand.
-- 6   Who guarantees what? · SQLite commits atomically. Application code defines the policy.
+**Evidence**
 
-Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/db.py:244-255](src/agentrt/db.py#L244-L255) · [src/agentrt/store.py:70-109](src/agentrt/store.py#L70-L109) · [src/agentrt/store.py:124-145](src/agentrt/store.py#L124-L145) · [src/agentrt/store.py:353-392](src/agentrt/store.py#L353-L392) · [src/agentrt/worker.py:113-137](src/agentrt/worker.py#L113-L137) · [src/agentrt/scheduler.py:37-97](src/agentrt/scheduler.py#L37-L97) · [src/agentrt/publisher.py:69-112](src/agentrt/publisher.py#L69-L112) · [docs/answers.md](docs/answers.md) · [REPORT.md](REPORT.md).
+- results/ci-276114c/linux-checks.txt and windows-demo.txt. .github/workflows/ci.yml, .python-version. tests/test_ownership.py, test_admission.py.
+- results/verified/recovery_meta.json and recovery_runs.csv. README.md, setup.
+- results/real_llm/summary.json and calls.jsonl, results/real_llm_server/summary.json and calls.jsonl. Count ordinary draft and decide calls only. REPORT.md, section 4.
 
-## 20 · What the test runs establish
+[results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [.python-version](.python-version) · [Dockerfile](Dockerfile) · [results/verified/recovery_meta.json](results/verified/recovery_meta.json) · [results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [README.md](README.md)
 
-The local subset passed 51 checks. Linux CI passed 90 tests on commit 276114c
+## 12 · What the evidence supports
 
-- Automated tests · python -m pytest -q CI used Python 3.13.7. Verify each new commit separately.
-- Experiments · python -m experiments.exp_load The 15 main runs took 727.66 wall-clock seconds in total.
-- Rebuild · python -m experiments.make_report The report reads the versioned measurements and checks each cohort.
+One SQLite host, simulated load and two small model samples limit what these results can establish
 
-From the repo root, set PYTHONPATH to src. Start the demo with bash demo.sh.
+The four point weights come from the supplied course assignment, Acceptance and Grading Criteria. They are rubric weights. The evidence corresponds to the listed experiments and the live demo driver.
 
-Evidence · [.python-version:1-1](.python-version#L1-L1) · [requirements.txt:1-34](requirements.txt#L1-L34) · [tests/test_ownership.py:11-39](tests/test_ownership.py#L11-L39) · [tests/test_admission.py:41-73](tests/test_admission.py#L41-L73) · [experiments/ci_check.py:46-99](experiments/ci_check.py#L46-L99) · [experiments/ci_check.py:115-200](experiments/ci_check.py#L115-L200) · [experiments/ci_check.py:207-323](experiments/ci_check.py#L207-L323) · [results/verified/events_summary.json:2-17](results/verified/events_summary.json#L2-L17) · [results/verified/submission_checks.txt](results/verified/submission_checks.txt) · [tests/test_submission.py](tests/test_submission.py) · [results/ci-276114c/actions.json:1-12](results/ci-276114c/actions.json#L1-L12) · [results/ci-276114c/linux-checks.txt:1-99](results/ci-276114c/linux-checks.txt#L1-L99) · [results/ci-276114c/windows-demo.txt:1-41](results/ci-276114c/windows-demo.txt#L1-L41) · [results/verified/offline_tests.txt](results/verified/offline_tests.txt) · [results/tables/current/checks.json](results/tables/current/checks.json) · [README.md](README.md) · [.github/workflows/ci.yml](.github/workflows/ci.yml) · [demo.sh](demo.sh).
+| Assessment area | Points | Evidence |
+| --- | --- | --- |
+| Recovery and idempotency | 30 | Process kills, checkpoint reuse and receiver records after ACK loss |
+| Event-driven lifecycle | 25 | Correlated approvals, deadlines, cancellation and terminal-state checks |
+| Backpressure and scheduling | 25 | Matched FIFO and DRR arrivals, admission limits and isolation costs |
+| Reproducibility and analysis | 20 | Raw observations, test logs and separate model runs with sample sizes |
 
-## 21 · Two archived runs used real language models
+Now the demo. I will stop a worker, replay an approval and fill the queue.
 
-Failure injection and load testing used simulators. The model evidence comes from separate runs
+**Evidence**
 
-- Model · Jobs · LLM calls · Draft calls · Decision calls
-- qwen3.5:4b · 3 · 9 · 6 · 3
-- qwen3.8-27b · 3 · 6 · 6 · 0
+- Course acceptance criteria as supplied, REPORT.md, section 6. demo/run.py, demo_script.md.
+- results/verified/recovery_runs.csv, grouped by case. N counts jobs. Repeats sum repeated_llm_calls and repeated_tool_calls separately.
+- REPORT.md, sections 1 and 1.1. Recovery starts at worker readiness. results/verified/recovery_calls.jsonl and recovery_step_runs.jsonl.
+- REPORT.md, section 2. results/verified/events_e1_approval.csv through events_e7_cancel_stop.csv. experiments/exp_events.py, e1_approval_on_time through e7_cancel_stop.
+- results/verified/events_transitions.jsonl, src/agentrt/store.py, cancel, _apply_event and complete_step.
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
 
-All three recorded model decisions requested approval. The server run has no recorded model decision. Tests exercise the tool branch.
+[REPORT.md](REPORT.md) · [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md) · [demo/run.py](demo/run.py) · [demo_script.md](demo_script.md)
 
-Evidence · [results/real_llm/summary.json:1-5](results/real_llm/summary.json#L1-L5) · [results/real_llm/summary.json:26-108](results/real_llm/summary.json#L26-L108) · [results/real_llm/calls.jsonl:1-9](results/real_llm/calls.jsonl#L1-L9) · [results/real_llm_server/summary.json:26-80](results/real_llm_server/summary.json#L26-L80) · [results/real_llm_server/calls.jsonl:1-6](results/real_llm_server/calls.jsonl#L1-L6) · [tests/test_decide.py:40-73](tests/test_decide.py#L40-L73) · [experiments/exp_recovery.py:27-47](experiments/exp_recovery.py#L27-L47) · [experiments/exp_load.py:70-98](experiments/exp_load.py#L70-L98) · [tests/test_decide.py](tests/test_decide.py).
+## 13 · Where each record lives
 
-## 22 · What would change in production?
+SQLite holds the workflow state. A separate database holds the test publisher’s records
 
-The experiments cover process failure on a single host
+Runtime schema, transactions and receiver tables are in the source files below. The receiver has its own database.
 
-- Storage · Test a replicated store under failover. Recheck transaction isolation, lease ownership and recovery after power loss.
-- External effects · Require durable receiver keys, audit unknown calls against provider records and alert on dead letters.
-- Capacity · Repeat at real speed with more independent traces. Test sustained overload and measure provider cost separately.
+| Tables | What the runtime can recover |
+| --- | --- |
+| jobs, transitions | State, version, next step, lease, deadline and transition history |
+| step_results, step_runs | Checkpoint by job and step, plus an attempt history with ownership |
+| events, event_receipts, timers | An event ID, the processing outcome and a durable deadline |
+| outbox, compensations | Pending notifications, retry state and publication withdrawals |
+| scheduler, scheduler_meta | Tenant credit, weight and the next scheduling position |
+| reports, publications | The report lives in the runtime. The receiver stores the keyed publication. |
 
-Evidence · [src/agentrt/db.py:213-255](src/agentrt/db.py#L213-L255) · [docker-compose.yml:3-35](docker-compose.yml#L3-L35) · [src/agentrt/api.py:30-100](src/agentrt/api.py#L30-L100) · [src/agentrt/store.py:501-548](src/agentrt/store.py#L501-L548) · [src/agentrt/publisher.py:69-134](src/agentrt/publisher.py#L69-L134) · [experiments/exp_recovery.py:124-145](experiments/exp_recovery.py#L124-L145) · [FIXES_AND_LIMITATIONS.md](FIXES_AND_LIMITATIONS.md) · [src/agentrt/store.py:493-549](src/agentrt/store.py#L493-L549).
+A write transaction commits state and its outbox row together. A receiver call crosses the transaction boundary.
 
-## 23 · What the live demo can establish
+**Evidence**
 
-The course assigns the weights below. Each claim has an observable check
+- src/agentrt/db.py, schema and tx. src/agentrt/store.py, _cas and complete_step. src/agentrt/publisher.py, receiver schema.
 
-- Assessment area · Weight · Evidence to inspect
-- Recovery and idempotency · 30 · Kill the worker, then compare attempts with receiver records.
-- Event lifecycle · 25 · Replay approval and send a late event after cancellation.
-- Backpressure and fairness · 25 · Fill the queue and compare access for a second tenant.
-- Reproducibility and analysis · 20 · Recompute wait times and counts from successful jobs.
+[src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/store.py](src/agentrt/store.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py)
 
-The receiver recorded one publication per key even when the worker sent the request twice.
+## 14 · How retries stop
 
-Evidence · [tests/test_recovery.py:45-89](tests/test_recovery.py#L45-L89) · [tests/test_events.py:22-39](tests/test_events.py#L22-L39) · [tests/test_admission.py:8-38](tests/test_admission.py#L8-L38) · [tests/test_scheduling.py:65-77](tests/test_scheduling.py#L65-L77) · [experiments/part3_audit.py:254-269](experiments/part3_audit.py#L254-L269) · [experiments/part3_audit.py:298-328](experiments/part3_audit.py#L298-L328) · [demo_script.md](demo_script.md) · [ACCEPTANCE_AUDIT.md](ACCEPTANCE_AUDIT.md) · [results/verified/recovery_runs.csv:42-61](results/verified/recovery_runs.csv#L42-L61).
+Default configuration, before any experimental overrides
 
-## 24 · Backup  /  How to trace a single job
+Read `JobLimits` and `Config` for default step, job, lease, retry and capacity limits. `claim_outbox` reserves a delivery attempt before I/O. `retry_dead_letter` preserves its message ID.
 
-Start with job_id. Follow the step key, attempt number and event ID across the two databases
+| Control | Value | Boundary |
+| --- | --- | --- |
+| Lease and heartbeat | 3 s and 0.25 s | Renewal requires a live attempt. Expiry permits recovery. |
+| Step budget | 30 s, 4 attempts | Transient failures retry. A permanent failure ends the job. |
+| Backoff with jitter | 0.5 s base, 8 s cap | The scheduler waits before another eligible attempt. |
+| Outbox | 8 claims per cycle | A dead letter needs manual replay with the same ID. |
+| Job budget | 30 steps, 600 s | The deadline includes time in the queue and approval wait. |
 
-- Record · What to inspect
-- jobs · State, version, next step, deadline, approval ID and lease.
-- step_results and step_runs · The saved result for each key and the history of physical attempts.
-- transitions and timers · State changes and deadlines that survive a restart.
-- events and event_receipts · One inbox record per event ID and a receipt for each delivery.
-- outbox · Message ID, attempt count, delivery ID and final disposition.
-- Receiver database · Publication key, content hash and record of any withdrawal.
+Default capacity is 4 global slots, 2 per tenant and 1,000 unfinished jobs. Load tests and the demo supply separate configurations.
 
-Evidence · [src/agentrt/db.py:11-48](src/agentrt/db.py#L11-L48) · [src/agentrt/db.py:55-96](src/agentrt/db.py#L55-L96) · [src/agentrt/db.py:98-166](src/agentrt/db.py#L98-L166) · [src/agentrt/publisher.py:22-43](src/agentrt/publisher.py#L22-L43) · [src/agentrt/publisher.py:136-159](src/agentrt/publisher.py#L136-L159) · [experiments/exp_recovery.py:113-132](experiments/exp_recovery.py#L113-L132) · [src/agentrt/db.py](src/agentrt/db.py) · [src/agentrt/publisher.py](src/agentrt/publisher.py).
+**Evidence**
 
-## 25 · Backup  /  Retries have separate limits
+- src/agentrt/config.py, JobLimits and Config. src/agentrt/store.py, backoff, fail_step and outbox methods. tests/test_relay.py.
 
-These are the normal runtime settings. The experiments override some timeouts
+[src/agentrt/config.py](src/agentrt/config.py) · [src/agentrt/store.py](src/agentrt/store.py) · [tests/test_relay.py](tests/test_relay.py)
 
-- Scope · Default · How the limit works
-- Step · 4 attempts · A permanent error fails immediately.
-- Lease · 3 seconds · A worker aims to renew every 250 ms.
-- Retry delay · 0.5 s base, 8 s cap · Exponential backoff with jitter uses a capped delay.
-- Outbox · 8 attempts · Missing ACKs can send a message to the DLQ.
-- Operator replay · One message · A replay keeps the original message ID.
+## 15 · How long recovery takes
 
-Inspect dead letters with python -m agentrt.cli dlq --db state.db before replaying a message.
+Job duration in real seconds, 10 jobs per row. The total includes worker downtime
 
-Evidence · [src/agentrt/config.py:17-26](src/agentrt/config.py#L17-L26) · [src/agentrt/config.py:35-62](src/agentrt/config.py#L35-L62) · [src/agentrt/store.py:394-451](src/agentrt/store.py#L394-L451) · [src/agentrt/store.py:492-548](src/agentrt/store.py#L492-L548) · [src/agentrt/cli.py:82-85](src/agentrt/cli.py#L82-L85) · [src/agentrt/cli.py:129-135](src/agentrt/cli.py#L129-L135) · [src/agentrt/publisher.py:132-140](src/agentrt/publisher.py#L132-L140) · [tests/test_relay.py:59-116](tests/test_relay.py#L59-L116) · [tests/test_relay.py:119-158](tests/test_relay.py#L119-L158) · [src/agentrt/config.py:16-64](src/agentrt/config.py#L16-L64) · [src/agentrt/cli.py](src/agentrt/cli.py) · [tests/test_relay.py](tests/test_relay.py).
+Group `total_time_s` by `case` and report median, minimum and maximum. The bars use the same medians. Sum `publish_physical` and `publish_logical`. `extra_tokens_ok` describes confirmed additional usage only.
+
+| Case | p50 (s) | Range (s) | Sends / records |
+| --- | --- | --- | --- |
+| Control | 2.724 | 2.720–2.735 | 10 / 10 |
+| S1 | 3.041 | 3.019–3.075 | 10 / 10 |
+| S2a | 5.131 | 5.125–5.168 | 10 / 10 |
+| S2b | 5.156 | 4.989–5.189 | 10 / 10 |
+| S3a | 4.772 | 4.725–4.787 | 20 / 10 |
+| S3b | 3.289 | 3.112–3.334 | 20 / 10 |
+| S4 | 7.335 | 6.476–7.624 | 0 / 0 |
+
+S4 exhausted four attempts per job. The interrupted groups each recorded zero confirmed extra tokens, with remote usage still unknown.
+
+**Plotted observations**
+
+| Case | Median duration in seconds |
+| --- | --- |
+| Control | 2.724 |
+| S1 | 3.041 |
+| S2a | 5.131 |
+| S2b | 5.156 |
+| S3a | 4.772 |
+| S3b | 3.289 |
+| S4 | 7.335 |
+
+**Evidence**
+
+- results/verified/recovery_runs.csv, grouped by case. N counts jobs. Repeats sum repeated_llm_calls and repeated_tool_calls separately.
+- REPORT.md, sections 1 and 1.1. Recovery starts at worker readiness. results/verified/recovery_calls.jsonl and recovery_step_runs.jsonl.
+
+[results/verified/recovery_runs.csv](results/verified/recovery_runs.csv) · [results/verified/recovery_calls.jsonl](results/verified/recovery_calls.jsonl) · [experiments/exp_recovery.py](experiments/exp_recovery.py)
+
+## 16 · What happened in the event trials?
+
+E5 schedules cancel within 50 ms on either side of the deadline. The operating system affects the outcome mix
+
+Count rows per series. E3 sums `applied`, `duplicates` and `logical_publications`. E4 compares versions. E5 groups by `final` and sums `publication_retracted`. The scheduled jitter is in `e5_races`. E6 groups `worker_ready_to_terminal_ms` by `variant` and compares approval IDs and deadlines. E7 uses actual `cancel_in`.
+
+| Series | Jobs | Observed outcome |
+| --- | --- | --- |
+| E1   Approval | 100 | All jobs resumed and succeeded. |
+| E2   No response | 40 | All jobs timed out while waiting. |
+| E3   Replays | 50 | 50 applied, 200 duplicates and 50 publications. |
+| E4   Late events | 40 | No terminal job changed its version. |
+| E5   Race | 300 | 189 successes, 59 cancellations, 52 timeouts and 20 retractions. |
+| E6   Restart | 15 | All jobs retained their deadline and approval ID. |
+| E7   Cancel | 45 | 14 queued, 16 running and 15 waiting at cancellation. |
+
+E6 ready to terminal in ms, median [range], N=5 each. Approval during outage 34.47 [34.30, 38.48]. Expiry -0.29 [-0.33, -0.27]. Approval after restart 39.09 [35.84, 53.75].
+
+**Evidence**
+
+- REPORT.md, section 2. results/verified/events_e1_approval.csv through events_e7_cancel_stop.csv. experiments/exp_events.py, e1_approval_on_time through e7_cancel_stop.
+- results/verified/events_transitions.jsonl, src/agentrt/store.py, cancel, _apply_event and complete_step.
+- results/verified/events_e6_restart_wait.csv, worker_ready_to_terminal_ms by variant. Ready to terminal median [min, max], ms, N=5 each. [('approval_while_down', '34.47 [34.30, 38.48]'), ('deadline_while_down', '-0.29 [-0.33, -0.27]'), ('approval_after_restart', '39.09 [35.84, 53.75]')]
+
+[results/verified/events_e1_approval.csv](results/verified/events_e1_approval.csv) · [results/verified/events_e2_timeout.csv](results/verified/events_e2_timeout.csv) · [results/verified/events_e3_duplicates.csv](results/verified/events_e3_duplicates.csv) · [results/verified/events_e4_late.csv](results/verified/events_e4_late.csv) · [results/verified/events_e5_races.csv](results/verified/events_e5_races.csv) · [results/verified/events_e6_restart_wait.csv](results/verified/events_e6_restart_wait.csv) · [results/verified/events_e7_cancel_stop.csv](results/verified/events_e7_cancel_stop.csv) · [experiments/exp_events.py](experiments/exp_events.py)
+
+## 17 · FIFO waiting times by tenant and class
+
+Each cell shows p50 / p95 (N) in virtual seconds. The maximum covers successful jobs
+
+FIFO. Each job contributes one `wait_total_v` across its ready intervals. Use `policy`, `tenant` and `job_class` to locate the row. Successful jobs use `p50_v`, `p95_v`, `N_wait` and `max_v`. All admitted jobs use `admitted_p50_v`, `admitted_p95_v` and `N_admitted`. The last unclaimed interval counts when a queued job expires. Rejected arrivals have no observed wait. Counts of `rejected` and `expired` are group totals. The footer uses `succeeded`, `admitted` and `oldest_job_exit_v` for the entire policy. Age starts at creation and ends at the last queue exit. It differs from cumulative wait.
+
+| Tenant / class | Success | All admitted | Max (s) | Rejected | Expired |
+| --- | --- | --- | --- | --- | --- |
+| heavy / short | 0.46 / 53.92 (730) | 35.06 / 59.15 (1185) | 58.71 | 206 | 455 |
+| heavy / long | 64.25 / 107.15 (533) | 64.25 / 107.15 (533) | 111.06 | 97 | 0 |
+| light1 / short | 0.04 / 47.80 (301) | 0.04 / 59.09 (339) | 58.31 | 23 | 38 |
+| light1 / long | 0.14 / 100.15 (127) | 0.14 / 100.15 (127) | 110.95 | 5 | 0 |
+| light2 / short | 0.04 / 49.37 (277) | 0.05 / 59.09 (316) | 58.51 | 16 | 39 |
+| light2 / long | 1.03 / 101.07 (140) | 1.03 / 101.07 (140) | 108.61 | 7 | 0 |
+
+Across five traces, 2,108 jobs succeeded out of 2,640 admissions. The oldest job left the queue at age 120.24 virtual seconds.
+
+**Evidence**
+
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+
+[results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 18 · DRR waiting times by tenant and class
+
+Each cell shows p50 / p95 (N) in virtual seconds. The maximum covers successful jobs
+
+DRR. Each job contributes one `wait_total_v` across its ready intervals. Use `policy`, `tenant` and `job_class` to locate the row. Successful jobs use `p50_v`, `p95_v`, `N_wait` and `max_v`. All admitted jobs use `admitted_p50_v`, `admitted_p95_v` and `N_admitted`. The last unclaimed interval counts when a queued job expires. Rejected arrivals have no observed wait. Counts of `rejected` and `expired` are group totals. The footer uses `succeeded`, `admitted` and `oldest_job_exit_v` for the entire policy. Age starts at creation and ends at the last queue exit. It differs from cumulative wait.
+
+| Tenant / class | Success | All admitted | Max (s) | Rejected | Expired |
+| --- | --- | --- | --- | --- | --- |
+| heavy / short | 0.06 / 53.53 (629) | 58.89 / 59.68 (1260) | 58.82 | 131 | 631 |
+| heavy / long | 88.31 / 145.66 (572) | 88.31 / 145.66 (572) | 152.58 | 58 | 0 |
+| light1 / short | 0.06 / 1.19 (345) | 0.06 / 1.19 (345) | 4.12 | 17 | 0 |
+| light1 / long | 0.40 / 3.67 (129) | 0.40 / 3.67 (129) | 4.77 | 3 | 0 |
+| light2 / short | 0.06 / 1.42 (320) | 0.06 / 1.42 (320) | 4.29 | 12 | 0 |
+| light2 / long | 0.91 / 4.11 (140) | 0.91 / 4.11 (140) | 5.49 | 7 | 0 |
+
+Across five traces, 2,135 jobs succeeded out of 2,766 admissions. The oldest job left the queue at age 161.71 virtual seconds.
+
+**Evidence**
+
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+
+[results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 19 · ISO waiting times by tenant and class
+
+Each cell shows p50 / p95 (N) in virtual seconds. The maximum covers successful jobs
+
+DRR ISO. Each job contributes one `wait_total_v` across its ready intervals. Use `policy`, `tenant` and `job_class` to locate the row. Successful jobs use `p50_v`, `p95_v`, `N_wait` and `max_v`. All admitted jobs use `admitted_p50_v`, `admitted_p95_v` and `N_admitted`. The last unclaimed interval counts when a queued job expires. Rejected arrivals have no observed wait. Counts of `rejected` and `expired` are group totals. The footer uses `succeeded`, `admitted` and `oldest_job_exit_v` for the entire policy. Age starts at creation and ends at the last queue exit. It differs from cumulative wait.
+
+| Tenant / class | Success | All admitted | Max (s) | Rejected | Expired |
+| --- | --- | --- | --- | --- | --- |
+| heavy / short | 0.24 / 45.36 (463) | 59.09 / 59.70 (1024) | 58.82 | 367 | 561 |
+| heavy / long | 103.48 / 181.73 (466) | 120.48 / 190.13 (492) | 190.11 | 138 | 26 |
+| light1 / short | 0.03 / 1.01 (362) | 0.03 / 1.01 (362) | 4.29 | 0 | 0 |
+| light1 / long | 0.08 / 1.80 (132) | 0.08 / 1.80 (132) | 3.48 | 0 | 0 |
+| light2 / short | 0.03 / 0.79 (332) | 0.03 / 0.79 (332) | 4.82 | 0 | 0 |
+| light2 / long | 0.06 / 2.45 (147) | 0.06 / 2.45 (147) | 4.27 | 0 | 0 |
+
+Across five traces, 1,902 jobs succeeded out of 2,489 admissions. The oldest job left the queue at age 200.04 virtual seconds.
+
+**Evidence**
+
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+
+[results/tables/current/groups.csv](results/tables/current/groups.csv) · [results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_jobs.csv](results/verified/load_jobs.csv) · [results/verified/load_rejections.csv](results/verified/load_rejections.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 20 · How the queue drains after the burst
+
+Seed 11, 607 arrivals per policy. Each point averages observations in a five-second window of virtual time
+
+Count rows in the seed 11 arrival file. Each point below is the mean of `queued_total` or `active_total` for one policy in [t, t+5), rounded to three decimals. The three sample columns count time-series readings in each window for hover labels, distinct from completed jobs. The time column is `t_v`, the left edge in virtual seconds. The windows cover the planned trace through 480 s and exclude subsequent drain. The planner sets the burst end at 240 s.
+
+The burst ends at 240 virtual seconds. ISO leaves slots idle when only one tenant has eligible work.
+
+**Plotted observations**
+
+| Time (s) | FIFO queue | DRR queue | ISO queue | FIFO active | DRR active | ISO active | FIFO samples | DRR samples | ISO samples |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 1 | 1 | 1 | 10 | 10 | 10 |
+| 5 | 0 | 0 | 0.1 | 2 | 2 | 1.9 | 10 | 10 | 10 |
+| 10 | 0 | 0 | 0 | 2.6 | 2.6 | 2.6 | 10 | 10 | 10 |
+| 15 | 0 | 0 | 0 | 1.7 | 1.7 | 1.8 | 10 | 10 | 10 |
+| 20 | 0 | 0 | 0 | 1.2 | 1.2 | 1.2 | 10 | 10 | 10 |
+| 25 | 0 | 0 | 0 | 1.4 | 1.4 | 1.4 | 10 | 10 | 10 |
+| 30 | 0 | 0 | 0 | 1.2 | 1.3 | 1.2 | 10 | 10 | 10 |
+| 35 | 0 | 0 | 0 | 1.3 | 1.4 | 1.3 | 10 | 10 | 10 |
+| 40 | 0 | 0 | 0 | 1.5 | 1.667 | 1.5 | 10 | 9 | 10 |
+| 45 | 0.2 | 0.1 | 0.1 | 4.6 | 4.4 | 4.5 | 10 | 10 | 10 |
+| 50 | 0.1 | 0 | 0.4 | 5.4 | 5.3 | 5 | 10 | 10 | 10 |
+| 55 | 0.6 | 0.4 | 2.6 | 5.8 | 5.7 | 4.4 | 10 | 10 | 10 |
+| 60 | 1.1 | 0.9 | 7.3 | 5.4 | 5.5 | 4 | 10 | 10 | 10 |
+| 65 | 1.5 | 1.3 | 8.5 | 5.4 | 5.4 | 5.4 | 10 | 10 | 10 |
+| 70 | 0 | 0.1 | 2.3 | 3.222 | 3.4 | 5.5 | 9 | 10 | 10 |
+| 75 | 0.1 | 0 | 0 | 3.1 | 3.2 | 4 | 10 | 10 | 10 |
+| 80 | 0 | 0.1 | 0.1 | 2.9 | 3.1 | 3.1 | 10 | 10 | 10 |
+| 85 | 0.2 | 0.3 | 0.778 | 4.4 | 4.6 | 4.333 | 10 | 10 | 9 |
+| 90 | 1.2 | 0.8 | 4.7 | 5.9 | 5.8 | 3.8 | 10 | 10 | 10 |
+| 95 | 0 | 0 | 5.8 | 4 | 4 | 3.3 | 10 | 10 | 10 |
+| 100 | 0 | 0 | 5.3 | 1.9 | 1.9 | 3 | 10 | 10 | 10 |
+| 105 | 0 | 0 | 3 | 1.9 | 1.9 | 3.4 | 10 | 10 | 10 |
+| 110 | 0 | 0 | 0 | 3 | 3 | 3.7 | 10 | 9 | 10 |
+| 115 | 0 | 0 | 0 | 2.6 | 2.6 | 2.3 | 10 | 10 | 10 |
+| 120 | 0 | 0 | 0 | 2 | 1.5 | 1.8 | 10 | 10 | 10 |
+| 125 | 0 | 0 | 0 | 2.4 | 2.4 | 2.4 | 10 | 10 | 10 |
+| 130 | 0 | 0 | 0 | 2.6 | 2.6 | 2.6 | 10 | 10 | 10 |
+| 135 | 0 | 0 | 0 | 2.6 | 2.7 | 2.6 | 10 | 10 | 10 |
+| 140 | 0 | 0 | 0.5 | 3.4 | 3.4 | 3.2 | 10 | 10 | 10 |
+| 145 | 0 | 0 | 1.111 | 3.889 | 3.8 | 3 | 9 | 10 | 9 |
+| 150 | 0.3 | 0.3 | 5.3 | 4.2 | 4.2 | 3 | 10 | 10 | 10 |
+| 155 | 7.8 | 8.9 | 17.8 | 6 | 6 | 3.4 | 10 | 10 | 10 |
+| 160 | 24 | 21.2 | 31.4 | 6 | 6 | 4.2 | 10 | 10 | 10 |
+| 165 | 47 | 38.556 | 47 | 6 | 6 | 5.8 | 10 | 9 | 10 |
+| 170 | 63.8 | 55.4 | 62.6 | 6 | 6 | 6 | 10 | 10 | 10 |
+| 175 | 81.4 | 74.1 | 80.4 | 6 | 6 | 6 | 10 | 10 | 10 |
+| 180 | 93.4 | 87.5 | 92.3 | 6 | 6 | 5.8 | 10 | 10 | 10 |
+| 185 | 105.5 | 97 | 96.9 | 6 | 6 | 5.3 | 10 | 10 | 10 |
+| 190 | 119.7 | 112.7 | 97.3 | 6 | 6 | 5.6 | 10 | 10 | 10 |
+| 195 | 132.7 | 125 | 97 | 6 | 6 | 4.8 | 10 | 10 | 10 |
+| 200 | 141.4 | 135.3 | 97 | 6 | 6 | 3.4 | 10 | 10 | 10 |
+| 205 | 143.9 | 143.5 | 97 | 6 | 6 | 3.2 | 10 | 10 | 10 |
+| 210 | 143.8 | 143.8 | 96.8 | 6 | 6 | 3.6 | 10 | 10 | 10 |
+| 215 | 143.9 | 143.7 | 95.8 | 6 | 6 | 3.6 | 10 | 10 | 10 |
+| 220 | 143.5 | 143.333 | 96.8 | 6 | 6 | 5.2 | 10 | 9 | 10 |
+| 225 | 144.111 | 139.8 | 95 | 5.778 | 6 | 5.7 | 9 | 10 | 10 |
+| 230 | 143.5 | 141.9 | 96.6 | 6 | 6 | 4.5 | 10 | 10 | 10 |
+| 235 | 143.1 | 142.6 | 96.333 | 6 | 6 | 4.444 | 10 | 10 | 9 |
+| 240 | 139.3 | 140.8 | 93 | 6 | 6 | 4.7 | 10 | 10 | 10 |
+| 245 | 134.5 | 135.778 | 92.5 | 6 | 6 | 4.9 | 10 | 9 | 10 |
+| 250 | 129.1 | 130.5 | 95.6 | 6 | 6 | 4.6 | 10 | 10 | 10 |
+| 255 | 122.333 | 119.5 | 96.7 | 6 | 6 | 4.3 | 9 | 10 | 10 |
+| 260 | 116.1 | 115.1 | 97 | 6 | 6 | 5.4 | 10 | 10 | 10 |
+| 265 | 111.9 | 112.6 | 97.889 | 6 | 6 | 6 | 10 | 10 | 9 |
+| 270 | 110.5 | 113.1 | 97.5 | 6 | 6 | 5.9 | 10 | 10 | 10 |
+| 275 | 110.6 | 111.2 | 96.3 | 6 | 6 | 6 | 10 | 10 | 10 |
+| 280 | 106.9 | 106.5 | 86.6 | 6 | 6 | 6 | 10 | 10 | 10 |
+| 285 | 98.6 | 94.3 | 77.7 | 6 | 6 | 4 | 10 | 10 | 10 |
+| 290 | 96 | 84.1 | 73 | 6 | 6 | 3.5 | 10 | 10 | 10 |
+| 295 | 85.6 | 76.1 | 67 | 6 | 6 | 4.2 | 10 | 10 | 10 |
+| 300 | 77.5 | 72.8 | 64.8 | 6 | 6 | 3.6 | 10 | 10 | 10 |
+| 305 | 69.1 | 70 | 61.4 | 6 | 6 | 3.4 | 10 | 9 | 10 |
+| 310 | 56.556 | 65.9 | 58.3 | 6 | 6 | 3 | 9 | 10 | 10 |
+| 315 | 47 | 63.1 | 56.8 | 6 | 6 | 4.2 | 10 | 10 | 10 |
+| 320 | 42 | 60.7 | 58 | 6 | 6 | 5.222 | 10 | 10 | 9 |
+| 325 | 31.7 | 58.6 | 61.2 | 6 | 5.9 | 4.9 | 10 | 10 | 10 |
+| 330 | 22.5 | 54.9 | 63.2 | 5.9 | 6 | 4.7 | 10 | 10 | 10 |
+| 335 | 15.6 | 49.4 | 63.5 | 6 | 6 | 4.1 | 10 | 10 | 10 |
+| 340 | 8 | 40.2 | 62.5 | 5.9 | 6 | 3.6 | 10 | 10 | 10 |
+| 345 | 0.3 | 25.8 | 61.7 | 2.2 | 6 | 4.3 | 10 | 10 | 10 |
+| 350 | 0 | 8.3 | 57.6 | 2 | 6 | 4.4 | 10 | 10 | 10 |
+| 355 | 0 | 0.556 | 53.8 | 2.8 | 4.667 | 3.7 | 10 | 9 | 10 |
+| 360 | 0 | 0 | 46.4 | 3 | 3.3 | 4.8 | 10 | 10 | 10 |
+| 365 | 0 | 0 | 42.6 | 3.1 | 3.2 | 5.2 | 10 | 10 | 10 |
+| 370 | 0 | 0 | 37.2 | 2 | 2.1 | 4 | 10 | 10 | 10 |
+| 375 | 0 | 0 | 34.111 | 1 | 1.2 | 3.444 | 10 | 10 | 9 |
+| 380 | 0 | 0 | 32.1 | 1.2 | 1.1 | 3.2 | 10 | 10 | 10 |
+| 385 | 0 | 0 | 29.8 | 1.6 | 1.6 | 3 | 10 | 10 | 10 |
+| 390 | 0 | 0 | 20.4 | 0.778 | 0.7 | 3.2 | 9 | 10 | 10 |
+| 395 | 0 | 0 | 15.4 | 0.7 | 0.6 | 3 | 10 | 10 | 10 |
+| 400 | 0 | 0 | 11.4 | 1.2 | 1.3 | 3.2 | 10 | 10 | 10 |
+| 405 | 0 | 0 | 1.7 | 1.9 | 1.8 | 3.3 | 10 | 10 | 10 |
+| 410 | 0 | 0 | 1.3 | 3.5 | 3.778 | 2.9 | 10 | 9 | 10 |
+| 415 | 0 | 0 | 3 | 4.3 | 4.4 | 3 | 10 | 10 | 10 |
+| 420 | 0 | 0 | 1.5 | 1.5 | 1.6 | 3.4 | 10 | 10 | 10 |
+| 425 | 0 | 0 | 0 | 0.1 | 0.1 | 0.8 | 10 | 10 | 10 |
+| 430 | 0 | 0 | 0 | 1 | 0.9 | 1 | 10 | 10 | 10 |
+| 435 | 0 | 0 | 0 | 3.2 | 3.2 | 3.1 | 10 | 10 | 10 |
+| 440 | 0 | 0 | 0 | 2.3 | 2.3 | 2.3 | 10 | 10 | 10 |
+| 445 | 0 | 0 | 0 | 0.3 | 0.4 | 0.4 | 10 | 10 | 10 |
+| 450 | 0 | 0 | 0 | 1.9 | 1.9 | 1.9 | 10 | 10 | 10 |
+| 455 | 1.1 | 0.7 | 1.6 | 4.6 | 4.5 | 4.5 | 10 | 10 | 10 |
+| 460 | 0.9 | 0.7 | 1.5 | 5.7 | 5.5 | 5.7 | 10 | 10 | 10 |
+| 465 | 0 | 0.1 | 0 | 3 | 3.3 | 3.1 | 10 | 10 | 10 |
+| 470 | 0 | 0 | 0 | 0.667 | 0.6 | 0.6 | 9 | 10 | 10 |
+| 475 | 0 | 0 | 0.1 | 0.7 | 0.6 | 0.6 | 10 | 10 | 10 |
+
+**Evidence**
+
+- results/verified/load_timeseries.csv, queued_total and active_total where seed=11. Mean by policy in [t, t+5) at t=0,5,…,475.
+- results/verified/load_arrivals_seed11.csv. experiments/exp_load.py, PHASES and POLICIES.
+
+[results/verified/load_arrivals_seed11.csv](results/verified/load_arrivals_seed11.csv) · [results/verified/load_timeseries.csv](results/verified/load_timeseries.csv) · [experiments/exp_load.py](experiments/exp_load.py) · [defence/slides.py](defence/slides.py)
+
+## 21 · Who receives execution time?
+
+Shares use successful step duration inside the burst, including steps of jobs that expired later
+
+`share_heavy_pct`, `share_light1_pct` and `share_light2_pct` use successful step time clipped to the burst. `rejected`, `expired`, `succeeded` and `max_wait_success_v` cover full runs. Subtract FIFO from DRR for the two footer differences.
+
+| Policy | Heavy | Light 1 | Light 2 | Rejected | Expired | Max wait (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| FIFO | 85.61% | 5.92% | 8.47% | 354 | 532 | 111.06 |
+| DRR | 76.82% | 9.89% | 13.29% | 228 | 631 | 152.58 |
+| ISO | 64.19% | 15.21% | 20.60% | 505 | 587 | 190.11 |
+
+Maximum wait covers successful jobs in virtual seconds. DRR completed 27 more jobs than FIFO, while 99 more expired.
+
+**Evidence**
+
+- results/tables/current/policies.csv, jobs_per_v_s, max_wait_success_v, oldest_job_exit_v, rejected, expired, share_*_pct. REPORT.md, sections 3.2 to 3.4.
+- results/verified/load_meta.json, load_jobs.csv, load_rejections.csv and load_step_runs.csv. experiments/exp_load.py, PHASES and POLICIES.
+
+[results/tables/current/policies.csv](results/tables/current/policies.csv) · [results/verified/load_step_runs.csv](results/verified/load_step_runs.csv) · [experiments/part3_audit.py](experiments/part3_audit.py)
+
+## 22 · What the real models actually did
+
+Ordinary jobs only. Each archive contains three jobs and separate failure trials
+
+The model name and ordinary `jobs[].e2e_s` give sample size, median and range. Count `draft` and `decide` in each ordinary call ledger. Exclude all separate recovery trials.
+
+| Model | Jobs | Draft | Decide | Calls | p50 (s) | Job range (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| qwen3.5:4b | 3 | 6 | 3 | 9 | 91.871 | 91.762–95.393 |
+| qwen3.8-27b | 3 | 6 | 0 | 6 | 6.282 | 6.244–6.362 |
+
+The local model requested approval in all three decisions. The server log contains draft calls only. Tests exercise the tool branch.
+
+**Evidence**
+
+- results/real_llm/summary.json and calls.jsonl, results/real_llm_server/summary.json and calls.jsonl. Count ordinary draft and decide calls only. REPORT.md, section 4.
+- summary.json, jobs[].e2e_s. tests/test_decide.py. No pricing or load inference from these small samples.
+
+[results/real_llm/summary.json](results/real_llm/summary.json) · [results/real_llm/calls.jsonl](results/real_llm/calls.jsonl) · [results/real_llm_server/summary.json](results/real_llm_server/summary.json) · [results/real_llm_server/calls.jsonl](results/real_llm_server/calls.jsonl) · [tests/test_decide.py](tests/test_decide.py)
+
+## 23 · Which denominator answers the question?
+
+One job can have several attempts and several waits
+
+`percentile` interpolates at (N−1)q. `boot` enumerates 5⁵ whole-seed resamples with replacement. Read `matched_fifo_p95_v`, `matched_other_p95_v` and both matched Ns in the DRR versus FIFO heavy/short row. Divide total successes by summed run durations including drain.
+
+- **Wait**  Add each ready interval for one job. An expiry in the queue includes the last unclaimed interval. Rejected arrivals have no observed wait.
+- **Tail uncertainty**  Interpolate at (N−1)q. Resample five whole seeds together across policies. The 3,125 ordered draws describe sensitivity to those seeds.
+- **Throughput**  Divide total successes by summed makespans, including drain time. Queue snapshots may miss peaks. Attempt intervals establish concurrency.
+
+For the same 585 heavy short successes, p95 rose from 29.35 s (N=585) under FIFO to 53.62 s (N=585) under DRR.
+
+**Evidence**
+
+- results/verified/load_jobs.csv, wait_total_v by policy, tenant and job_class. results/tables/current/groups.csv, p50_v, p95_v, N_wait, max_v and admitted_* with N_admitted.
+- REPORT.md, sections 3 and 3.1. experiments/part3_audit.py. One observation per job. Time unit is the virtual second.
+- results/tables/current/matched.csv, DRR heavy short. REPORT.md, section 3.4. tests/test_analysis.py.
+
+[experiments/part3_audit.py](experiments/part3_audit.py) · [results/tables/current/matched.csv](results/tables/current/matched.csv) · [results/tables/current/runs.csv](results/tables/current/runs.csv) · [tests/test_analysis.py](tests/test_analysis.py)
+
+## 24 · Which changes have regression tests?
+
+Implementation history on the feature branch. These commits have not merged into main
+
+Compare each short commit ID with its test via `git show <sha> -- tests`. Later local changes require their own verification. The archived CI evidence covers 276114c only.
+
+| Commit | Behavior under test | Test file |
+| --- | --- | --- |
+| 1df096d | Same-name workers cannot take a live claim. | test_ownership.py |
+| 1df096d | A waiting job keeps its admission place. | test_admission.py |
+| 1df096d | Withdrawal survives a late publication request. | test_relay.py |
+| b0ce695 | The checker rejects inconsistent evidence. | test_submission.py |
+| df8adc4 | The worker rechecks ownership before sending. | test_defense_regressions.py |
+| 5e405d5 | An over-budget reply stops further work. | test_defense_regressions.py |
+| b45db3f | Status reads share a snapshot. | test_defense_regressions.py |
+
+The 90-test GitHub run covers 276114c. Later local commits require their own CI result.
+
+**Evidence**
+
+- Git history, feature/agentrt-exam-ready. tests/test_ownership.py, test_admission.py, test_relay.py, test_submission.py and test_defense_regressions.py.
+- results/ci-276114c/linux-checks.txt. FIXES_AND_LIMITATIONS.md.
+
+[tests/test_ownership.py](tests/test_ownership.py) · [tests/test_admission.py](tests/test_admission.py) · [tests/test_relay.py](tests/test_relay.py) · [tests/test_submission.py](tests/test_submission.py) · [tests/test_defense_regressions.py](tests/test_defense_regressions.py) · [results/ci-276114c/linux-checks.txt](results/ci-276114c/linux-checks.txt) · [results/ci-276114c/windows-demo.txt](results/ci-276114c/windows-demo.txt)
+
+## 25 · Six questions about the design
+
+The transaction boundary determines which guarantees the harness can offer
+
+Question numbers follow the instructor’s six prompts in order. Match Q1 through Q6 to the report headings and the separate answers.
+
+| Question | Answer |
+| --- | --- |
+| 1   Where is state? | SQLite holds the job, step checkpoints, attempt history and deadline. |
+| 2   Crash before delivery? | The outbox commits with state. A relay retries the stable message ID. |
+| 3   What can repeat? | LLM and tool calls can repeat. The receiver deduplicates publication. |
+| 4   Which terminal action wins? | The first valid terminal commit wins. Approval and completion check expiry. |
+| 5   What keeps scheduling fair? | DRR and aging reduce displacement. Hard quotas reject excess arrivals. |
+| 6   Who provides each guarantee? | SQLite serializes writes. AgentRT implements leases, retries, deduplication and scheduling. |
+
+An external request can outlive a worker lease. Correctness still depends on the receiver’s contract.
+
+**Evidence**
+
+- REPORT.md, sections 5 and 5.1, Q1–Q6. docs/answers.md. tests/test_recovery.py, test_events.py, test_scheduling.py and test_relay.py.
+
+[REPORT.md](REPORT.md) · [docs/answers.md](docs/answers.md) · [tests/test_recovery.py](tests/test_recovery.py) · [tests/test_events.py](tests/test_events.py) · [tests/test_scheduling.py](tests/test_scheduling.py) · [tests/test_relay.py](tests/test_relay.py)

@@ -26,7 +26,7 @@ def verify():
     fonts=[]
     with zipfile.ZipFile(ROOT/'presentation.pptx') as z:
         assert not z.testzip()
-        assert sum(name.endswith('.xlsx') for name in z.namelist())==3
+        assert sum(name.endswith('.xlsx') for name in z.namelist())==4
         assert sum(re.fullmatch(r'ppt/notesSlides/notesSlide\d+.xml',name) is not None for name in z.namelist())==25
         for slide, page in zip(data,deck.pages):
             n=slide['n']
@@ -42,7 +42,7 @@ def verify():
             for line in [slide['title'],slide['sub'],slide['footer'],*cells]:
                 assert normalize(line) in xml,(n,line,'PPTX')
                 assert normalize(line) in pdf,(n,line,'PDF')
-            if slide['kind'] in ('table','recovery','states'):
+            if slide['kind'] in ('table','recovery','phases','throughput'):
                 tables+=1
                 native=source.findall('.//{*}tbl')
                 assert len(native)==1
@@ -50,7 +50,7 @@ def verify():
             for item in source.iter():
                 if item.tag.endswith('}rPr') and 'sz' in item.attrib:
                     fonts.append(float(item.get('sz'))/100)
-        for i,series in enumerate([[data[7]['durations']],data[16]['queue'],data[16]['active']],1):
+        for i,series in enumerate([[data[9]['values']],[data[14]['durations']],data[19]['queue'],data[19]['active']],1):
             chart=ET.fromstring(z.read(f'ppt/slides/charts/chart{i}.xml'))
             sets=chart.findall('.//{*}ser')
             assert len(sets)==len(series)
@@ -59,7 +59,7 @@ def verify():
                 assert actual==expected
                 values+=len(actual)
     assert fonts and min(fonts)>=18
-    print(f'{len(data)} slides with notes, {tables} native tables, 3 charts, {values} chart values and all slide texts verified.')
+    print(f'{len(data)} slides with notes, {tables} native tables, 4 charts, {values} chart values and all slide texts verified.')
     print('Minimum explicit slide text size in points',min(fonts))
     for file,count in [('REPORT',13),('one_page_cheatsheet',1)]:
         doc=PdfReader(ROOT/(file+'.pdf'))
