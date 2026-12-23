@@ -223,3 +223,13 @@ class DefenseRegressions(unittest.IsolatedAsyncioTestCase):
         self.store.now = lambda: abandoned["lease_expires_at"] + 0.001
         self.assertEqual(self.store.reap_expired(), [job["job_id"]])
         self.assertEqual(self.store.get_job(job["job_id"])["state"], "QUEUED")
+
+    def test_missing_usage_is_estimated_but_reported_zero_is_preserved(self):
+        from agentrt.errors import PermanentError
+        from agentrt.llm import _usage_count, estimate_tokens
+
+        prompt = "Reply with one word only." + "Decide."
+        self.assertEqual(_usage_count({}, "prompt_tokens", prompt), estimate_tokens(prompt))
+        self.assertEqual(_usage_count({"completion_tokens": 0}, "completion_tokens", ""), 0)
+        with self.assertRaises(PermanentError):
+            _usage_count({"prompt_tokens": -77}, "prompt_tokens", prompt)

@@ -48,6 +48,16 @@ def estimate_tokens(text: str) -> int:
     return max(1, math.ceil(len(text) / 4))
 
 
+def _usage_count(usage: dict, key: str, text: str) -> int:
+    """Preserve provider-reported zeros. Missing counts remain estimates."""
+    value = usage.get(key)
+    if value is None:
+        return estimate_tokens(text)
+    if type(value) is not int or not 0 <= value < 2 ** 62:
+        raise PermanentError(f"invalid provider usage field: {key}")
+    return value
+
+
 def _rng(*parts) -> random.Random:
     h = hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()
     return random.Random(int(h[:16], 16))
@@ -154,8 +164,8 @@ class OpenAICompatibleLLM:
             data = r.json()
             text = data["choices"][0]["message"]["content"] or ""
             usage = data.get("usage") or {}
-            res = LLMResult(text, int(usage.get("prompt_tokens") or estimate_tokens(prompt)),
-                            int(usage.get("completion_tokens") or estimate_tokens(text)),
+            res = LLMResult(text, _usage_count(usage, "prompt_tokens", (system or "") + prompt),
+                            _usage_count(usage, "completion_tokens", text),
                             data.get("model", self.model), time.perf_counter() - t0)
         except BaseException as e:
             if self.ledger:
