@@ -357,7 +357,7 @@ class Store:
 
     def complete_step(self, job: dict, sc: StepCompletion) -> str:
         """Checkpoint + transition in one transaction, fenced by lease_token.
-        Returns 'ok' | 'fenced' (late result discarded) | 'deadline'."""
+        Returns 'ok' | 'fenced' (late result discarded) | 'deadline' | 'budget'."""
         step_key, run_id = job["next_step"], job["_run_id"]
         with tx(self.conn) as c:
             now = self.now()
@@ -369,12 +369,22 @@ class Store:
                 self.close_run(run_id, "deadline", None, conn=c)
                 self._cas(c, cur, S.TIMED_OUT, f"deadline passed during step {step_key}", _now=now)
                 return "deadline"
+            # Provider tokenization may differ from the preflight estimate.
+            # Charge reported usage, but never checkpoint or act on an overrun.
+            used = cur["tokens_used"] + sc.tokens
+            limit = cur["limits"].get("max_tokens", JobLimits.max_tokens)
+            if used > limit:
+                why = f"BudgetExceeded at {step_key}: used={used} max_tokens={limit}"
+                self.close_run(run_id, "budget_exceeded", why, conn=c)
+                if not self._cas(c, cur, S.FAILED, why, error=why, tokens_used=used, _now=now):
+                    raise RuntimeError("failed to commit token budget exhaustion")
+                return "budget"
             c.execute("INSERT OR IGNORE INTO step_results(job_id,step_key,result,attempt,tokens,created_at) VALUES(?,?,?,?,?,?)",
                       (cur["job_id"], step_key, _j(sc.result), cur["attempt"], sc.tokens, now))
             for sql, params in (sc.side_writes or []):
                 c.execute(sql, params)
             upd = dict(sc.job_updates or {})
-            upd.update(tokens_used=cur["tokens_used"] + sc.tokens, step_seq=cur["step_seq"] + 1, attempt=0, error=None,
+            upd.update(tokens_used=used, step_seq=cur["step_seq"] + 1, attempt=0, error=None,
                        lease_owner=None, lease_token=None, lease_expires_at=None, _now=now)
             if sc.action == "continue":
                 ok = self._cas(c, cur, S.QUEUED, f"step {step_key} done", next_step=sc.next_step,

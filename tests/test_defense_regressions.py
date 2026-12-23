@@ -83,3 +83,65 @@ class DefenseRegressions(unittest.IsolatedAsyncioTestCase):
         self.assertIn("step timeout", self.store.get_job(job["job_id"])["error"])
         attempts = self.store.conn.execute("SELECT outcome FROM step_runs").fetchall()
         self.assertEqual([r[0] for r in attempts], ["transient_error", "transient_error"])
+
+    async def test_decision_preflight_includes_system_message_and_exact_limit(self):
+        params = {"decide_mode": "llm", "require_approval": False, "max_output_tokens": 10}
+        # Derive the limit from this simulator's prompt and reply instead of
+        # assuming its exact wording stays constant across Python versions.
+        self.worker._wake = asyncio.Event()
+
+        async def execute(budget):
+            job, _ = self.store.create_job("A", params=params, limits={"max_tokens": budget})
+            for _ in range(7):
+                claim = self.store.claim_next(self.worker.incarnation, self.worker.policy)
+                if claim is None:
+                    break
+                await self.worker._execute(claim)
+            return self.store.get_job(job["job_id"])
+
+        baseline = await execute(20_000)
+        usage = baseline["tokens_used"]
+        self.assertEqual(baseline["state"], "SUCCEEDED")
+        too_small = await execute(usage - 1)
+        self.assertEqual(too_small["state"], "FAILED")
+        self.assertIn("BudgetExceeded", too_small["error"])
+        self.assertIsNone(self.store.step_result(too_small["job_id"], "decide#0"))
+        self.assertLess(too_small["tokens_used"], usage)
+        self.assertEqual(self.worker.publisher.svc.stats()["physical_publish_requests"], 1)
+        exact = await execute(usage)
+        self.assertEqual((exact["state"], exact["tokens_used"]), ("SUCCEEDED", usage))
+
+    async def test_provider_usage_overrun_never_advances_or_publishes(self):
+        from agentrt.llm import LLMResult
+
+        async def oversized(*args, **kwargs):
+            return LLMResult("result", 999, 2, "stub", 0)
+
+        self.worker.agent.llm.complete = oversized
+        job, _ = self.store.create_job("A", params={"require_approval": False}, limits={"max_tokens": 1000})
+        jid = job["job_id"]
+        await run_until(self.worker, lambda: self.store.get_job(jid)["state"] in ("SUCCEEDED", "FAILED"))
+        actual = self.store.get_job(jid)
+        self.assertEqual((actual["state"], actual["tokens_used"]), ("FAILED", 1001))
+        self.assertIn("BudgetExceeded", actual["error"])
+        self.assertIsNone(self.store.step_result(jid, "draft#0.0"))
+        self.assertEqual(self.worker.publisher.svc.stats()["physical_publish_requests"], 0)
+        self.assertEqual(self.store.conn.execute("SELECT outcome FROM step_runs ORDER BY id DESC").fetchone()[0],
+                         "budget_exceeded")
+
+    async def test_decision_accepts_only_one_label_and_preserves_simulation_key(self):
+        from agentrt.llm import LLMResult
+
+        params = {"require_approval": False, "decide_mode": "llm", "min_docs": 5, "simulation_key": "seed-11"}
+        job, _ = self.store.create_job("A", params=params)
+        job.update(next_step="decide#0", attempt=1)
+
+        async def answer(prompt, *, meta, **kwargs):
+            self.assertEqual(meta.simulation_key, "seed-11")
+            return LLMResult(text, 20, 1, "stub", 0)
+
+        self.worker.agent.llm.complete = answer
+        for text in ("DO NOT FINISH", "CALL_TOOL or FINISH", "UNFINISHED", "  finish.\n"):
+            result = (await self.worker.agent.step_decide(job, "0")).result
+            expected = ("finish", "llm") if text.strip() == "finish." else ("call_tool", "fallback_unparseable")
+            self.assertEqual((result["action"], result["decision_source"]), expected)

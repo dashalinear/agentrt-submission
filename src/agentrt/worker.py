@@ -179,6 +179,9 @@ class Worker:
                 pause = (self.cfg.faults.get("pause_after_step") or {}).get(step.split("#")[0])
                 if pause:
                     self._paused_until = time.time() + self.cfg.real(pause)
+            elif res == "budget":
+                log(logger, logging.ERROR, "provider usage exceeded token budget", job_id=jid, step=step,
+                    attempt=attempt, tokens=sc.tokens)
             else:
                 self.stats["fenced"] += 1
                 log(logger, logging.WARNING, f"late step result discarded ({res})", job_id=jid, step=step,

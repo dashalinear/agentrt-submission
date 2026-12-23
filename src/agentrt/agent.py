@@ -116,15 +116,17 @@ class ReportAgent:
             f"Draft excerpt: {excerpt}\n\n"
             "Actions: CALL_TOOL (fetch more documents), REQUEST_APPROVAL (send the draft to a human), "
             "FINISH (publish without approval).\nAnswer with exactly one word: CALL_TOOL, REQUEST_APPROVAL or FINISH.")
+        system = "Reply with one word only."
         max_out = 10
-        if job["tokens_used"] + estimate_tokens(prompt) + max_out > lim.max_tokens:
+        if job["tokens_used"] + estimate_tokens(system + prompt) + max_out > lim.max_tokens:
             raise BudgetExceeded(f"token budget exceeded: used={job['tokens_used']} max_tokens={lim.max_tokens}")
-        res = await self.llm.complete(prompt, max_tokens=max_out, system="Reply with one word only.",
-                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"], self.sim(job)["decide"]))
-        raw = (res.text or "").upper()
-        found = [(raw.find(tok), act) for tok, act in (("CALL_TOOL", "call_tool"), ("REQUEST_APPROVAL", "request_approval"),
-                                                       ("FINISH", "finish")) if tok in raw]
-        choice = min(found)[1] if found else None
+        res = await self.llm.complete(prompt, max_tokens=max_out, system=system,
+                                      meta=CallMeta(job["job_id"], job["next_step"], job["attempt"],
+                                                    self.sim(job)["decide"], simulation_key=p.get("simulation_key")))
+        # One complete label, optionally followed by a period. A substring
+        # inside a negation or a list of alternatives is not a decision.
+        label = (res.text or "").strip().lower().removesuffix(".")
+        choice = label if label in ("call_tool", "request_approval", "finish") else None
         return choice, {"llm_raw": (res.text or "")[:80], "tokens": res.total_tokens}
 
     async def step_decide(self, job, idx) -> StepCompletion:
