@@ -12,3 +12,9 @@ results/
 *.log
 submission.zip
 REPORT.pdf
+.build/
+**/node_modules/
+defence/
+charts/
+presentation.*
+one_page_cheatsheet.*

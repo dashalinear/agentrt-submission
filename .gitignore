@@ -16,3 +16,5 @@ submission.zip
 node_modules/
 .DS_Store
 .build/
+
+.chart-data-*/
